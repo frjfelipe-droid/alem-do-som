@@ -214,6 +214,9 @@ if __name__=='__main__':
         def mat2(cor,tr=0,img=None):return orig(cor,tr,bpy.data.images.load(TMP+'/atlas.png'))
         globals()['mat']=mat2;i=impostor(A,w,None,n);globals()['mat']=orig;a=i[...,3]>30;B=i[...,:3].astype('f4');g=cv2.GaussianBlur(B*a[...,None],(0,0),7);gw=cv2.GaussianBlur(a.astype('f4'),(0,0),7)[...,None];B=np.where(a[...,None],B,g/np.maximum(gw,.01));i[...,:3]=np.clip(B,0,255);y,x=(k//2)*512,(k%2)*512;IM[y:y+512,x:x+512]=i
         v=A.v/[w,1,w];nn=np.array(A.n);lo=v.min(0);sp=float((v.max(0)-lo).max());N=len(v);H['m'][n]={'nv':N,'ni':len(A.F)*3,'lo':lo.round(5).tolist(),'sp':sp,'p':put(np.round((v-lo)/sp*65535).astype('<u2')),'n':put(np.round(nn/np.linalg.norm(nn,axis=1,keepdims=True)*127).astype('i1')),'u':put(np.round(np.clip(A.u,0,1)*65535).astype('<u2')),'a':put(np.round(np.clip(A.a,0,1)*255).astype('u1')),'i':put(np.array(A.F).ravel().astype('<u2'))};print(n,N,'vértices',len(A.F),'triângulos')
+    import carro;v,nn,c,F=carro.malha();lo=v.min(0);sp=float((v.max(0)-lo).max());H['m']['carro']={'nv':len(v),'ni':F.size,'lo':lo.round(5).tolist(),'sp':sp,'p':put(np.round((v-lo)/sp*65535).astype('<u2')),'n':put(np.round(nn*127).astype('i1')),'c':put(np.round(c*63).clip(0,255).astype('u1')),'i':put(F.ravel().astype('<u2'))};print('carro',len(v),len(F))
+    ft=os.path.join(D,'pedro.jpg')
+    if os.path.exists(ft):b=open(ft,'rb').read();H['t']['foto']=[put(np.frombuffer(b,'u1')),len(b)]
     for n,i,q in(('folhas',at,86),('imp',IM,86),('sup',al,84),('rel',nm,86)):
         ok,b=cv2.imencode('.webp',i,[cv2.IMWRITE_WEBP_QUALITY,q]);H['t'][n]=[put(np.frombuffer(b.tobytes(),'u1')),len(b)];print(n,i.shape,len(b)//1024,'KB')
     h=json.dumps(H,separators=(',',':')).encode();h+=b' '*(-len(h)%4);open(SAI,'wb').write(struct.pack('<I',len(h))+h+buf);print('total',(len(buf)+len(h))//1024,'KB')

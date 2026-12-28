@@ -50,3 +50,5 @@ r("m.setColorAt(i,cc.setHex(b.col).multiplyScalar(.85))","{cc.setHex(b.col);cons
 r("mix(vec3(.012,.018,.035),vec3(.56,.57,.60)","mix(vec3(.016,.024,.046),vec3(.70,.72,.78)")
 r("if(z>140.){","if(z>140.||p.x<0.){")
 r("aoM.uniforms.p.value.set(1/A.width,1/A.height);","aoM.uniforms.p.value.set((qMode==='auto'&&prA<1.05?-1:1)/A.width,1/A.height);")
+# abertura mais rápida: durante o carregamento o planeta é montado sem desenhar todos os quadros
+r("let n=0;const warm=()=>{const l=tick(.016);n++;","let n=0;const rd_=post.render;const warm=()=>{post.render=n%8===7?rd_:()=>{};const l=tick(.016);n++;post.render=rd_;if(!((l>2||n<4)&&n<140))post.render();")

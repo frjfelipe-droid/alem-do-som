@@ -73,7 +73,7 @@ OD.sai=()=>{OD.W.length=0;OD.run++;OD.quadro=OD.mexe=null;FL.as=0;OD.fogo=0;FONT
 const PROPS=[],prop=m=>{scene.add(m);PROPS.push(m);m.traverse?.(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});return m};
 const setProp=L=>{const M=[],g=merge(L.map(([a,c])=>[a,c]));let o=0;const A=new Float32Array(g.attributes.position.count);for(const[a,,m]of L){A.fill(MT[m]??0,o,o+a.attributes.position.count);o+=a.attributes.position.count}g.setAttribute('aM',new T.BufferAttribute(A,1));return prop(new T.Mesh(g,setM))};
 const cxg=(w,h,d,x=0,y=0,z=0)=>new T.BoxGeometry(w,h,d).translate(x,y+h/2,z);
-const carro=c=>{const m=prop(new T.Mesh(carGeo,carI.material));return m};
+const carro=c=>{const m=prop(new T.Mesh(NAT.carro||carGeo,carI.material));return m};
 const poeP=(m,s,x,y,z,ry=0,rx=0,rz=0)=>{m.position.copy(s.w(x,y,z));m.quaternion.copy(s.q).multiply(qt.setFromEuler(eu.set(rx,ry,rz,'YXZ')));eu.order='XYZ';return m};
 // ---------- começar capítulos ----------
 // distância de foco da cena: o ator mais perto do centro do quadro
