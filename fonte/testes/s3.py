@@ -1,0 +1,12 @@
+ev('document.getElementById("hud").style.display="none";G.start()')
+run(2)
+ev("G.setHora('manha',G.LG.casa);G.mkCasa();G.goCity(G.CITY.find(c=>c.n==='Vila Serena'));G.place(G.EARTH,G.LG.casa.d,2,G.V(1,0,0));G.hero.visible=false")
+def cc(n,p,q,f=60,k=8,s='mkCasa'):
+    ev(f"(()=>{{const s=G.{s}();self.CAMT=[s.w({p}),s.w({q}),{f}]}})()");run(k);shot(n)
+cc('c0','18,7,32','0,2,0',60,40)
+cc('c1','-9,2.0,12','2,1.5,3')
+cc('c2','3.6,2.1,5','-3,1,-3',75)
+cc('c3','5.6,2.0,-1.0','10,1,-5',65)
+ev("G.setHora('manha',G.LG.campus);G.goCity(G.CITY.find(c=>c.n==='São Paulo'));G.mkCampus();G.place(G.EARTH,G.LG.campus.d,2,G.V(1,0,0))")
+cc('c4','40,45,120','0,5,0',60,50,'mkCampus')
+cc('c5','6,3,18','0,4.5,-8',70,8,'mkCampus')
