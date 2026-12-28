@@ -21,7 +21,7 @@ export const ALTP=5.15;
 export const U={uT:{value:0},uLuz:{value:null},uRef:{value:null},uRefK:{value:0},uRes:{value:new T.Vector2(1,1)},uCor:{value:null},uNor:{value:null},uOrm:{value:null},uHer:{value:new T.Vector3(0,-99,0)},uPul:{value:0},uCo:{value:null},uNeb:{value:1},uPas:{value:6},uApg:{value:new T.Vector4(0,0,0,0)},uVol:{value:-20},
  // outros lugares: uDia 0 cidade à noite, 1 universidade, 2 espaço, 3 vale, 4 cidade de dia, 5 deserto. uPt/uPc: duas luzes soltas (posição, brilho no ar; cor). uSal: luz do teto do salão. uEng: o salão sendo engolido
  uDia:{value:0},uSol:{value:new T.Vector3(0,1,0)},uSoC:{value:new T.Color(1,.7,.4)},uHz:{value:new T.Color(.5,.4,.3)},uZe:{value:new T.Color(.1,.2,.4)},uPt:{value:[new T.Vector4(0,-99,0,0),new T.Vector4(0,-99,0,0)]},uPc:{value:[new T.Color(0,0,0),new T.Color(0,0,0)]},uSal:{value:new T.Color(0,0,0)},uEng:{value:0},uNev:{value:0},uCra:{value:[new T.Vector4(0,0,0,0),new T.Vector4(0,0,0,0)]}};
-export const LUG={n:0,perto:null,chao:null,assento:null};// lugar em que o herói está
+export const LUG={filme:{value:0},n:0,perto:null,chao:null,assento:null};// lugar em que o herói está
 // salão do experimento (mesmas medidas aqui e em campus.js)
 export const SAL={x:20,z0:-46,z1:0,h:14};
 // apagão: uApg = centro (x,z), raio e força; uVol = raio em que a luz já voltou
