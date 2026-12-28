@@ -8,6 +8,14 @@ r("G={PH,","G={ator,") if False else None
 r("uBr:{value:0},uBp","uBr:{value:0},uWet:{value:0},uSnw:{value:0},uNub:{value:0},uSub:{value:0},uNeb:{value:0},uBp")
 r("uniform vec4 uBp;uniform vec3 uBc;uniform vec3 uSun;","uniform vec4 uBp;uniform vec3 uBc;uniform vec3 uSun;uniform float uWet,uSnw,uSub;")
 r("gl_FragColor.rgb=gl_FragColor.rgb*vE+vI;`","gl_FragColor.rgb=gl_FragColor.rgb*vE+vI;{float dF=distance(vWP,cameraPosition);if(uSub>.5){gl_FragColor.rgb=mix(vec3(.008,.115,.15)*(.35+vST.g*.9),gl_FragColor.rgb*exp(-dF*vec3(.115,.030,.022)),exp(-dF*.052));}else if(uNub>.02&&length(vWP)<13200.){vec3 fc=vAm*vec3(.80,.86,.92)*1.05;float fd=1.-exp(-dF*(.00016+.0011*uNub*uNub));gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,fd*uNub*.9);}}`")
+r("uH:{value:800},uL","uH:{value:800},uFl:{value:0},uL")
+r("uniform float uH;varying vec4 vC;","uniform float uH,uFl;varying vec4 vC;")
+r("vC.a*=smoothstep(3.,22.,-m.z)*.85+.02;","vC.a*=mix(smoothstep(3.,22.,-m.z)*.85+.02,smoothstep(.15,1.6,-m.z),uFl);")
+# na história não aparecem sentinelas nem anéis do voo livre
+r("if(O.h>4&&O.h<330","if(LG.treino.d.distanceTo(_v)*RE>650&&LG.deserto.d.distanceTo(_v)*RE>900&&O.h>4&&O.h<330")
+r("want=c?106:26","want=OD.on&&[LG.treino,LG.deserto].some(k=>k.d.distanceTo(_v.copy(H.p).normalize())*RE<700)?0:c?106:26")
+r("else if(livre&&","else if(livre&&!OD.on&&")
+r("else if(altc<2400&&!DEST&&rnd()<.04)","else if(altc<2400&&!DEST&&!OD.on&&rnd()<.04)")
 r("directLight.color*=vST'","directLight.color*=vST*(1.-.80*uNub)'")
 # neve e chuva sobre materiais comuns
 r("'#include <color_fragment>\\n'+(o.c||'')","'#include <color_fragment>\\n'+(o.c||'')+(/^(bld|frag|set|tree|house|lamp|carro|rock|grass)$/.test(o.k||'')?'if(uSnw>.01){float sU=dot(normalize(vSnN),normalize(vUp));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.88,.94),smoothstep(.25,.75,sU+'+(/tree|grass/.test(o.k)?'.55*vRP.y':'0.')+')*uSnw*.92);}if(uWet>.01)diffuseColor.rgb*=1.-.28*uWet;':'')")
