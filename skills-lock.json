@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "make-3d-look-real-v2": {
+      "commit": "5ada9359d437e23f7a643920243fc487e36d2752",
+      "computedHash": "d60e75416a2589bfd4311cd8d4e84867ce006e99319b25381a56c2bd7944ccdb",
+      "installMode": "copy",
+      "skillPath": "skills/make-3d-look-real-v2/SKILL.md",
+      "source": "aiuniqreate/volcano-rally",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
