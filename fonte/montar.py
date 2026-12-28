@@ -10,7 +10,7 @@ r("G.setIndex(X);return afina(G,.4,.006)}\nconst blobG","G.setIndex(X);return af
 js=''.join(open(f).read()+'\n' for f in ['a_gente.js']+sys.argv[1:])
 r("// ---------- laço ----------",js+"\n// ---------- laço ----------")
 exec(open('up6b.py').read()) if __import__('os').path.exists('up6b.py') else None
-r("G={PH,","G={capOD,CAPS,plano,FL,A_,fantA,poe,joga,papo,LG,get PONTE(){return mkPonte()},get body(){return body},get frame(){return frame},mkCasa,mkCampus,mkCity,cPos,WX,setHora,SETS,Set3,mareH,OD,PLAT,U_:U,ator,elenco,ELENCO,atores,POSE,scene,T,U,")
+r("G={PH,","G={capOD,EGL,CAPS,plano,FL,A_,fantA,poe,joga,papo,LG,get PONTE(){return mkPonte()},get body(){return body},get frame(){return frame},mkCasa,mkCampus,mkCity,cPos,WX,setHora,SETS,Set3,mareH,OD,PLAT,U_:U,ator,elenco,ELENCO,atores,POSE,scene,T,U,")
 open('src6.html','w').write(s)
 f=lambda n:base64.b64encode(open(f'libs/saira-semi-condensed-latin-{n}-normal.woff2','rb').read()).decode()
 i=s.rindex('<script>')+8;j=s.rindex('</script>');open('chk.js','w').write(s[i:j].replace('@@LAND@@',''))
@@ -19,4 +19,7 @@ s=s.replace('@@LAND@@',open('land.b64').read()).replace('@@F5@@',f(500)).replace
 open('index_web.html','w').write(s)
 one=s.replace('</script>\n<script>\n{','</script>\n<script type="text/plain" id="lib3">'+open('libs/lib3.js').read()+'</script>\n<script>\n{',1)
 assert one!=s
+import glob,os
+arte=''.join(f'<script type="text/plain" id="arte-{os.path.basename(f)[:-4]}">'+base64.b64encode(open(f,'rb').read()).decode()+'</script>\n' for f in sorted(glob.glob('arte/*.bin')))
+one=one.replace('<script type="text/plain" id="lib3">',arte+'<script type="text/plain" id="lib3">',1)
 open('index.html','w').write(one)
