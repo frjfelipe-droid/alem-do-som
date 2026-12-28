@@ -57,6 +57,17 @@ python3 testes/mont.py m.jpg 5 x_*.jpg
 
 O capítulo deu certo quando imprime `PROXIMO` (ou `FIM`, no 8). `ERRO rosto borrado` quer dizer que alguém na tela ficou fora de foco. O teste usa renderização por software: não mede a velocidade real.
 
+## Amostra da cidade (pasta `amostra/`, link `/alem-do-som/amostra/`)
+
+Página separada, feita do zero, com o novo visual e movimento que o dono pediu (cidade à noite, sem teia nem cabo). Não mexe no jogo publicado. Se ele aprovar, o plano é refazer o jogo sobre ela: 4 capítulos mais longos, sem tela preta.
+
+- Montar: `npm i three@0.170 esbuild@0.24` em qualquer pasta e `MODS=<pasta>/node_modules bash amostra/montar.sh`. Sai em `amostra/site/` (fora do git). Publicar: copiar `amostra/site/` para `amostra/` no ramo `main`.
+- `src/`: `base.js` (texturas PBR em camadas, luz dos postes), `cidade.js` (prédios, interiores, rua molhada, placas), `gente.js` (ossos e mistura de movimentos, traje), `heroi.js` (estados, colisão, câmera), `vida.js` (carros, objetos, pedestres), `main.js` (céu, reflexo, acabamento, controles), `som.js`.
+- Todas as superfícies usam mapas de cor, relevo, rugosidade e oclusão (Poly Haven, CC0): nada de cor sólida.
+- Arte: `arte/fachadas.py` e `arte/objetos_rua.py` (Blender), `arte/movimento.py` (CMU Mocap, uso livre), `arte/gente_amostra.py` (MakeHuman, CC0). A árvore veio de `fonte/arte/mundo.bin`.
+- `?teste` abre sem rodar sozinho e expõe `__A`; `?esc=.5` reduz a resolução; `?n=4` muda o número de pedestres.
+- Testado por emulação (teclado, toque, em pé e deitado). Não testado em celular de verdade: velocidade e aquecimento.
+
 ## Situação
 
 - Os 8 capítulos rodam até o fim no piloto automático, sem erro.

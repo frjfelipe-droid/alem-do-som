@@ -1,0 +1,44 @@
+// personagens: malha com 23 ossos, mistura de movimentos gravados
+import {T,U,cl,mix,suav,liga,pacote,GLF} from './base.js';
+export const PAI=[-1,0,1,2,3,2,5,6,7,2,9,10,11,0,13,14,15,0,17,18,19,4,4],NB=21;
+export const MOV={};const q0=new T.Quaternion(),q1=new T.Quaternion(),v0=new T.Vector3();
+export async function movimentos(u){const{h,b}=await pacote(u);for(const k in h.c){const c=h.c[k],q=new Int16Array(b,c.q,c.n*NB*4),f=new Float32Array(q.length);for(let i=0;i<q.length;i++)f[i]=q[i]/32767;const m=MOV[k]={n:c.n,l:c.l,v:c.v,q:f,p:new Float32Array(b,c.p,c.n*3),d:c.n*h.dt,f0:0};
+  if(c.v){// fase: quadro em que a coxa esquerda está mais à frente
+   let best=9;for(let t=0;t<c.n;t++){q0.fromArray(f,t*NB*4).multiply(q1.fromArray(f,(t*NB+13)*4));v0.set(0,-1,0).applyQuaternion(q0);if(-v0.z<best){best=-v0.z;m.f0=t/c.n}}}}}
+const cache={};
+async function tex(b,[o,n],srgb){const im=await createImageBitmap(new Blob([new Uint8Array(b,o,n)],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),t=new T.Texture(im);t.flipY=false;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t}
+const TRAJE=j=>({k:'traje',u:{jO:{value:v(j[6])},jC:{value:v(j[7])},jP:{value:v(j[8])}},vp:'attribute float aO;varying float vAO;varying vec3 vR,vRN;',v:'vAO=aO;vR=position;vRN=normal;',fp:`uniform highp sampler2DArray uCor,uNor,uOrm;uniform vec3 jO,jC,jP;varying float vAO;varying vec3 vR,vRN;
+ vec4 tri(vec3 p,float l){vec3 w=pow(abs(vRN),vec3(4.));w/=w.x+w.y+w.z;return vec4(texture(uCor,vec3(p.zy,l)).rgb*w.x+texture(uCor,vec3(p.xz,l)).rgb*w.y+texture(uCor,vec3(p.xy,l)).rgb*w.z,(texture(uOrm,vec3(p.zy,l)).g*w.x+texture(uOrm,vec3(p.xz,l)).g*w.y+texture(uOrm,vec3(p.xy,l)).g*w.z));}
+ float gA,gL;vec3 gC;float ln(float d,float w){float f=fwidth(d);return 1.-smoothstep(w,w+max(f,.0015),abs(d));}`,
+ cor:`{vec3 p=vR;float ax=abs(p.x),fr=step(0.,p.z-.012);vec3 a=vec3(ax,p.yz);float br=step(jO.x+.012,ax)*step(.86,p.y);vec3 e1=normalize(jC-jO),e2=normalize(jP-jC);float t1=dot(a-jO,e1)/length(jC-jO),t2=dot(a-jC,e2)/length(jP-jC);
+  float pl=0.;// placas de couro
+  float peito=step(1.235-.10*smoothstep(0.,.16,ax),p.y)*step(p.y,1.43)*step(ax,.17)*(1.-br);float omb=step(jO.x-.055,ax)*step(1.33,p.y);float ante=br*step(.12,t2)*step(t2,.86);float can=step(p.y,.45)*step(.13,p.y)*step(-.012,p.z);float bota=step(p.y,.16);float cin=step(abs(p.y-1.0),.028)*(1.-br);float luva=br*step(.92,t2);float cox=step(abs(p.y-.72),.13)*step(.125,ax)*(1.-br);
+  pl=max(max(max(peito,omb),max(ante,can)),max(max(bota,cin),max(luva,cox)));
+  vec4 m=tri(p*9.,18.),c=tri(p*5.5,19.);float gm=dot(m.rgb,vec3(.33)),gc=dot(c.rgb,vec3(.33));vec3 km=vec3(.030,.042,.068)*(gm/.10),kc=vec3(.030,.033,.042)*(gc/.16);
+  float bord=0.;bord=max(bord,ln(p.y-(1.235-.10*smoothstep(0.,.16,ax)),.003)*step(ax,.17)*(1.-br));bord=max(bord,br*max(ln((t2-.12)*.2,.002),ln((t2-.86)*.2,.002)));bord=max(bord,ln(p.y-.45,.003)*step(-.012,p.z)*(1.-br));
+  gC=mix(km,kc,pl);gC*=1.-.75*bord;gA=mix(clamp(.62+m.a*.35,0.,1.),clamp(.26+c.a*.42,.2,.8),pl);
+  // linhas de energia
+  float L=0.;L=max(L,ln(ax-(.018+max(0.,p.y-1.22)*.52),.0032)*fr*step(1.06,p.y)*step(p.y,1.42)*(1.-br));L=max(L,ln(ax,.0035)*(1.-step(0.,p.z))*step(1.03,p.y)*step(p.y,1.44));L=max(L,ln(p.z+.004,.0032)*step(.11,ax)*step(p.y,.93)*step(.17,p.y)*(1.-br));L=max(L,ln(dot(a-jO,normalize(cross(e1,vec3(0.,0.,1.))))+.2*0.-.0,.0)*0.);
+  float la=ln(p.z-mix(jO.z,jC.z,t1),.0032)*step(.0,t1)*step(t1,1.)*step(0.,vRN.y)*br;L=max(L,la);float ra=length(vec2(p.x,p.y-1.30));L=max(L,(ln(ra-.030,.0035)+step(ra,.012))*fr*step(.05,p.z));L=max(L,ln(p.y-.16,.0028)*(1.-br));L=max(L,br*ln((t2-.88)*.2,.0025));
+  gL=L;xAO=mix(.35,1.,vAO);diffuseColor.rgb=gC*mix(1.,.1,L);xE+=vec3(.06,.62,1.5)*L*(1.6+.5*sin(uT*2.2-p.y*6.)+uPul*5.);float h=mix(gm*2.2,gc*.9,pl)*.0011-bord*.0015;xN=vec3(h,0.,0.);}`,
+ rug:'float roughnessFactor=gA;',nor:`{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(xN.x)*r1+dFdy(xN.x)*r2);normal=normalize(abs(d)*normal-g*.8);}`,
+ fim:'outgoingLight+=vec3(.05,.12,.18)*pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.)*(.25+.75*max(normal.y,0.));'});
+const v=a=>new T.Vector3(...a);
+const AO={vp:'attribute float aO;varying float vAO;',v:'vAO=aO;',fp:'varying float vAO;'};
+export async function modelo(n){return cache[n]||(cache[n]=(async()=>{const{h,b}=await pacote(`arte/${n}.bin`),Tx={};await Promise.all(Object.keys(h.t).map(async k=>Tx[k]=await tex(b,h.t[k],k!=='roupaN')));const G={},M={};
+ for(const k in h.m){const m=h.m[k],q=new Uint16Array(b,m.p,m.nv*3),p=new Float32Array(m.nv*3),g=new T.BufferGeometry();for(let i=0;i<p.length;i++)p[i]=q[i]/65535*m.sp+m.lo[i%3];g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,m.n,m.nv*3),3,true));g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,m.u,m.nv*2),2,true));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(b,m.si,m.nv*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(b,m.sw,m.nv*4),4,true));g.setAttribute('aO',new T.BufferAttribute(new Uint8Array(b,m.a,m.nv),1,true));g.setIndex(new T.BufferAttribute(new Uint16Array(b,m.i,m.ni),1));G[k]=g;
+  if(!M[m.mat])M[m.mat]=m.mat==='traje'?liga(new T.MeshStandardMaterial(),TRAJE(h.j)):m.mat==='olho'?liga(new T.MeshStandardMaterial({map:Tx.olho,roughness:.08}),{k:'olho'}):m.mat==='fios'?liga(new T.MeshStandardMaterial({map:Tx.fios,roughness:.5,alphaTest:.35,alphaToCoverage:true,side:T.DoubleSide}),{k:'fios',...AO,luz:'reflectedLight.directSpecular*=.35;reflectedLight.directDiffuse*=mix(.4,1.,vAO);'}):m.mat==='pele'?liga(new T.MeshStandardMaterial({map:Tx.pele,roughness:.5}),{k:'pele',...AO,luz:'xAO=vAO;reflectedLight.directDiffuse*=mix(.45,1.05,vAO);reflectedLight.indirectDiffuse*=mix(.4,1.,vAO);',fim:'outgoingLight+=diffuseColor.rgb*vec3(.10,.03,.015)*luzEm(vWP).a*.3;'}):liga(new T.MeshStandardMaterial({map:Tx.roupa,normalMap:Tx.roupaN,normalScale:new T.Vector2(1.1,-1.1),roughness:.86,side:T.DoubleSide}),{k:'roupa',...AO,luz:'reflectedLight.directDiffuse*=mix(.4,1.05,vAO);reflectedLight.indirectDiffuse*=mix(.4,1.,vAO);'});m.M=M[m.mat]}
+ return{h,G,M}})())}
+export async function boneco(nome){const{h,G}=await modelo(nome),J=h.j.map(v),B=J.map(()=>new T.Bone());PAI.forEach((p,i)=>{B[i].position.copy(J[i]);if(p>=0){B[i].position.sub(J[p]);B[p].add(B[i])}});
+ const raiz=new T.Group(),giro=new T.Group(),corpo=new T.Group();raiz.add(giro);giro.add(corpo);corpo.add(B[0]);giro.position.y=.95;corpo.position.y=-.95;raiz.updateMatrixWorld(true);const sk=new T.Skeleton(B);for(const k in G){const m=new T.SkinnedMesh(G[k],h.m[k].M);m.bind(sk,new T.Matrix4());m.castShadow=k!=='olho'&&k!=='fios';m.receiveShadow=true;m.frustumCulled=false;corpo.add(m)}
+ const o={nome,raiz,giro,corpo,B,J,w:{},t:{},fase:Math.random(),ac:new Float32Array(NB*4),alvo:null,ox:0,oy:0,incl:0,tor:0,resp:Math.random()*9,
+  // alvos: {clipe:peso}; ritmo: ciclos por segundo; troca: velocidade da transição
+  anima(dt,A,ritmo,troca=9,tempo){this.fase=(this.fase+dt*ritmo)%1;this.resp+=dt;const w=this.w;for(const k in A)if(!(k in w)){w[k]=0;this.t[k]=0}let s=0;const k_=1-Math.exp(-troca*dt);for(const k in w){w[k]+=((A[k]||0)-w[k])*k_;if(w[k]<.004&&!A[k]){delete w[k];continue}s+=w[k];const c=MOV[k];if(!c.v)this.t[k]=c.l?(this.t[k]+dt)%c.d:Math.min(this.t[k]+dt,c.d)}
+   const ac=this.ac;ac.fill(0);let px=0,py=0,pz=0,pri=true;for(const k in w){const c=MOV[k],a=w[k]/s,f=(tempo&&tempo[k]!=null?Math.min(tempo[k],.9999)*(c.n-1):c.v?((this.fase+c.f0)%1)*c.n:this.t[k]/c.d*(c.l?c.n:c.n-1)),i0=Math.min(c.n-1,Math.floor(f)),i1=c.l?(i0+1)%c.n:Math.min(c.n-1,i0+1),t=f-i0;
+    for(let b=0;b<NB;b++){const x=(i0*NB+b)*4,y=(i1*NB+b)*4,z=b*4;let q=[0,0,0,0],d=c.q[x]*c.q[y]+c.q[x+1]*c.q[y+1]+c.q[x+2]*c.q[y+2]+c.q[x+3]*c.q[y+3],sg=d<0?-1:1;for(let e=0;e<4;e++)q[e]=c.q[x+e]*(1-t)+c.q[y+e]*t*sg;const l=Math.hypot(...q);d=ac[z]*q[0]+ac[z+1]*q[1]+ac[z+2]*q[2]+ac[z+3]*q[3];const m=(d<0?-1:1)*a/l;for(let e=0;e<4;e++)ac[z+e]+=q[e]*m}
+    px+=mix(c.p[i0*3],c.p[i1*3],t)*a;py+=mix(c.p[i0*3+1],c.p[i1*3+1],t)*a;pz+=mix(c.p[i0*3+2],c.p[i1*3+2],t)*a}
+   for(let b=0;b<NB;b++)B[b].quaternion.set(ac[b*4],ac[b*4+1],ac[b*4+2],ac[b*4+3]).normalize();B[0].position.set(px,py,pz);
+   const r=Math.sin(this.resp*1.7)*.012;giraX(B[2],-r);giraX(B[6],r*.6);giraX(B[10],r*.6);if(this.incl||this.tor){giraZ(B[1],-this.incl*.35);giraZ(B[2],-this.incl*.3);q0.setFromAxisAngle(EY,this.tor);B[2].quaternion.multiply(q0)}
+   if(this.ox||this.oy){for(const b of[3,4]){q0.setFromEuler(eu.set(this.oy*.5,this.ox*.5,0,'YXZ'));B[b].quaternion.multiply(q0)}}}};
+ return o}
+const EX=new T.Vector3(1,0,0),EY=new T.Vector3(0,1,0),EZ=new T.Vector3(0,0,1),eu=new T.Euler();const giraX=(b,a)=>b.quaternion.multiply(q0.setFromAxisAngle(EX,a)),giraZ=(b,a)=>b.quaternion.multiply(q0.setFromAxisAngle(EZ,a));
