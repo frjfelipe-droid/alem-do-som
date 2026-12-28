@@ -5,8 +5,8 @@ export const PRED=[];const GR=Array.from({length:NX*NZ},()=>[]);
 const TER=4.2,AND=3,PAR=.62;export {PAR};
 const cor=(r,g,b)=>[r,g,b];
 const EST=[{l:[0,1,2],t:[10,12,13],c:7,g:1,tin:[cor(1,1,1),cor(1.25,1.18,1.05),cor(.62,.62,.66),cor(.95,.52,.44),cor(1.2,1.02,.80)]},{l:[3,4,5],t:[11,12,13],c:6,g:1,tin:[cor(1,1,1),cor(.72,.62,.60),cor(1.15,.98,.86),cor(.60,.60,.64)]},{l:[8,8,8],t:[12,13,12],c:7,g:0,tin:[cor(1,1,1),cor(1.35,1.32,1.28),cor(.7,.76,.82)]},{l:[9,9,9],t:[12,13,12],c:9,g:0,tin:[cor(1,1,1)]}];
-export class Malha{constructor(){this.p=[];this.n=[];this.u=[];this.a=[];this.t=[];this.i=[]}
- quad(a,b,c,d,n,uv,inf,tin){const k=this.p.length/3;for(const q of[a,b,c,d]){this.p.push(...q);this.n.push(...n);this.a.push(...inf);this.t.push(...tin)}this.u.push(...uv);this.i.push(k,k+1,k+2,k,k+2,k+3)}
+export class Malha{constructor(){this.p=[];this.n=[];this.u=[];this.a=[];this.t=[];this.i=[];this.q=[];this.fino=0}
+ quad(a,b,c,d,n,uv,inf,tin){const k=this.p.length/3;for(const q of[a,b,c,d]){this.p.push(...q);this.n.push(...n);this.a.push(...inf);this.t.push(...tin)}this.u.push(...uv);this.i.push(k,k+1,k+2,k,k+2,k+3);this.q.push(this.fino)}
  // parede virada para n, do canto (x0,z0) ao (x1,z1)
  parede(x0,z0,x1,z1,y0,y1,u0,u1,v0,v1,inf,tin){const L=Math.hypot(x1-x0,z1-z0),n=[(z0-z1)/-L,0,(x1-x0)/-L].map(v=>-v);this.quad([x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0],n,[u0,v0,u1,v0,u1,v1,u0,v1],inf,tin)}
  topo(x0,z0,x1,z1,y,inf,tin,e=3){this.quad([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[0,1,0],[x0/e,-z1/e,x1/e,-z1/e,x1/e,-z0/e,x0/e,-z0/e],inf,tin)}
@@ -14,7 +14,9 @@ export class Malha{constructor(){this.p=[];this.n=[];this.u=[];this.a=[];this.t=
  viga(a,b,e,l,tin){// barra fina de 4 lados entre dois pontos
   const d=new T.Vector3().subVectors(b,a),n=d.length();d.normalize();const s=Math.abs(d.y)>.9?new T.Vector3(1,0,0):new T.Vector3(0,1,0).cross(d).normalize(),t=new T.Vector3().crossVectors(d,s),q=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([i,j])=>s.clone().multiplyScalar(i*e).addScaledVector(t,j*e));for(let i=0;i<4;i++){const j=(i+1)%4,m=q[i].clone().add(q[j]).normalize();this.quad(a.clone().add(q[i]).toArray(),a.clone().add(q[j]).toArray(),b.clone().add(q[j]).toArray(),b.clone().add(q[i]).toArray(),m.toArray(),[0,0,.05,0,.05,n/3,0,n/3],[l,l,l,0],tin)}}
  cil(x,y0,y1,z,r,l,tin,s=10,r1=r){for(let i=0;i<s;i++){const a=i/s*6.2832,b=(i+1)/s*6.2832,A=[Math.sin(a),Math.cos(a)],B=[Math.sin(b),Math.cos(b)],m=[Math.sin((a+b)/2),(r-r1)/Math.max(.1,y1-y0),Math.cos((a+b)/2)];this.quad([x+A[0]*r,y0,z+A[1]*r],[x+B[0]*r,y0,z+B[1]*r],[x+B[0]*r1,y1,z+B[1]*r1],[x+A[0]*r1,y1,z+A[1]*r1],m,[i/s*r*2,0,(i+1)/s*r*2,0,(i+1)/s*r*2,(y1-y0)/3,i/s*r*2,(y1-y0)/3],[l,l,l,0],tin)}}
- geo(){const g=new T.BufferGeometry(),f=(n,a,k)=>g.setAttribute(n,new T.BufferAttribute(new Float32Array(a),k));f('position',this.p,3);f('normal',this.n,3);f('uv',this.u,2);f('aInf',this.a,4);f('aTin',this.t,3);g.setIndex(this.i);return g}}
+ geo(){const g=new T.BufferGeometry(),f=(n,a,k)=>g.setAttribute(n,new T.BufferAttribute(new Float32Array(a),k));f('position',this.p,3);f('normal',this.n,3);f('uv',this.u,2);f('aInf',this.a,4);f('aTin',this.t,3);g.setIndex(this.i);return g}
+ // só os quadriláteros cujo meio cai no retângulo; perto=0 deixa de fora o que não se vê de longe
+ parte(x0,x1,z0,z1,perto){const o=new Malha(),cx=(x0+x1)/2,cz=(z0+z1)/2;for(let k=0;k<this.q.length;k++){if(!perto&&this.q[k])continue;const a=k*12,p=this.p,x=(p[a]+p[a+3]+p[a+6]+p[a+9])/4,z=(p[a+2]+p[a+5]+p[a+8]+p[a+11])/4;if(x<x0||x>=x1||z<z0||z>=z1)continue;const v=o.p.length/3;for(let i=0;i<12;i+=3)o.p.push(p[a+i]-cx,p[a+i+1],p[a+i+2]-cz);for(let i=0;i<12;i++){o.n.push(this.n[a+i]);o.t.push(this.t[a+i])}for(let i=0;i<8;i++)o.u.push(this.u[k*8+i]);for(let i=0;i<16;i++)o.a.push(this.a[k*16+i]);o.i.push(v,v+1,v+2,v,v+2,v+3)}return o.geo()}}
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export const muros=new Malha(),chao=new Malha(),DET=[],FINO=[];export const PLACAS=[],ACESO=[],SEMAF=[];
 function predio(x0,z0,cx,cz,fl,e,s,B){const R=sorte(s),x1=x0+cx*3,z1=z0+cz*3,E=EST[e],tin=E.tin[Math.floor(R()*E.tin.length)],H=TER+fl*AND,la=E.l[Math.floor(R()*3)],lb=R()<.55?la:E.l[Math.floor(R()*3)],o={x0,x1,z0,z1,h:H,e,s,B};
@@ -24,10 +26,10 @@ function predio(x0,z0,cx,cz,fl,e,s,B){const R=sorte(s),x1=x0+cx*3,z1=z0+cz*3,E=E
   muros.parede(a,b,c,d,0,TER,0,n,0,1,[g[0],g[1],1,se],tin);const L=rua||k<2||e>1?[la,lb]:R()<.5?[E.c,la]:[E.c,E.c];muros.parede(a,b,c,d,TER,H,0,n,0,fl,[L[0],L[1],1,se],tin);
   // platibanda e cornija
   const nx=k===2?1:k===3?-1:0,nz=k===1?1:k===0?-1:0,pi=[14,14,14,0],pt=E.g?tin.map(v=>v*.8):cor(.7,.7,.72),cc=E.g?15:14,pf=[cc,cc,cc,0];muros.parede(a,b,c,d,H,H+PAR,0,n,0,.2,pf,pt);
-  muros.parede(c-nx*.32,d-nz*.32,a-nx*.32,b-nz*.32,H,H+PAR,0,n,0,.2,pf,pt);
+  muros.fino=1;muros.parede(c-nx*.32,d-nz*.32,a-nx*.32,b-nz*.32,H,H+PAR,0,n,0,.2,pf,pt);muros.fino=0;
   if(rua&&E.g){const D=DET[B.q],q=.42;const pr=[[0,-.75],[.10,-.62],[.12,-.30],[.34,-.16],[.42,.02],[.42,PAR+.02],[0,PAR+.02]],T_=x=>x.map((v,i)=>v+(i===0?nx:0)*0);for(let i=0;i<pr.length-1;i++){const[A,ya]=pr[i],[C,yb]=pr[i+1],l=Math.hypot(C-A,yb-ya),ny=-(C-A)/l,no=(yb-ya)/l,ex=(p,o,sg)=>[p[0]+nx*o,p[1]+nz*o];const P0=ex([a,b],A),P1=ex([c,d],A),Q0=ex([a,b],C),Q1=ex([c,d],C);D.quad([P0[0],H+ya,P0[1]],[P1[0],H+ya,P1[1]],[Q1[0],H+yb,Q1[1]],[Q0[0],H+yb,Q0[1]],[nx*no,ny,nz*no],[0,ya/3,n,ya/3,n,yb/3+.1,0,yb/3+.1],[15,15,15,0],pt)}
    // dentículos sob a cornija
-   const F=FINO[B.q],tx=(c-a)/(n*3),tz=(d-b)/(n*3);for(let i=.5;i<n*3;i+=1){const X=a+tx*i,Z=b+tz*i,w=.11;F.caixa(X-Math.abs(tx)*w+Math.min(0,nx*.3),X+Math.abs(tx)*w+Math.max(0,nx*.3),H-.42,H-.14,Z-Math.abs(tz)*w+Math.min(0,nz*.3),Z+Math.abs(tz)*w+Math.max(0,nz*.3),15,pt)}
+   const F=FINO[B.b],tx=(c-a)/(n*3),tz=(d-b)/(n*3);for(let i=.5;i<n*3;i+=1){const X=a+tx*i,Z=b+tz*i,w=.11;F.caixa(X-Math.abs(tx)*w+Math.min(0,nx*.3),X+Math.abs(tx)*w+Math.max(0,nx*.3),H-.42,H-.14,Z-Math.abs(tz)*w+Math.min(0,nz*.3),Z+Math.abs(tz)*w+Math.max(0,nz*.3),15,pt)}
    // faixa entre o térreo e os andares
    D.caixa(Math.min(a,c)+Math.min(0,nx*.16),Math.max(a,c)+Math.max(0,nx*.16),TER-.12,TER+.14,Math.min(b,d)+Math.min(0,nz*.16),Math.max(b,d)+Math.max(0,nz*.16),15,pt,1)}
   if(rua){// toldos, arandelas e a luz das vitrines
@@ -38,13 +40,13 @@ function predio(x0,z0,cx,cz,fl,e,s,B){const R=sorte(s),x1=x0+cx*3,z1=z0+cz*3,E=E
    // placas acesas das lojas
    for(let i=0;i<n;i++){const l=(i+se)%3<1.5?g[0]:g[1];if((l===12||l===13)&&hash(i,se,3)<.62&&!(i&&PLACAS.at(-1)?.i===i-1&&PLACAS.at(-1).se===se)){const w=2.5;{const h=NCOR[Math.floor(hash(i,se,11)*16)];derrama(a+(c-a)*(i+.5)/n+nx*.9,b+(d-b)*(i+.5)/n+nz*.9,nx,nz,7.5,h.map(v=>v*1.7))}PLACAS.push({i,se,q:Math.floor(hash(i,se,11)*16),x:a+(c-a)*(i+.5)/n+nx*.2,z:b+(d-b)*(i+.5)/n+nz*.2,nx,nz,y:TER*.905,w})}}
    if(e===1&&n>=4&&fl>2&&R()<.75){// escada de incêndio
-    const D=FINO[B.q],i0=1+Math.floor(R()*(n-3)),tx=(c-a)/(n*3),tz=(d-b)/(n*3),pt=(u,y,o)=>V(a+tx*u+nx*o,y,b+tz*u+nz*o),u0=i0*3+.3,u1=u0+5.2,fe=cor(.32,.30,.30);
+    const D=FINO[B.b],i0=1+Math.floor(R()*(n-3)),tx=(c-a)/(n*3),tz=(d-b)/(n*3),pt=(u,y,o)=>V(a+tx*u+nx*o,y,b+tz*u+nz*o),u0=i0*3+.3,u1=u0+5.2,fe=cor(.32,.30,.30);
     for(let f=1;f<=fl-1;f++){const y=TER+f*AND-.15,A=pt(u0,0,.05),C=pt(u1,0,1.15);D.caixa(Math.min(A.x,C.x),Math.max(A.x,C.x),y-.05,y,Math.min(A.z,C.z),Math.max(A.z,C.z),14,fe,1);
      for(const h of[.5,1])for(const[p,q]of[[pt(u0,y+h,1.15),pt(u1,y+h,1.15)],[pt(u0,y+h,.05),pt(u0,y+h,1.15)],[pt(u1,y+h,.05),pt(u1,y+h,1.15)]])D.viga(p,q,.018,14,fe);for(let u=u0;u<=u1+.01;u+=.65)D.viga(pt(u,y,1.15),pt(u,y+1,1.15),.012,14,fe);
      if(f<fl-1){const s=f%2?1:-1,m=(u0+u1)/2;for(const o of[.35,.80]){D.viga(pt(m-s*1.7,y,o),pt(m+s*1.7,y+AND,o),.03,14,fe)}for(let j=1;j<11;j++){const t=j/11;D.viga(pt(m+s*mix(-1.7,1.7,t),y+AND*t,.35),pt(m+s*mix(-1.7,1.7,t),y+AND*t,.80),.022,14,fe)}}}}
-   if(e<3&&R()<.5)for(let i=0;i<n;i++)for(let f=0;f<fl;f++)if(hash(i,f,se)<.10){const D=FINO[B.q],X=a+(c-a)*(i+.5)/n,Z=b+(d-b)*(i+.5)/n,y=TER+f*AND+.35,w=.36,p=.34;D.caixa(X-(nx?0:w)+Math.min(0,nx*p),X+(nx?0:w)+Math.max(0,nx*p),y,y+.42,Z-(nz?0:w)+Math.min(0,nz*p),Z+(nz?0:w)+Math.max(0,nz*p),14,cor(1.7,1.7,1.65),1)}}
+   if(e<3&&R()<.5)for(let i=0;i<n;i++)for(let f=0;f<fl;f++)if(hash(i,f,se)<.10){const D=FINO[B.b],X=a+(c-a)*(i+.5)/n,Z=b+(d-b)*(i+.5)/n,y=TER+f*AND+.35,w=.36,p=.34;D.caixa(X-(nx?0:w)+Math.min(0,nx*p),X+(nx?0:w)+Math.max(0,nx*p),y,y+.42,Z-(nz?0:w)+Math.min(0,nz*p),Z+(nz?0:w)+Math.max(0,nz*p),14,cor(1.7,1.7,1.65),1)}}
  });
- const f=[15,15,15,0],rk=R(.7,1.3),rt=cor(.55,.56,.60).map(v=>v*rk);muros.topo(x0+.3,z0+.3,x1-.3,z1-.3,H,f,rt);for(const[a,b,c,d]of[[x0,z0,x1,z0+.32],[x0,z1-.32,x1,z1],[x0,z0+.32,x0+.32,z1-.32],[x1-.32,z0+.32,x1,z1-.32]])muros.topo(a,b,c,d,H+PAR,f,E.g?tin.map(v=>v*.9):cor(.8,.8,.82));
+ const f=[15,15,15,0],rk=R(.7,1.3),rt=cor(.55,.56,.60).map(v=>v*rk);muros.topo(x0+.3,z0+.3,x1-.3,z1-.3,H,f,rt);muros.fino=1;for(const[a,b,c,d]of[[x0,z0,x1,z0+.32],[x0,z1-.32,x1,z1],[x0,z0+.32,x0+.32,z1-.32],[x1-.32,z0+.32,x1,z1-.32]])muros.topo(a,b,c,d,H+PAR,f,E.g?tin.map(v=>v*.9):cor(.8,.8,.82));muros.fino=0;
  o.ci=[];const D=DET[B.q],W=cx*3,L=cz*3,pos=(m)=>[x0+R(m,W-m),z0+R(m,L-m)];const livre=(x,z,r)=>!o.ci.some(c=>Math.abs(c[0]-x)<c[2]+r&&Math.abs(c[1]-z)<c[3]+r);
  const poe=(r,fn)=>{for(let t=0;t<5;t++){const[x,z]=pos(r+1.6);if(livre(x,z,r)){o.ci.push([x,z,r,r]);fn(x,z);return}}};
  if(!B.semTopo){poe(1.9,(x,z)=>{D.caixa(x-1.7,x+1.7,H,H+2.7,z-1.5,z+1.5,E.c===9?14:E.c,tin);D.caixa(x-1.85,x+1.85,H+2.7,H+2.85,z-1.65,z+1.65,14,cor(.8,.8,.8),1);ACESO.push({x:x,y:H+2.35,z:z+1.62,r:1})});
@@ -56,7 +58,7 @@ function predio(x0,z0,cx,cz,fl,e,s,B){const R=sorte(s),x1=x0+cx*3,z1=z0+cz*3,E=E
  if(fl>13){const x=(x0+x1)/2,z=(z0+z1)/2,h=R(8,20);D.viga(V(x,H,z),V(x,H+h,z),.09,14,cor(.5,.5,.5));D.viga(V(x-.8,H+h*.6,z),V(x+.8,H+h*.6,z),.04,14,cor(.5,.5,.5));ACESO.push({x,y:H+h,z,r:-1})}
  for(let i=0;i<3;i++)poe(.35,(x,z)=>{D.cil(x,H,H+R(.6,1.3),z,.14,14,cor(1,1,1),8)})}
  PRED.push(o);GR[B.b].push(o);return o}
-export function ergue(){for(let i=0;i<NX*NZ/4;i++){DET.push(new Malha());FINO.push(new Malha())}
+export function ergue(){for(let i=0;i<NX*NZ/4;i++)DET.push(new Malha());for(let i=0;i<NX*NZ;i++)FINO.push(new Malha());
  for(let ix=0;ix<NX;ix++)for(let iz=0;iz<NZ;iz++){const b=ix+iz*NX,q=(ix>>1)+(iz>>1)*(NX/2),X=ix*BX+RUA,Z=iz*BZ+RUA,s0=b*31+5,W=BX-2*RUA,L=BZ-2*RUA,R=sorte(s0);
   // calçada (meio-fio de 16 cm)
   const g=[17,17,17,0],k=PASSEIO,x0=X-k,x1=X+W+k,z0=Z-k,z1=Z+L+k,t=cor(.86,.84,.86);chao.topo(x0,z0,x1,z1,.16,g,t,3);for(const[a,b_,c,d,n]of[[x0,z1,x1,z1,28],[x1,z0,x0,z0,28],[x1,z1,x1,z0,20],[x0,z0,x0,z1,20]])chao.parede(a,b_,c,d,0,.16,0,n,0,.05,g,cor(1.1,1.1,1.1));
@@ -70,8 +72,8 @@ export function ergue(){for(let i=0;i<NX*NZ/4;i++){DET.push(new Malha());FINO.pu
    const e=R()<.5?3:R()<.5?2:0,f1=Math.floor(R(5,9)),f2=f1+Math.floor(R(12,20)+cen*16),B={b,q,f:1,dir:1,esq:1};B.semTopo=0;const p=predio(X+.5,Z+.5,21,15,f1,e,s0,B);const c2=13,l2=9,a=X+.5+12,z=Z+.5+9;predio2(a,z,c2,l2,p.h,f2-f1,e,s0+3,B);continue}
   for(let lado=0;lado<2;lado++){let c=0;while(c<21){let w=Math.floor(R(4,9));if(21-c-w<4)w=21-c;const e=R()<.42?0:R()<.62?1:R()<.6?2:3,alto=R(),fl=Math.floor(alto<.78?R(4,10)+cen*5:R(12,21)+cen*13);predio(X+.5+c*3,lado?Z+L-21:Z,w,7,fl,e,s0*7+c*13+lado*101,{b,q,f:lado,dir:c+w>=21,esq:c===0});c+=w}}}}
 export const PRACAS=[],LUZP=[];
-function predio2(x0,z0,cx,cz,y0,fl,e,s,B){const R=sorte(s),x1=x0+cx*3,z1=z0+cz*3,E=EST[e],tin=E.tin[0],H=y0+fl*AND,la=E.l[Math.floor(R()*3)];for(const[a,b,c,d,n]of[[x0,z1,x1,z1,cx],[x1,z0,x0,z0,cx],[x1,z1,x1,z0,cz],[x0,z0,x0,z1,cz]]){muros.parede(a,b,c,d,y0,H,0,n,0,fl,[la,la,1,Math.floor(R()*900)],tin);muros.parede(a,b,c,d,H,H+PAR,0,n,0,.2,[14,14,14,0],cor(.7,.7,.72));const nx=Math.sign(d-b?(d<b?1:-1):0),nz=c-a?(c>a?1:-1):0;muros.parede(c-nx*.32,d-nz*.32,a-nx*.32,b-nz*.32,H,H+PAR,0,n,0,.2,[14,14,14,0],cor(.7,.7,.72))}
- muros.topo(x0+.3,z0+.3,x1-.3,z1-.3,H,[15,15,15,0],cor(.6,.6,.65));for(const[a,b,c,d]of[[x0,z0,x1,z0+.32],[x0,z1-.32,x1,z1],[x0,z0+.32,x0+.32,z1-.32],[x1-.32,z0+.32,x1,z1-.32]])muros.topo(a,b,c,d,H+PAR,[14,14,14,0],cor(.8,.8,.82));
+function predio2(x0,z0,cx,cz,y0,fl,e,s,B){const R=sorte(s),x1=x0+cx*3,z1=z0+cz*3,E=EST[e],tin=E.tin[0],H=y0+fl*AND,la=E.l[Math.floor(R()*3)];for(const[a,b,c,d,n]of[[x0,z1,x1,z1,cx],[x1,z0,x0,z0,cx],[x1,z1,x1,z0,cz],[x0,z0,x0,z1,cz]]){muros.parede(a,b,c,d,y0,H,0,n,0,fl,[la,la,1,Math.floor(R()*900)],tin);muros.parede(a,b,c,d,H,H+PAR,0,n,0,.2,[14,14,14,0],cor(.7,.7,.72));const nx=Math.sign(d-b?(d<b?1:-1):0),nz=c-a?(c>a?1:-1):0;muros.fino=1;muros.parede(c-nx*.32,d-nz*.32,a-nx*.32,b-nz*.32,H,H+PAR,0,n,0,.2,[14,14,14,0],cor(.7,.7,.72));muros.fino=0}
+ muros.topo(x0+.3,z0+.3,x1-.3,z1-.3,H,[15,15,15,0],cor(.6,.6,.65));muros.fino=1;for(const[a,b,c,d]of[[x0,z0,x1,z0+.32],[x0,z1-.32,x1,z1],[x0,z0+.32,x0+.32,z1-.32],[x1-.32,z0+.32,x1,z1-.32]])muros.topo(a,b,c,d,H+PAR,[14,14,14,0],cor(.8,.8,.82));muros.fino=0;
  const D=DET[B.q],x=(x0+x1)/2,z=(z0+z1)/2;D.caixa(x-5,x+5,H,H+3.4,z-3.5,z+3.5,14,cor(1,1,1));for(let i=-1;i<2;i++)D.cil(x+i*3,H+3.4,H+4,z,1.1,14,cor(.7,.7,.7),12);D.viga(V(x,H+3.4,z),V(x,H+22,z),.12,14,cor(.6,.6,.6));ACESO.push({x,y:H+22,z,r:-1});const o={x0,x1,z0,z1,h:H,e,s,B,ci:[[x,z,5,3.5]],y0};PRED.push(o);GR[B.b].push(o)}
 export function perto(x,z){if(LUG.n)return LUG.perto(x,z);// prédios das quadras em volta (coordenadas do mundo) + deslocamento
  const ix=Math.floor(x/BX),iz=Math.floor(z/BZ),r=[];for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++){const a=((i%NX)+NX)%NX,b=((j%NZ)+NZ)%NZ,ox=(i-a)*BX,oz=(j-b)*BZ;for(const p of GR[a+b*NX])r.push([p,ox,oz])}return r}

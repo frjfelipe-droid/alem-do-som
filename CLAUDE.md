@@ -93,6 +93,7 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - `testes/vale.cjs LxA prefixo manha|chuva|sol "nome:cx,cy,cz:ax,ay,az"` fotografa o vale e imprime o peso; `caminhos.cjs vale|valetoque` testa pular, cair, menu e toque. `?rap` abre sem preparar os lugares (só para testes).
 - Testes: `testes/capitulo.cjs LxA prefixo faseInicial faseFinal` joga e fotografa (`FOTO=0 RAPIDO=1` só joga; certo quando imprime `FIM DO CAPITULO`); `testes/caminhos.cjs falhas|toque|evento|vale|valetoque`. Precisam do `playwright` do ambiente.
 - `?teste` abre sem rodar sozinho e expõe `__A`; `?esc=.5` reduz a resolução; `?n=4` muda o número de pedestres.
+- **Velocidade** (`ver.js`): `olha` guarda a câmera do quadro; `vale(x,y,z,r,h,som)` diz se algo aparece na tela, no espelho do chão ou na sombra; `tapa` esconde o que está atrás de prédio na rua. Peça repetida (InstancedMesh) entra num `Lote` ou, se for planta, em `Celas`, e só o que `vale` vai para a placa. Prédios: 4 quadrantes de `THREE.LOD` (`monta`, `main.js`). Carros em três detalhes; pessoas e personagens usam malha simples (`distante`, `vida.js`) longe da câmera. `VER.on=0` desliga tudo: a imagem tem de ficar igual (testar assim ao mexer). `?fps` mostra o medidor.
 - Testado por emulação (teclado, toque, em pé e deitado). Não testado em celular de verdade: velocidade e aquecimento.
 
 ## Situação
