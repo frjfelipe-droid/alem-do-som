@@ -16,26 +16,36 @@ export async function foto(u,srgb,flip=false){const bl=await baixa(u,'blob'),im=
 export const POSTES=[];{const o=RUA-PASSEIO+.55;
  for(const s of[-1,1]){for(let i=0;i<3;i++)POSTES.push({x:s*o,z:RUA+4+i*19+(s>0?6:0),r:s>0?-1:1,e:0});for(let i=0;i<3;i++)POSTES.push({x:RUA+7+i*25-(s>0?5:0),z:s*o,r:s>0?-1:1,e:1})}}
 export const ALTP=5.15;
-export const U={uT:{value:0},uLuz:{value:null},uRef:{value:null},uRefK:{value:0},uRes:{value:new T.Vector2(1,1)},uCor:{value:null},uNor:{value:null},uOrm:{value:null},uHer:{value:new T.Vector3(0,-99,0)},uPul:{value:0}};
+export const U={uT:{value:0},uLuz:{value:null},uRef:{value:null},uRefK:{value:0},uRes:{value:new T.Vector2(1,1)},uCor:{value:null},uNor:{value:null},uOrm:{value:null},uHer:{value:new T.Vector3(0,-99,0)},uPul:{value:0},uCo:{value:null},uNeb:{value:1},uPas:{value:6}};
 export function luzes(){const w=84,h=66,d=20,H=30,A=new Uint16Array(w*h*d*4),f=T.DataUtils.toHalfFloat;let k=0;
  for(let y=0;y<d;y++)for(let z=0;z<h;z++)for(let x=0;x<w;x++){const X=(x+.5)/w*BX,Z=(z+.5)/h*BZ,Y=(y/(d-1))**1.6*H;let a=0,vx=0,vy=0,vz=0;
   for(const p of POSTES){const dx=volta(p.x+p.r*(p.e?0:.45)-X,BX),dz=volta(p.z+p.r*(p.e?.45:0)-Z,BZ),dy=ALTP-Y,r2=dx*dx+dz*dz+dy*dy+.35;if(r2>1100)continue;const r=Math.sqrt(r2),I=30/r2*(dy>0?1:.42+.58*Math.exp(dy*.9))*suav(33,20,r);a+=I;vx+=I*dx/r;vy+=I*dy/r;vz+=I*dz/r}
-  const fx=Math.max(0,Math.abs(volta(X,BX))),fz=Math.abs(volta(Z,BZ)),vit=.85*Math.exp(-Math.max(0,Y-1)*.45)*(Math.exp(-Math.max(0,RUA-fx)*.42)*(fx<RUA+.5?1:0)+Math.exp(-Math.max(0,RUA-fz)*.42)*(fz<RUA+.5?1:0));a+=vit;
+  const fx=Math.max(0,Math.abs(volta(X,BX))),fz=Math.abs(volta(Z,BZ)),vit=.34*Math.exp(-Math.max(0,Y-1)*.45)*(Math.exp(-Math.max(0,RUA-fx)*.42)*(fx<RUA+.5?1:0)+Math.exp(-Math.max(0,RUA-fz)*.42)*(fz<RUA+.5?1:0));a+=vit;
   A[k++]=f(vx);A[k++]=f(vy);A[k++]=f(vz);A[k++]=f(a)}
  const t=new T.Data3DTexture(A,w,h,d);t.format=T.RGBAFormat;t.type=T.HalfFloatType;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;U.uLuz.value=t}
+// luzes coloridas da cidade (vitrines, letreiros, arandelas, praças) num mapa de 1 m por ponto
+const LC=new Float32Array(PX*PZ*3);
+export function derrama(x,z,nx,nz,r,cor){const x0=Math.floor(x),z0=Math.floor(z),R=Math.ceil(r);for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const dx=x0+i+.5-x,dz=z0+j+.5-z,d=Math.hypot(dx,dz);if(d>r)continue;const fr=nx||nz?suav(-1.1,.5,dx*nx+dz*nz):1,k=(1-d/r)**2/(1+d*d*.10)*fr;if(k<=0)continue;const o=((((z0+j)%PZ)+PZ)%PZ*PX+(((x0+i)%PX)+PX)%PX)*3;LC[o]+=cor[0]*k;LC[o+1]+=cor[1]*k;LC[o+2]+=cor[2]*k}}
+export function coresProntas(){const D=new Uint8Array(PX*PZ*4);for(let i=0;i<PX*PZ;i++){for(let e=0;e<3;e++)D[i*4+e]=Math.min(255,Math.sqrt(Math.min(LC[i*3+e],4)/4)*255);D[i*4+3]=255}const t=new T.DataTexture(D,PX,PZ);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;U.uCo.value=t}
 export const GLV='varying vec3 vWP;',GLVF='vWP=(modelMatrix*QQ vec4(transformed,1.)).xyz;';
-export const GLF=`varying vec3 vWP;uniform highp sampler3D uLuz;uniform float uT,uPul;uniform vec3 uHer;
+export const GLF=`varying vec3 vWP;uniform highp sampler3D uLuz;uniform sampler2D uCo;uniform float uT,uPul,uNeb,uPas;uniform vec3 uHer;
 const vec3 CPOSTE=vec3(1.,.60,.27);
 float hs(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(vec3(i,1.)),hs(vec3(i+vec2(1,0),1.)),f.x),mix(hs(vec3(i+vec2(0,1),1.)),hs(vec3(i+1.,1.)),f.x),f.y);}
 vec4 luzEm(vec3 p){float y=pow(clamp(p.y/30.,0.,1.),.625);vec4 l=texture(uLuz,vec3(p.x/${BX}.,p.z/${BZ}.,y*.95+.025));return l*(1.-smoothstep(20.,30.,p.y));}
+vec3 corEm(vec3 p){vec3 c=texture2D(uCo,p.xz/vec2(${PX}.,${PZ}.)).rgb;return c*c*4.*exp(-p.y*p.y*.022);}
+// neblina com volume: soma a luz que atravessa o ar entre a câmera e o ponto
+vec4 nevoa(vec3 p){vec3 v=p-cameraPosition;float D=length(v),L=min(D,52.);v/=max(D,.01);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),od=0.,a=0.;vec3 s=vec3(0.);
+ for(int i=0;i<8;i++){float fi=float(i);if(fi>=uPas)break;float b=L*pow((fi+1.)/uPas,1.7),t=mix(a,b,.2+j*.6);vec3 q=cameraPosition+v*t;float y=max(q.y,0.),bn=smoothstep(.25,.8,rn(q.xz*.055+vec2(uT*.05,uT*.03)));float de=uNeb*smoothstep(1.5,9.,t)*(.0034*exp(-y*.022)+.0165*exp(-y*.42)*(.12+1.25*bn));float w=de*(b-a);vec4 l=luzEm(q);s+=(CPOSTE*(min(max(l.a-.55,0.),7.)*.36+.035)+corEm(q)*.26+vec3(.050,.082,.112))*w*exp(-od);od+=w;a=b;}
+ float r=max(D-52.,0.),y=max(p.y,0.)*.6+max(cameraPosition.y,0.)*.4;float o2=uNeb*r*(.0013*exp(-y*.012)+.0030*exp(-y*.055));vec3 cl=mix(vec3(.030,.052,.072),vec3(.092,.086,.084),exp(-y*.022));s+=cl*(1.-exp(-o2))*exp(-od);return vec4(s,exp(-od-o2));}
 // luz dos postes: difusa + brilho (rugosidade PBR)
-void luzRua(vec3 p,vec3 n,vec3 v,vec3 alb,float rg,float f0,float ao,inout vec3 dif,inout vec3 esp){vec4 l=luzEm(p+n*.35);float m=length(l.xyz)+1e-4;vec3 d=l.xyz/m;float E=l.a*.20*ao+max(0.,dot(n,l.xyz))*.85;dif+=alb*CPOSTE*E*.62;vec3 h=normalize(d+v);float a=max(rg*rg,.02),nh=max(dot(n,h),0.),q=nh*nh*(a*a-1.)+1.,D=a*a/(3.14*q*q),fr=f0+(1.-f0)*pow(1.-max(dot(v,h),0.),5.);esp+=CPOSTE*m*min(D,30.)*fr*.30*max(dot(n,d),0.)*ao;
+void luzRua(vec3 p,vec3 n,vec3 v,vec3 alb,float rg,float f0,float ao,inout vec3 dif,inout vec3 esp){vec4 l=luzEm(p+n*.35);float m=length(l.xyz)+1e-4;vec3 d=l.xyz/m;float E=l.a*.20*ao+max(0.,dot(n,l.xyz))*.85;dif+=alb*CPOSTE*E*.62;{vec3 co=corEm(vec3(p.x+n.x*1.1,p.y,p.z+n.z*1.1));dif+=alb*co*(.62+.25*n.y);esp+=co*f0*3.*(1.-rg)*(1.-rg)*ao*pow(clamp(1.-dot(n,v),0.,1.),2.);// luz que volta do chão iluminado
+ float ch=(.55-.45*n.y)*exp(-p.y*.16)*ao;dif+=alb*(CPOSTE*vec3(1.,.93,.85)*min(luzEm(vec3(p.x+n.x*1.5,.6,p.z+n.z*1.5)).a,3.)*.085+corEm(vec3(p.x+n.x*2.,0.,p.z+n.z*2.))*.22)*ch;}vec3 h=normalize(d+v);float a=max(rg*rg,.02),nh=max(dot(n,h),0.),q=nh*nh*(a*a-1.)+1.,D=a*a/(3.14*q*q),fr=f0+(1.-f0)*pow(clamp(1.-dot(v,h),0.,1.),5.);esp+=CPOSTE*m*min(D,30.)*fr*.30*max(dot(n,d),0.)*ao;
  float dh=length(p-uHer);dif+=alb*vec3(.08,.42,.9)*uPul*max(0.,.35+.65*dot(n,normalize(uHer-p)))/(1.+dh*dh*.35);}
 `;
 // neblina noturna: azul no alto, brilho quente perto do chão
 export const NEBL=`#ifdef USE_FOG
-{float d=vFogDepth;vec3 dv=normalize(vWP-cameraPosition);float f=1.-exp(-pow(d*fogDensity,1.35));float b=exp(-max(vWP.y,0.)*.018);vec3 c=mix(vec3(.020,.046,.066),vec3(.105,.074,.052),b*.72)*(1.+.5*smoothstep(.3,-.05,dv.y));gl_FragColor.rgb=mix(gl_FragColor.rgb,c,clamp(f,0.,1.));}
+{vec3 lm=gl_FragColor.rgb;if(!(lm.r+lm.g+lm.b>=0.&&lm.r+lm.g+lm.b<900.))lm=vec3(0.);gl_FragColor.rgb=clamp(lm,0.,24.);vec4 nv=nevoa(vWP);gl_FragColor.rgb=gl_FragColor.rgb*nv.a+nv.rgb;}
 #endif`;
 // aplica a luz dos postes e a neblina em qualquer material padrão
 export function liga(m,o={}){const k=o.k||'x';m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,o.u||{});

@@ -65,6 +65,8 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - `src/`: `base.js` (texturas PBR em camadas, luz dos postes), `cidade.js` (prédios, interiores, rua molhada, placas), `gente.js` (ossos e mistura de movimentos, traje), `heroi.js` (estados, colisão, câmera), `vida.js` (carros, objetos, pedestres), `main.js` (céu, reflexo, acabamento, controles), `som.js`.
 - Todas as superfícies usam mapas de cor, relevo, rugosidade e oclusão (Poly Haven, CC0): nada de cor sólida.
 - Arte: `arte/fachadas.py` e `arte/objetos_rua.py` (Blender), `arte/movimento.py` (CMU Mocap, uso livre), `arte/gente_amostra.py` (MakeHuman, CC0). A árvore veio de `fonte/arte/mundo.bin`.
+- Neblina: função `nevoa` em `base.js` (soma a luz dos postes e das lojas ao longo do olhar; `uNeb` é a força, `?neb=1.2` testa). Luz colorida das vitrines e placas: `derrama` e `corEm`. Calçada e rua usam o mesmo reflexo (`REFL`).
+- Rastro de voo: calor transparente que só distorce o ar (cena `calor` em `main.js`, aplicada no acabamento). O dono não quer fio nem brilho azul atrás do herói. O corpo dele é recortado e nunca distorce.
 - `?teste` abre sem rodar sozinho e expõe `__A`; `?esc=.5` reduz a resolução; `?n=4` muda o número de pedestres.
 - Testado por emulação (teclado, toque, em pé e deitado). Não testado em celular de verdade: velocidade e aquecimento.
 

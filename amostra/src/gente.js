@@ -22,7 +22,7 @@ const TRAJE=j=>({k:'traje',u:{jO:{value:v(j[6])},jC:{value:v(j[7])},jP:{value:v(
   float la=ln(p.z-mix(jO.z,jC.z,t1),.0032)*step(.0,t1)*step(t1,1.)*step(0.,vRN.y)*br;L=max(L,la);float ra=length(vec2(p.x,p.y-1.30));L=max(L,(ln(ra-.030,.0035)+step(ra,.012))*fr*step(.05,p.z));L=max(L,ln(p.y-.16,.0028)*(1.-br));L=max(L,br*ln((t2-.88)*.2,.0025));
   gL=L;xAO=mix(.35,1.,vAO);diffuseColor.rgb=gC*mix(1.,.1,L);xE+=vec3(.06,.62,1.5)*L*(1.6+.5*sin(uT*2.2-p.y*6.)+uPul*5.);float h=mix(gm*2.2,gc*.9,pl)*.0011-bord*.0015;xN=vec3(h,0.,0.);}`,
  rug:'float roughnessFactor=gA;',nor:`{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(xN.x)*r1+dFdy(xN.x)*r2);normal=normalize(abs(d)*normal-g*.8);}`,
- fim:'outgoingLight+=vec3(.05,.12,.18)*pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.)*(.25+.75*max(normal.y,0.));'});
+ fim:'outgoingLight+=vec3(.05,.12,.18)*pow(clamp(1.-dot(normal,normalize(vViewPosition)),0.,1.),3.)*(.25+.75*max(normal.y,0.));'});
 const v=a=>new T.Vector3(...a);
 const AO={vp:'attribute float aO;varying float vAO;',v:'vAO=aO;',fp:'varying float vAO;'};
 export async function modelo(n){return cache[n]||(cache[n]=(async()=>{const{h,b}=await pacote(`arte/${n}.bin`),Tx={};await Promise.all(Object.keys(h.t).map(async k=>Tx[k]=await tex(b,h.t[k],k!=='roupaN')));const G={},M={};
