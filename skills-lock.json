@@ -7,6 +7,14 @@
       "skillPath": "skills/make-3d-look-real-v2/SKILL.md",
       "source": "aiuniqreate/volcano-rally",
       "sourceType": "github"
+    },
+    "procedural-weather": {
+      "commit": "26ad580e3ab256f00af9e60e818bffdcfb32aa1e",
+      "computedHash": "d5fcdf8f1c312b06733f6dde0f1f095415e94a77f96395d2a911f07036e70b0b",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "CK42BB/procedural-weather-threejs",
+      "sourceType": "github"
     }
   },
   "version": 2
