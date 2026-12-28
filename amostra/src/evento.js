@@ -5,6 +5,7 @@ import {TEMPO,peca} from './vespa.js';
 import {som} from './som.js';
 import {C,MAQ,CRA,BRASA,cratera,atualizaCaixas} from './campus.js';
 import {ESP,BUR,LEN,matLen,matBur,poeBur,FOGO,PED_,PLA_,DES,ECOS} from './espaco.js';
+import {limpaVale} from './cap3.js';
 import {HIST,ate,espera,AT,ator,poe,cabeca,filme,jogo,plano,perto,cabH,ombro,fala,escolha,meta,radio,poeH,F_,cel,plat,tempo,he,cam,cena,solta,ondaEm,cadaQuadro,corta,trocaHeroi} from './historia.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),t1=V(),t2=V(),t3=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),m4=new T.Matrix4(),R=(a=1,b)=>b==null?Math.random()*a:a+Math.random()*(b-a),PI=Math.PI;
 const cl_=document.body.classList,rumoA=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
@@ -14,7 +15,7 @@ export async function preparaEvento(o){lugar=o.lugar;fant=he;davi=await ator('da
 // luz solta: índice, posição, cor, brilho no ar
 const luz=(i,x,y,z,c,k=1,ar=0)=>{U.uPt.value[i].set(x,y,z,ar);U.uPc.value[i].setRGB(c[0]*k,c[1]*k,c[2]*k)};
 const apaga=i=>luz(i,0,-99,0,[0,0,0],0,0);
-export function limpaEvento(){if(!lugar)return;seguem=0;HIST.guia=HIST.acao=null;H.cam=H.livre=H.pose=null;H.v.set(0,0,0);H.civil=H.lento=H.neb=0;cl_.remove('civil','solto','voa_');trocaHeroi(fant);he.raiz.visible=true;he.R1=null;if(H.est==='livre')H.est='ar';apaga(0);apaga(1);U.uEng.value=0;U.uSal.value.setRGB(0,0,0);if(CACO)CACO.visible=false;BUR.visible=LEN.visible=FOGO.visible=PED_.visible=PLA_.visible=false;for(const e of ECOS)e.visible=false;DES.length=0;ESP.uTu.value=ESP.uSai.value=ESP.uNv.value=0;ESP.uBu.value.w=ESP.uTe.value.w=0;for(const o of EXT){o.mov=o.anda_=o.rota=null;o.fala=0}for(const n of['livia','marina','rui','caio','zangao'])if(AT[n]){AT[n].mov=AT[n].anda_=AT[n].olho=null;AT[n].preso=0;AT[n].tr=7;AT[n].raiz.rotation.set(0,0,0)}if(AT.zangao)AT.zangao.pk.visible=true;CAM.treme=0;if(LUG.n)lugar(0)}
+export function limpaEvento(){if(!lugar)return;limpaVale();seguem=0;HIST.guia=HIST.acao=null;H.cam=H.livre=H.pose=null;H.v.set(0,0,0);H.civil=H.lento=H.neb=0;cl_.remove('civil','solto','voa_');trocaHeroi(fant);he.raiz.visible=true;he.R1=null;if(H.est==='livre')H.est='ar';apaga(0);apaga(1);U.uEng.value=0;U.uSal.value.setRGB(0,0,0);if(CACO)CACO.visible=false;BUR.visible=LEN.visible=FOGO.visible=PED_.visible=PLA_.visible=false;for(const e of ECOS)e.visible=false;DES.length=0;ESP.uTu.value=ESP.uSai.value=ESP.uNv.value=0;ESP.uBu.value.w=ESP.uTe.value.w=0;for(const o of EXT){o.mov=o.anda_=o.rota=null;o.fala=0}for(const n of['livia','marina','rui','caio','zangao'])if(AT[n]){AT[n].mov=AT[n].anda_=AT[n].olho=null;AT[n].preso=0;AT[n].tr=7;AT[n].raiz.rotation.set(0,0,0)}if(AT.zangao)AT.zangao.pk.visible=true;CAM.treme=0;if(LUG.n)lugar(0)}
 // monta a universidade: tarde inteira, ou a noite em que o salão já não existe
 function campus(h){const n=h==='noite';lugar(1,h);C.sal.visible=!n;C.maq.scale.setScalar(1);C.maq.visible=true;C.viga.visible=false;C.gira=1;C.nu.scale.setScalar(.8);C.nu.material.uniforms.k.value=.5;U.uEng.value=0;cratera(1,n?1:0);cratera(0,0);BRASA.value=0;atualizaCaixas();U.uSal.value.setRGB(...(n?[0,0,0]:[.95,.98,1.05]));if(!n)luz(0,MAQ.x,MAQ.y,MAQ.z,OURO,4,.03);else apaga(0);apaga(1)}
 const civil=()=>{trocaHeroi(davi);he.raiz.visible=true;H.civil=1;cl_.add('civil')};

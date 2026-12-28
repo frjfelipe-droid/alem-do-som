@@ -1,5 +1,5 @@
 // capítulo 1: motor de filme (planos, falas na faixa preta, escolhas) e as missões
-import {T,U,BX,BZ,cl,mix,suav,volta} from './base.js';
+import {T,U,LUG,BX,BZ,cl,mix,suav,volta} from './base.js';
 import {H,E,CAM,chaoEm} from './heroi.js';
 import {GR,PRACAS} from './cidade.js';
 import {boneco,PAI} from './gente.js';
@@ -7,6 +7,7 @@ import {PED,EXTRA,assusta} from './vida.js';
 import {HF,VESPAS,TIROS,TEMPO,chama,some,limpa,vivas,explode,passoVespas,peca} from './vespa.js';
 import {som} from './som.js';
 import {EVENTO,limpaEvento} from './evento.js';
+import {CAP3} from './cap3.js';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),t1=V(),t2=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),m4=new T.Matrix4(),EY=V(0,1,0);
 export const HIST={on:0,fase:-1,filme:0,alvo:null,log:[]};
 let cam,he,cena,solta,ondaEm,tempo=0,fila=[],pula=0,toque=0,plano_=null,mistura=0,mp=V(),mq=new T.Quaternion(),mf=60,quadroF=null,rad=0,geracao=0;
@@ -137,16 +138,16 @@ async()=>{limpa();semZangao();await povoaPraca();const o=await ator('caio'),m=AT
  H.rumo=.55;ombro(he,o,1,32,8);await fala(he,'Davi','Eu conheço esse símbolo. É do laboratório da universidade.');await fala(null,'Lívia, no telefone','Davi... o Zangão trabalhava lá. É o mesmo laboratório do acidente.');perto(he,1.05,.3,28,9);he.R1={brava:.55};await fala(he,'Davi','Então não foi acidente.');he.R1=null;await espera(.5);quadroF=null;esc(-20,10,0);placa.visible=false;
  // no alto da torre, ele já olha para o próximo bairro
  {const b=P.torre,z=zangao(b.x+Math.sin(b.r)*2.4,b.h+1.6,b.z+Math.cos(b.r)*2.4,b.r);z.R0={brava:.6,sorri:.1};const g=(f,l,y)=>F_({x:z.vp.x,y:z.vp.y,z:z.vp.z},b.r,f,l,y);plano(g(3.4,1.5,1.2),g(2.5,1.1,1.45),()=>cabeca(z,t1).add(V(0,-.08,0)),null,9,38);som.clima(.6);som.zumbe(.8);await espera(1);await fala(z,'Doutor Zangão','Um bairro acordou. Tudo bem. A colmeia tem outros cem.');semZangao()}
- HIST.fim=1;$('leg').textContent='Fim do capítulo 2. O capítulo 3 ainda está sendo feito.';plano(V(c.x+3,2,pz-6),V(c.x+10,26,pz-30),()=>t1.copy(H.p).setY(H.p.y+1),null,7,46);await espera(5.5)}
+ $('leg').textContent='Fim do capítulo 2';plano(V(c.x+3,2,pz-6),V(c.x+10,26,pz-30),()=>t1.copy(H.p).setY(H.p.y+1),null,7,46);await espera(5.5)}
 ];
 async function povoaPraca(){const m=await ator('marlene'),t=await ator('tiao'),c=P.c;if(!m.raiz.visible||longe(c)>60||HIST.fase!==NC1+1&&HIST.fase!==NC1+2){poe(m,c.x+.7,c.z+6.6,.2);poe(t,c.x-.35,c.z+6.7,-.1)}for(const a of[m,t]){a.semPe=0;a.mov=null;a.R0={medo:.8}}}
 // ---- comando das fases (o progresso fica salvo no aparelho)
 const CH='fantasma-historia';export const salvo=()=>{try{const v=localStorage.getItem(CH);if(v!=null)return +v||0;const a=+localStorage.getItem('fantasma-cap1')||0;return a?a+NC1:0}catch{return 0}};
-const TODAS=()=>[...EVENTO,...FASES];export const cadaQuadro=f=>{quadroF=f},corta=()=>{mistura=0};
+export const NC2=NC1+FASES.length;const TODAS=()=>[...EVENTO,...FASES,...CAP3];export const cadaQuadro=f=>{quadroF=f},corta=()=>{mistura=0};
 export const trocaHeroi=o=>{if(o===he)return;o.raiz.visible=he.raiz.visible;he.raiz.visible=false;o.solta();he=o;troca(o)};let troca=()=>0;
-export {ate,espera,AT,ator,poe,cabeca,filme,jogo,plano,perto,cabH,ombro,fala,escolha,meta,radio,poeH,F_,cel,TEC,plat,tempo,he,cam,cena,solta,ondaEm};
+export {guarda,zangao,semZangao,ate,espera,AT,ator,poe,cabeca,filme,jogo,plano,perto,cabH,ombro,fala,escolha,meta,radio,poeH,F_,cel,TEC,plat,tempo,he,cam,cena,solta,ondaEm};
 export async function comeca(f=0){geracao++;const g=geracao;fila.length=0;quadroF=null;HIST.on=1;H.beira_=0;placa.visible=false;HIST.seg=0;HIST.fim=0;HIST.caido=0;H.leva=0;H.lv=0;H.vida=100;he.R1=null;TEMPO.k=1;for(const n in AT){AT[n].raiz.visible=false;AT[n].mov=null}plat.visible=false;limpaEvento();document.body.classList.add('hist');
- const FS=TODAS();try{for(let i=f;i<FS.length;i++){if(i===NC1&&i>f)limpaEvento();HIST.fase=i;HIST.log.push('== fase '+i);try{localStorage.setItem(CH,i)}catch{}await FS[i]();HIST.seg=1}try{localStorage.setItem(CH,0)}catch{}encerra();HIST.acabou=1}catch(e){if(!(e instanceof Parou)){console.error(e);if(g===geracao)encerra()}}}
+ const FS=TODAS();try{for(let i=f;i<FS.length;i++){if((i===NC1||i===NC2)&&i>f){limpa();limpaEvento();U.uApg.value.w=0;U.uVol.value=-20}if(i>=NC2)await HIST.carrega();if(g!==geracao)return;HIST.fase=i;HIST.log.push('== fase '+i);try{localStorage.setItem(CH,i)}catch{}await FS[i]();HIST.seg=1}try{localStorage.setItem(CH,0)}catch{}encerra();HIST.acabou=1}catch(e){if(!(e instanceof Parou)){console.error(e);if(g===geracao)encerra()}}}
 export function encerra(){geracao++;fila.length=0;quadroF=null;if(HIST.filme)jogo();limpa();placa.visible=false;plat.visible=false;for(const n in AT)AT[n].mov=null;EXTRA.length=0;H.beira_=0;H.leva=0;HIST.on=0;HIST.fase=-1;HIST.caido=0;H.leva=0;TEMPO.k=1;meta('');$('rad').textContent='';H.vida=100;U.uApg.value.w=0;U.uVol.value=-20;som.clima(0);limpaEvento();for(const n in AT)AT[n].raiz.visible=false;document.body.classList.remove('hist')}
 export function preparaHistoria(o){({cam,he,cena,solta,ondaEm,troca}=o);lugares();const ft=$('fb');ft.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))toque=1});$('pcena').onclick=()=>{pula=1};addEventListener('keydown',e=>{if(HIST.filme&&(e.code==='Space'||e.code==='Enter')&&!e.repeat)toque=1});HIST.P=P;HIST.AT=AT;HIST.toca=()=>toque=1;HIST.pula=()=>pula=1;fazPlaca();return Promise.all(['marlene','tiao','caio','zangao'].map(n=>ator(n))).then(()=>{fazZangao();medeFaixas();addEventListener('resize',medeFaixas)})}
 // altura real das faixas do filme (menores no celular deitado)
@@ -158,7 +159,7 @@ function ondasVoz(dt){vz+=dt;const fi=HIST.filme&&/^Lívia/.test($('quem').textC
 export function antes(){if(HIST.filme||HIST.caido){E.x=E.y=E.pula=E.voa=E.desce=E.golpe=0;const g=HIST.guia;if(g){const x=g.x-H.p.x,z=g.z-H.p.z;if(Math.hypot(x,z)<.35)HIST.guia=null;else{CAM.yaw=Math.atan2(-x,-z);E.y=g.v||.4}}}}
 let ceu_=null;export function depois(dt){tempo+=dt;if(!cena)return;HF.on=HIST.filme;if(!ceu_){cena.traverse(o=>{if(o.isHemisphereLight)ceu_=o});ceu_.b=ceu_.intensity}if(!U.uDia.value){const k=HIST.on&&HIST.filme?1+.55*U.uApg.value.w:1;ceu_.intensity=mix(ceu_.intensity,ceu_.b*k,1-Math.exp(-4*dt))}if(!HIST.on)return;passoVespas(dt);quadroF?.(dt);passoAtores(dt);ondasVoz(dt);for(let i=0;i<fila.length;)if(fila[i]())fila.splice(i,1);else i++;if(rad&&tempo>rad){rad=0;$('rad').textContent=''}}
 // câmera do filme, com entrada e saída suaves
-export function cameraFilme(dt){if(HIST.filme&&plano_){const p=plano_;p.t+=dt;const k=suav(0,1,p.t/p.d),a=pega(p.a),b=pega(p.b),o=pega(p.o).clone(),q=pega(p.p).clone();t1.copy(a).lerp(b,k);cam.position.copy(t1);if(cam.position.y<.35&&!p.baixo)cam.position.y=.35;o.lerp(q,k);cam.up.set(0,1,0);cam.lookAt(o);const re=innerWidth/innerHeight;{const Hh=innerHeight,ft=AFT,fb=AFB,vis=(Hh-ft-fb)/Hh,tg=Math.tan(p.f*.00873)/Math.pow(vis,.8)*(re<1?p.f>=40?1.95:1.18:1);cam.fov=Math.min(88,Math.atan(tg)*114.59);cam.rotateX(-Math.atan((fb-ft)/Hh*Math.tan(cam.fov*.00873)))}const s=performance.now()*.001;cam.rotateX(Math.sin(s*.9)*.0016+Math.sin(s*37)*CAM.treme*.5);cam.rotateY(Math.sin(s*.7+1)*.0018+Math.sin(s*33)*CAM.treme*.4);cam.updateProjectionMatrix()}
+export function cameraFilme(dt){if(HIST.filme&&plano_){const p=plano_;p.t+=dt;const k=suav(0,1,p.t/p.d),a=pega(p.a),b=pega(p.b),o=pega(p.o).clone(),q=pega(p.p).clone();t1.copy(a).lerp(b,k);cam.position.copy(t1);{const y=(LUG.n===3?Math.max(LUG.chao(cam.position.x,cam.position.z),LUG.agua(cam.position.x,cam.position.z)):0)+.35;if(cam.position.y<y)cam.position.y=y}o.lerp(q,k);cam.up.set(0,1,0);cam.lookAt(o);const re=innerWidth/innerHeight;{const Hh=innerHeight,ft=AFT,fb=AFB,vis=(Hh-ft-fb)/Hh,tg=Math.tan(p.f*.00873)/Math.pow(vis,.8)*(re<1?p.f>=40?1.95:1.18:1);cam.fov=Math.min(88,Math.atan(tg)*114.59);cam.rotateX(-Math.atan((fb-ft)/Hh*Math.tan(cam.fov*.00873)))}const s=performance.now()*.001;cam.rotateX(Math.sin(s*.9)*.0016+Math.sin(s*37)*CAM.treme*.5);cam.rotateY(Math.sin(s*.7+1)*.0018+Math.sin(s*33)*CAM.treme*.4);cam.updateProjectionMatrix()}
  if(mistura>0&&mp.distanceTo(cam.position)>26)mistura=0;
  if(mistura>0){mistura=Math.max(0,mistura-dt*1.25);const k=suav(0,1,mistura);cam.position.lerp(mp,k);cam.quaternion.slerp(mq,k);cam.fov=mix(cam.fov,mf,k);cam.updateProjectionMatrix()}}
 // seta e distância do objetivo

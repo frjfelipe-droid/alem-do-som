@@ -17,9 +17,9 @@ const gram=(x,z)=>{const X=Math.abs(x);return!(X<11&&z>2&&z<66||X<32&&z>0&&z<12|
 const perfil=(d,r,fu,bo)=>d<r?-fu*(1-(d/r)**(bo?2:7))+bo*suav(r*.62,r,d):bo*(1-suav(r,r*1.55,d));
 export const CRA=[{x:17,z:26,r:3.4,fu:1.25,bo:.55,on:0},{x:0,z:-24,r:25,fu:7.5,bo:.0,on:0}];
 export const cratera=(i,on)=>{const c=CRA[i];c.on=on;c.m.visible=!!on;U.uCra.value[i].set(c.x,c.z,on?c.r*(i?1:1.5):0,i?1.02:1.25);if(i)for(const p of C.cxSal)p.off=on};
-LUG.chao=(x,z)=>{let h=Math.abs(x)<20&&z<0&&z>-46&&!CRA[1].on?.06:0;if(Math.abs(x)<LAGO.x&&z>LAGO.z0&&z<LAGO.z1)h=-.34;for(const c of CRA)if(c.on){const d=Math.hypot(x-c.x,z-c.z);if(d<c.r*1.55)h=perfil(d,c.r,c.fu,c.bo)}return h};
-let vivos=[];LUG.perto=()=>vivos;export const atualizaCaixas=()=>{vivos=CAIXAS.filter(c=>!c[0].off)};
-LUG.assento=(x,z)=>{let b=null,d=1.9;for(const e of C.BANCOS){const k=Math.hypot(e[0]-x,e[1]-z);if(k<d&&!e[3]){d=k;b=[e[0],e[1],e[2]]}}return b};
+C.chao=(x,z)=>{let h=Math.abs(x)<20&&z<0&&z>-46&&!CRA[1].on?.06:0;if(Math.abs(x)<LAGO.x&&z>LAGO.z0&&z<LAGO.z1)h=-.34;for(const c of CRA)if(c.on){const d=Math.hypot(x-c.x,z-c.z);if(d<c.r*1.55)h=perfil(d,c.r,c.fu,c.bo)}return h};
+let vivos=[];C.perto=()=>vivos;export const atualizaCaixas=()=>{vivos=CAIXAS.filter(c=>!c[0].off)};
+C.assento=(x,z)=>{let b=null,d=1.9;for(const e of C.BANCOS){const k=Math.hypot(e[0]-x,e[1]-z);if(k<d&&!e[3]){d=k;b=[e[0],e[1],e[2]]}}return b};
 // ---- material do chão
 const FPT='uniform highp sampler2DArray uCor,uNor,uOrm;vec2 gNr;';
 const NCH='{vec3 nn=normalize((vec4(normal,0.)*viewMatrix).xyz);normal=normalize((viewMatrix*vec4(normalize(nn+vec3(gNr.x,0.,-gNr.y)),0.)).xyz);}';
