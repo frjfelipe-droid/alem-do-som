@@ -8,6 +8,7 @@ import {HF,VESPAS,TIROS,TEMPO,chama,some,limpa,vivas,explode,passoVespas,peca} f
 import {som} from './som.js';
 import {EVENTO,limpaEvento} from './evento.js';
 import {CAP3} from './cap3.js';
+import {FAZENDA} from './fazenda.js';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),t1=V(),t2=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),m4=new T.Matrix4(),EY=V(0,1,0);
 export const HIST={on:0,fase:-1,filme:0,alvo:null,log:[]};
 let cam,he,cena,solta,ondaEm,tempo=0,fila=[],pula=0,toque=0,plano_=null,mistura=0,mp=V(),mq=new T.Quaternion(),mf=60,quadroF=null,rad=0,geracao=0;
@@ -21,7 +22,7 @@ const poe=(o,x,z,rumo=0,y)=>{o.raiz.position.set(x,y??chaoEm(x,z,3).h,z);o.rumo=
 const cabeca=(o,v=V())=>o.B[4].getWorldPosition(v).add(t2.set(0,.07,0));
 function passoAtores(dt){for(const n in AT){const o=AT[n];if(!o.raiz.visible)continue;const r=o.raiz;let rit=0,A=o.A;
   if(o.anda_){const d=t1.set(o.anda_[0]-r.position.x,0,o.anda_[1]-r.position.z),l=d.length(),v=o.anda_[2];if(l<.12)o.anda_=null;else{d.multiplyScalar(1/l);r.position.addScaledVector(d,Math.min(l,v*dt));r.position.y=mix(r.position.y,chaoEm(r.position.x,r.position.z,r.position.y+.5).h,1-Math.exp(-12*dt));o.rumo+=volta(Math.atan2(d.x,d.z)-o.rumo,6.2832)*(1-Math.exp(-8*dt));A=v>2.2?{trota:1}:{anda:1};rit=v/(v>2.2?2.66:1.41)}}
-  if(!o.preso)r.rotation.set(0,o.rumo,0);let tx=0,ty=0;if(o.olho){const p=typeof o.olho==='function'?o.olho():o.olho;cabeca(o,t1);tx=cl(volta(Math.atan2(p.x-t1.x,p.z-t1.z)-o.rumo,6.2832),-1.1,1.1);ty=cl(Math.atan2(p.y-t1.y,Math.hypot(p.x-t1.x,p.z-t1.z)),-.5,.9)}const k=1-Math.exp(-6*dt);o.ox=mix(o.ox,tx*.8,k);o.oy=mix(o.oy,-ty*.85,k);o.lx=cl(tx-o.ox,-.4,.4);o.ly=cl(ty+o.oy,-.25,.28);
+  if(!o.preso)r.rotation.set(0,o.rumo,0);let tx=0,ty=0;if(o.olho){const p=typeof o.olho==='function'?o.olho():o.olho;cabeca(o,t1);tx=cl(volta(Math.atan2(p.x-t1.x,p.z-t1.z)-o.rumo,6.2832),-1.1,1.1);ty=cl(Math.atan2(p.y-t1.y,Math.hypot(p.x-t1.x,p.z-t1.z)),-.5,.9)}const k=1-Math.exp(-6*dt);o.ox=mix(o.ox,tx*.8,k);o.oy=mix(o.oy,-ty*.85-(o.nuca||0),k);o.lx=cl(tx-o.ox,-.4,.4);o.ly=cl(ty+o.oy,-.25,.28);
   o.anima(dt,A,rit,o.tr);o.g=mix(o.g,o.fala?1:0,1-Math.exp(-5*dt));if(o.fala)o.ft+=dt;gesto(o,dt);if(o.mov)o.mov(o,dt);const R=o.R={...o.R0};if(o.fala)R.boca=boca(o.ft);o.rosto(dt);if(!o.preso&&!o.semPe)o.pisa(dt,null,o.anda_&&o.anda_[2]>2.2?.0001:1);else o.solta()}}
 const boca=f=>Math.max(0,.26+.30*Math.sin(f*13)+.20*Math.sin(f*21.7)+.1*Math.sin(f*5.1));
 function gesto(o){const g=o.g;if(g<.01||o.preso)return;const f=o.ft;o.mais({10:[-.26*g,0,-.08*g],11:[(-.85+.20*Math.sin(f*2.9)+.12*Math.sin(f*5.3))*g,-.25*Math.sin(f*2.1)*g,0],12:[.2*Math.sin(f*4.1)*g,.3*Math.sin(f*2.7)*g,0],4:[.05*Math.sin(f*2.3)*g,.05*Math.sin(f*1.3)*g,0]})}
@@ -72,12 +73,12 @@ let plat=null;function fazZangao(){const hx=(r,h,y,p,n=6)=>[p,new T.CylinderGeom
  const h=J[4],e=J[21],N=[],ey=e[1]+.078,ez=e[2]+.012;for(const s of[-1,1]){N.push([1,new T.TorusGeometry(.027,.0065,10,24).rotateX(-.35).translate(s*.034,ey,ez)],[0,new T.SphereGeometry(.0245,18,10).scale(1,1,.35).rotateX(-.35).translate(s*.034,ey,ez)])}N.push([1,new T.CylinderGeometry(.005,.005,.020,8).rotateZ(Math.PI/2).translate(0,ey,ez+.004)]);{const g=new T.TorusGeometry(1,.075,8,44).rotateX(Math.PI/2).scale(.083,.10,.102);g.translate(0,ey+.004,h[2]+.018);N.push([0,g])}const oc=peca(N);oc.position.set(-h[0],-h[1],-h[2]);o.B[4].add(oc);o.oc=oc}
 const zangao=(x,y,z,r)=>{const o=AT.zangao;o.pk.visible=true;poe(o,x,z,r,y);o.semPe=1;o.A={altivo:1};o.R0={brava:.35,sorri:.35};o.vp=V(x,y,z);o.vk=1.4;o.mov=(o,dt)=>{const p=o.raiz.position;p.lerp(o.vp,1-Math.exp(-o.vk*dt));plat.position.copy(p);plat.position.y+=Math.sin(tempo*1.7)*.04;p.y=mix(p.y,plat.position.y,.5);plat.rotation.set(cl((o.vp.z-p.z)*.02,-.16,.16),o.rumo,cl((p.x-o.vp.x)*.02,-.16,.16));if(Math.random()<dt*16)solta(p.x+(Math.random()-.5)*1.4,p.y-.3,p.z+(Math.random()-.5)*1.4,0,-1.2,0,.07,1,1.1,0,6)};plat.visible=true;return o};
 const semZangao=()=>{plat.visible=false;AT.zangao.raiz.visible=false;AT.zangao.mov=null};
-// capítulo 1 (evento.js) e, daqui em diante, o capítulo 2
-export const NC1=7;const FASES=[
+// capítulo 1 (evento.js, fases 0 a 6), capítulo 2 (fazenda.js, a partir de NCF) e, daqui em diante, o capítulo 3
+export const NCF=7,NC1=15;const FASES=[
 // 0. abertura no telhado
 async()=>{limpa();const b=P.ini;esc(-20,10,0);poeH(b.x,b.h+.62,b.z,b.r);filme();mistura=0;som.clima(.35);const p=H.p,r=b.r,g=F_;H.beira_=1;
- plano(g(p,r,52,-30,20),g(p,r,24,-13,7),()=>t1.copy(H.p).setY(H.p.y+.6),null,8.5,44);$('leg').textContent='Capítulo 2: A Primeira Noite';await espera(3.6);$('leg').textContent='';await espera(1.2);
- await fala(he,'Davi','Sete noites sem dormir.');plano(g(p,r,1.7,1.15,.75),g(p,r,1.5,.95,.80),()=>cabH(t1),null,9,34);await fala(he,'Davi','Desde o acidente eu escuto a cidade inteira. Cada lâmpada, cada fio.');
+ plano(g(p,r,52,-30,20),g(p,r,24,-13,7),()=>t1.copy(H.p).setY(H.p.y+.6),null,8.5,44);$('leg').textContent='Capítulo 3: A Primeira Noite';await espera(3.6);$('leg').textContent='';await espera(1.2);
+ await fala(he,'Davi','Voltei faz sete noites. Ainda não dormi.');plano(g(p,r,1.7,1.15,.75),g(p,r,1.5,.95,.80),()=>cabH(t1),null,9,34);await fala(he,'Davi','Na fazenda eu escutava os grilos. Aqui eu escuto cada lâmpada, cada fio.');
  plano(g(p,r,-3.1,1.0,1.9),g(p,r,-2.6,.8,1.7),()=>t1.set(P.c.x,8,P.c.z).lerp(H.p,.55),null,9,46);await espera(.6);som.apaga();quadroF=dt=>{const a=U.uApg.value;a.w=Math.min(1,a.w+dt*1.3);a.z=Math.min(74,a.z+dt*26)};await espera(2.2);await fala(he,'Davi','E agora um pedaço dela ficou mudo.');
  perto(he,1.15,-.5,30,8);await fala(null,'Lívia, no telefone','Davi, apagou tudo na praça! Tem gente presa lá. E está escorrendo mel dos prédios. Mel!');await fala(he,'Davi','Estou ouvindo asas. De metal.');await fala(null,'Lívia, no telefone','Espera... você vai lá? Do jeito que você está?');await fala(he,'Davi','É justamente por causa do jeito que eu estou.');quadroF=null;H.beira_=0;esc(-20,74,1)},
 // 1. voo até a praça
@@ -138,16 +139,17 @@ async()=>{limpa();semZangao();await povoaPraca();const o=await ator('caio'),m=AT
  H.rumo=.55;ombro(he,o,1,32,8);await fala(he,'Davi','Eu conheço esse símbolo. É do laboratório da universidade.');await fala(null,'Lívia, no telefone','Davi... o Zangão trabalhava lá. É o mesmo laboratório do acidente.');perto(he,1.05,.3,28,9);he.R1={brava:.55};await fala(he,'Davi','Então não foi acidente.');he.R1=null;await espera(.5);quadroF=null;esc(-20,10,0);placa.visible=false;
  // no alto da torre, ele já olha para o próximo bairro
  {const b=P.torre,z=zangao(b.x+Math.sin(b.r)*2.4,b.h+1.6,b.z+Math.cos(b.r)*2.4,b.r);z.R0={brava:.6,sorri:.1};const g=(f,l,y)=>F_({x:z.vp.x,y:z.vp.y,z:z.vp.z},b.r,f,l,y);plano(g(3.4,1.5,1.2),g(2.5,1.1,1.45),()=>cabeca(z,t1).add(V(0,-.08,0)),null,9,38);som.clima(.6);som.zumbe(.8);await espera(1);await fala(z,'Doutor Zangão','Um bairro acordou. Tudo bem. A colmeia tem outros cem.');semZangao()}
- $('leg').textContent='Fim do capítulo 2';plano(V(c.x+3,2,pz-6),V(c.x+10,26,pz-30),()=>t1.copy(H.p).setY(H.p.y+1),null,7,46);await espera(5.5)}
+ $('leg').textContent='Fim do capítulo 3';plano(V(c.x+3,2,pz-6),V(c.x+10,26,pz-30),()=>t1.copy(H.p).setY(H.p.y+1),null,7,46);await espera(5.5)}
 ];
 async function povoaPraca(){const m=await ator('marlene'),t=await ator('tiao'),c=P.c;if(!m.raiz.visible||longe(c)>60||HIST.fase!==NC1+1&&HIST.fase!==NC1+2){poe(m,c.x+.7,c.z+6.6,.2);poe(t,c.x-.35,c.z+6.7,-.1)}for(const a of[m,t]){a.semPe=0;a.mov=null;a.R0={medo:.8}}}
 // ---- comando das fases (o progresso fica salvo no aparelho)
-const CH='fantasma-historia';export const salvo=()=>{try{const v=localStorage.getItem(CH);if(v!=null)return +v||0;const a=+localStorage.getItem('fantasma-cap1')||0;return a?a+NC1:0}catch{return 0}};
-export const NC2=NC1+FASES.length;const TODAS=()=>[...EVENTO,...FASES,...CAP3];export const cadaQuadro=f=>{quadroF=f},corta=()=>{mistura=0};
+// quem jogou antes da Fazenda existir continua do mesmo ponto (as fases andaram NC1-NCF casas)
+const CH='fantasma-historia2';export const salvo=()=>{try{const v=localStorage.getItem(CH);if(v!=null)return +v||0;const b=localStorage.getItem('fantasma-historia');if(b!=null)return +b>=NCF?+b+NC1-NCF:+b||0;const a=+localStorage.getItem('fantasma-cap1')||0;return a?a+NC1:0}catch{return 0}};
+export const NC2=NC1+FASES.length;const TODAS=()=>[...EVENTO,...FAZENDA,...FASES,...CAP3];export const cadaQuadro=f=>{quadroF=f},corta=()=>{mistura=0};
 export const trocaHeroi=o=>{if(o===he)return;o.raiz.visible=he.raiz.visible;he.raiz.visible=false;o.solta();he=o;troca(o)};let troca=()=>0;
 export {guarda,zangao,semZangao,ate,espera,AT,ator,poe,cabeca,filme,jogo,plano,perto,cabH,ombro,fala,escolha,meta,radio,poeH,F_,cel,TEC,plat,tempo,he,cam,cena,solta,ondaEm};
 export async function comeca(f=0){geracao++;const g=geracao;fila.length=0;quadroF=null;HIST.on=1;H.beira_=0;placa.visible=false;HIST.seg=0;HIST.fim=0;HIST.caido=0;H.leva=0;H.lv=0;H.vida=100;he.R1=null;TEMPO.k=1;for(const n in AT){AT[n].raiz.visible=false;AT[n].mov=null}plat.visible=false;limpaEvento();document.body.classList.add('hist');
- const FS=TODAS();try{for(let i=f;i<FS.length;i++){if((i===NC1||i===NC2)&&i>f){limpa();limpaEvento();U.uApg.value.w=0;U.uVol.value=-20}if(i>=NC2)await HIST.carrega();if(g!==geracao)return;HIST.fase=i;HIST.log.push('== fase '+i);try{localStorage.setItem(CH,i)}catch{}await FS[i]();HIST.seg=1}try{localStorage.setItem(CH,0)}catch{}encerra();HIST.acabou=1}catch(e){if(!(e instanceof Parou)){console.error(e);if(g===geracao)encerra()}}}
+ const FS=TODAS();try{for(let i=f;i<FS.length;i++){if((i===NCF||i===NC1||i===NC2)&&i>f){limpa();limpaEvento();U.uApg.value.w=0;U.uVol.value=-20}if(i>=NC2||i>=NCF-1&&i<NC1)await HIST.carrega();if(g!==geracao)return;HIST.fase=i;HIST.log.push('== fase '+i);try{localStorage.setItem(CH,i)}catch{}await FS[i]();HIST.seg=1}try{localStorage.setItem(CH,0)}catch{}encerra();HIST.acabou=1}catch(e){if(!(e instanceof Parou)){console.error(e);if(g===geracao)encerra()}}}
 export function encerra(){geracao++;fila.length=0;quadroF=null;if(HIST.filme)jogo();limpa();placa.visible=false;plat.visible=false;for(const n in AT)AT[n].mov=null;EXTRA.length=0;H.beira_=0;H.leva=0;HIST.on=0;HIST.fase=-1;HIST.caido=0;H.leva=0;TEMPO.k=1;meta('');$('rad').textContent='';H.vida=100;U.uApg.value.w=0;U.uVol.value=-20;som.clima(0);limpaEvento();for(const n in AT)AT[n].raiz.visible=false;document.body.classList.remove('hist')}
 export function preparaHistoria(o){({cam,he,cena,solta,ondaEm,troca}=o);lugares();const ft=$('fb');ft.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))toque=1});$('pcena').onclick=()=>{pula=1};addEventListener('keydown',e=>{if(HIST.filme&&(e.code==='Space'||e.code==='Enter')&&!e.repeat)toque=1});HIST.P=P;HIST.AT=AT;HIST.toca=()=>toque=1;HIST.pula=()=>pula=1;fazPlaca();return Promise.all(['marlene','tiao','caio','zangao'].map(n=>ator(n))).then(()=>{fazZangao();medeFaixas();addEventListener('resize',medeFaixas)})}
 // altura real das faixas do filme (menores no celular deitado)
