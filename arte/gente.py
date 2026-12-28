@@ -91,7 +91,7 @@ def assa(PS):
         if q.mat in('fios','olho'):o.visible_diffuse=False;o.hide_render=q.mat=='olho'
     for o,q in zip(O,PS):
         if q.mat=='olho':continue
-        for x in O:x.select_set(x is o)
+        for x,qx in zip(O,PS):x.select_set(x is o);x.hide_render=qx.mat=='olho' or(qx.mat=='fios' and q.mat!='fios')
         bpy.context.view_layer.objects.active=o;bpy.ops.object.bake(type='AO',target='VERTEX_COLORS');a=np.zeros(len(q.p)*4,'f4');o.data.color_attributes['ao'].data.foreach_get('color',a);q.ao=np.clip(a.reshape(-1,4)[:,0],0,1)
 def menos(P,k):
     """reduz triângulos no Blender, guardando os dados do vértice mais próximo"""
@@ -211,6 +211,11 @@ def pessoa(nome):
     td,_,_=add(CAT['teeth_base']['file'],'olho',None,True);bb=o.get('barba',0);olE=jp('eye.L');olD=jp('eye.R');oy=(olE[1]+olD[1])/2;oz=olE[2];dz=np.linalg.norm(olE-olD);bo=td.p[np.argsort(-td.p[:,2])[:200]].mean(0);my=(bo[1]-oy)/dz
     def zonaBarba(p):
         x=np.abs(p[:,0])/dz;y=(p[:,1]-oy)/dz;z=(p[:,2]-oz)/dz;bx=np.clip((-.62-.55*np.clip(x-.35,0,1)*0-y+.45*np.clip(x-.45,0,.8))/.22,0,1);bq=np.clip((np.hypot(x/.50,(y-my+.02)/.17)-1)/.35,0,1);return bx*np.clip((y+2.45)/.35,0,1)*np.clip((z+1.35)/.5,0,1)*np.where(z>-.35,bq,1)
+    if o.get('cab') or o.get('crespo'):
+        p=H[0].p;x=np.abs(p[:,0])/dz;y=(p[:,1]-oy)/dz;zc=(p[:,2]-oz)/dz;Lh=np.interp(zc,[-3.2,-2.1,-1.75,-1.3,-.75,-.25,.2],[-1.0,-.9,-.35,.10,.45,1.0,1.12]);z=np.clip((y-Lh-.05)/.2,0,1)*(1-((x>1.17)&(zc<-1.0)&(zc>-2.0)&(y<.42)&(y>-.9)));mk=np.zeros((HA,LA),'f4')
+        for t in H[0].T:
+            if z[t].max()>0:cv2.fillConvexPoly(mk,np.round(H[0].uv[t]*[LA,HA]).astype('int32'),float(z[t].mean()))
+        mk=cv2.GaussianBlur(mk,(0,0),7)[...,None]*.88;g=lum(AT)[...,None];AT=np.clip(AT*(1-mk)+np.array(elenco.COR[o['cor']][::-1],float)*np.clip(g/max(np.median(g[mk[...,0]>.6]) if (mk>.6).any() else 1,1),.6,1.4)*.75*mk,0,255).astype('uint8')
     if bb:
         z=zonaBarba(H[0].p);mk=np.zeros((HA,LA),'f4')
         for t in H[0].T:

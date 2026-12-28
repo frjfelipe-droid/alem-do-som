@@ -3,10 +3,10 @@ const vz3=()=>{const t=new T.DataArrayTexture(new Uint8Array(12*4).fill(128),1,1
 Object.assign(U,{uSu:{value:vz3()},uRe:{value:vz3()},uLod:{value:new T.Vector4(0,0,0,0)}});
 const NAT={ok:false,G:[],fontes:[],esp:['pinheiro','copada','palmeira','arbusto'],W:[.55,1.05,1.05,1]};
 // árvore de perto (galhos e folhas) e de longe (foto da mesma árvore)
-const arvS={k:'arv',vp:'attribute float aO;varying float vAO;',v:'vAO=aO;{float b=vRP.y*vRP.y;float t=uT*1.3+vWP.x*.13+vWP.z*.11;vec3 d=vec3(sin(t)+.4*sin(t*2.7+position.x*9.),.3*sin(t*3.1+position.z*14.),cos(t*.8)+.4*sin(t*2.3+position.z*9.))*b*(.05+.18*uNub);vWP+=d;gl_Position=projectionMatrix*viewMatrix*vec4(vWP,1.);}',
- fp:'varying float vAO;',c:'{float dC=distance(vWP,cameraPosition);float dd=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(dC<2.2+3.6*dd)discard;diffuseColor.rgb*=mix(vec3(.30,.36,.34),vec3(1.12,1.10,.98),vAO);}',
+const arvS={k:'arv',vp:'attribute float aO;varying float vAO,vGr;',v:'vAO=aO;vGr=3.;\n#ifdef USE_INSTANCING\nvGr=length(instanceMatrix[1].xyz);\n#endif\n{float b=vRP.y*vRP.y;float t=uT*1.3+vWP.x*.13+vWP.z*.11;vec3 d=vec3(sin(t)+.4*sin(t*2.7+position.x*9.),.3*sin(t*3.1+position.z*14.),cos(t*.8)+.4*sin(t*2.3+position.z*9.))*b*(.05+.18*uNub);vWP+=d;gl_Position=projectionMatrix*viewMatrix*vec4(vWP,1.);}',
+ fp:'varying float vAO;',c:'{float dC=distance(vWP,cameraPosition);float dd=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(dC<(vGr>2.?2.2+3.6*dd:.5))discard;diffuseColor.rgb*=mix(vec3(.30,.36,.34),vec3(1.12,1.10,.98),vAO);}',
  n:'normal=faceDirection*normalize(vNormal);normal=normalize(mix(normal,normalize((viewMatrix*vec4(vUp,0.)).xyz),.25));',e:'{vec3 sL=normalize((viewMatrix*vec4(uSun,0.)).xyz);float tr=pow(max(dot(-normalize(vViewPosition),sL),0.),3.);outgoingLight+=diffuseColor.rgb*vST*vec3(.75,.95,.30)*tr*.55*vAO;}'};
-arvS.vp+='uniform float uT,uNub;';arvS.fp='varying float vAO;uniform float uT;uniform float uNub;/*uniform sampler2D uN*/';
+arvS.vp+='uniform float uT,uNub;';arvS.fp='varying float vAO,vGr;uniform float uT;uniform float uNub;/*uniform sampler2D uN*/';
 const arvM=patch(new T.MeshStandardMaterial({alphaTest:.38,alphaToCoverage:true,side:T.DoubleSide,roughness:.82}),arvS);
 const lodV='{vec3 o0=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;if(distance(o0,uLod.xyz)<uLod.w)gl_Position=vec4(2.,2.,2.,1.);}';
 const cartM=patch(new T.MeshStandardMaterial({alphaTest:.40,side:T.DoubleSide,roughness:1}),{k:'arvL',vp:'uniform vec4 uLod;',v:lodV,n:'normal=normalize((viewMatrix*vec4(vUp,0.)).xyz);',c:'diffuseColor.rgb*=.72+.42*vRP.y;'});
