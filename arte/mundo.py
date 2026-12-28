@@ -144,6 +144,15 @@ def texturas():
     for c,h,f in T:
         c=c/c.reshape(-1,3).mean(0);al.append(np.clip(c*127.5,0,255));gx=(np.roll(h,-1,1)-np.roll(h,1,1))*f;gy=(np.roll(h,-1,0)-np.roll(h,1,0))*f;l=np.sqrt(gx*gx+gy*gy+1);ao=np.clip(.5+(h-cv2.GaussianBlur(np.pad(h,40,'wrap').astype('f4'),(0,0),9)[40:-40,40:-40]),0,1);nm.append(np.dstack([-gx/l*127.5+127.5,-gy/l*127.5+127.5,ao*255]))
     return np.vstack(al).astype('uint8')[...,::-1],np.vstack(nm).astype('uint8')[...,::-1]
+# ---- superfícies escaneadas de verdade (Poly Haven, CC0). Baixar: python3 baixa_texturas.py
+ESC=[('leafy_grass',1.,.75),('dirt_floor',1.2,.7),('rock_face_03',1.3,.55),('sand_01',1.1,.7),('asphalt_04',1.4,.8),('concrete_wall_007',1.2,.7),('painted_plaster_wall',.6,.95),('brick_wall_006',1.1,.6),('wood_floor',1.1,.6),('clay_roof_tiles_02',1.3,.5),('interior_tiles',1.,.7),('rough_linen',1.,.8)]
+def escaneadas():
+    al=[];nm=[];S=512;F=os.path.join(D,'escaneadas')
+    for n,k,pl in ESC:
+        c,m,a=[cv2.resize(cv2.imread(f'{F}/{n}_{q}.jpg'),(S,S),interpolation=cv2.INTER_AREA).astype('f4') for q in 'dna'];p=S//2;bl=lambda i,s_:cv2.GaussianBlur(np.pad(i,((p,p),(p,p),(0,0)),'wrap'),(0,0),s_)[p:-p,p:-p]
+        ao,ru=a[...,2]/255,a[...,1]/255;c=c[...,::-1]/255;c=c/np.maximum(bl(c,70),.02)**pl;c=c/c.reshape(-1,3).mean(0);y=c.mean(2,keepdims=True);c=y+(c-y)*{'clay_roof_tiles_02':.3,'leafy_grass':.55}.get(n,.8);c*=(ao[...,None]/ao.mean())**.35;c/=c.mean()
+        al.append(np.clip(c*127.5,0,255));v=m[...,::-1]/127.5-1;z=np.maximum(v[...,2],.35);x,y=v[...,0]/z*k,-v[...,1]/z*k;l=np.sqrt(x*x+y*y+1);nm.append(np.dstack([x/l*127.5+127.5,y/l*127.5+127.5,ru*255]));print(n,'aspereza',round(float(ru.mean()),2))
+    return np.vstack(al).astype('uint8')[...,::-1],np.vstack(nm).astype('uint8')[...,::-1]
 # ---- árvores
 class Arv:
     def __init__(s):s.v=[];s.n=[];s.u=[];s.F=[];s.a=[]
@@ -200,7 +209,7 @@ ESP=[('pinheiro',pinheiro,.55),('copada',copada,1.05),('palmeira',palmeira,1.05)
 def impostor(A,larg,img,nome):
     s=cena(512,512,1,1,20,1.15);s.render.pixel_aspect_x=1;c=bpy.context.scene.camera;c.data.ortho_scale=1.;c.location=(0,-5,.5);c.rotation_euler=(math.pi/2,0,0);v=np.array(A.v)/[larg,1,larg];o=obj(np.c_[v[:,0],-v[:,2],v[:,1]],A.F,[0]*len(A.F),[mat((1,1,1),0,img)],np.c_[np.array(A.u)[:,0],1-np.array(A.u)[:,1]]);l=[x for x in bpy.data.objects if x.type=='LIGHT'][0];l.rotation_euler=(.35,.2,0);return rende('imp_'+nome)
 if __name__=='__main__':
-    at=atlas();cv2.imwrite(TMP+'/atlas.png',at);al,nm=texturas();buf=bytearray();H={'t':{},'m':{}}
+    at=atlas();cv2.imwrite(TMP+'/atlas.png',at);al,nm=escaneadas();buf=bytearray();H={'t':{},'m':{}}
     def put(a):
         while len(buf)%4:buf.append(0)
         k=len(buf);buf.extend(a.tobytes());return k

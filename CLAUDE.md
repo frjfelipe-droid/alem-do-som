@@ -2,58 +2,65 @@
 
 Jogo 3D de super-herói em HTML puro (Three.js r160). Dono: Felipe. Responder em português do Brasil, curto e simples.
 
-- Site no ar: https://frjfelipe-droid.github.io/alem-do-som/ (GitHub Pages, ramo `main`). Está na versão 5, **sem** a história nova.
-- Este ramo (`o-despertar`) tem o código-fonte e a versão 6 em construção, em `fonte/`.
+- Site no ar: https://frjfelipe-droid.github.io/alem-do-som/ (GitHub Pages, ramo `main`). Está na versão 6, com a história nova.
+- O código-fonte fica em `fonte/`, fora do `main` (que só tem o site publicado).
 
 ## Montar
 
 ```
-cd fonte
-python3 montar.py a_mundo.js a_filme.js a_caps.js
-node --check chk.js
+bash montar.sh
 ```
 
-Gera `index_web.html` (versão do site, usa `lib3.js` separado) e `index.html` (arquivo único, abre fora da internet).
+Gera `fonte/index_web.html` (versão do site, usa `lib3.js` e a pasta `arte/`) e `fonte/index.html` (arquivo único de uns 31 MB, abre fora da internet).
 
-`montar.py` lê `v5.html`, insere `a_gente.js` e os módulos passados, e aplica as trocas de `up6b.py`. Se um trecho procurado não existir, ele para com `FALTA:`.
+`montar.py` lê `v5.html`, insere os módulos e aplica, nesta ordem, as trocas de `up6b.py`, `up7.py` e `up8.py`. Se um trecho procurado não existir, ele para com `FALTA:`.
 
-| Arquivo | O que tem |
+| Arquivo (em `fonte/`) | O que tem |
 |---|---|
 | `v5.html` | jogo base: planeta, cidades, voo, laser, física, história de Kairo |
-| `a_gente.js` | pessoas: rosto, cabelo, roupa, expressão, andar, elenco |
+| `a_gente.js` | poses, andar e elenco |
+| `a_elenco.js` | carrega os personagens feitos no Blender (rosto, cabelo, roupa) |
+| `a_natureza.js` | árvores, grama, carro e texturas de `arte/mundo.bin` |
 | `a_mundo.js` | mar, mergulho, clima, hora do dia, cenários (casa, campus, pirâmides) |
-| `a_filme.js` | motor de filme: planos, legendas, escolhas, moradores, energia, capítulos |
+| `a_ar.js` | neblina, poeira, partículas de areia e água, céu refletido |
+| `a_filme.js` | motor de filme: planos, legendas, escolhas, foco nos rostos, energia, capítulos |
 | `a_caps.js` | os 8 capítulos |
 | `up6b.py` | ligações com o jogo base, menus, estilo, sol e céu |
+| `up7.py` | texturas nas superfícies, sombra de contato, foco de cinema, cor de filme |
+| `up8.py` | neblina volumétrica com raios de sol, luz rebatida, reflexos e poças, medidor de foco |
+
+## Refazer a arte (pasta `arte/`, só se for mudar modelos ou texturas)
+
+Precisa de `pip install bpy opencv-python` (Blender como módulo do Python).
+
+- Texturas e natureza: `python3 baixa_texturas.py` (Poly Haven, CC0; o ambiente precisa liberar `api.polyhaven.com` e `dl.polyhaven.org`), depois `python3 mundo.py`.
+- Personagens: `npm pack ara3d-data@1.4.0` (dados MakeHuman, CC0), extrair, e `ARA=<pasta>/package/assets python3 gente.py [nomes]`.
 
 ## Publicar
 
-Copiar `fonte/index_web.html` para `index.html` na raiz do ramo `main` (e `fonte/libs/lib3.js` para `lib3.js`, se mudou), fazer commit e push. O site atualiza em cerca de 1 minuto. **Só publicar depois de testar os 8 capítulos.**
+No ramo `main`: copiar `fonte/index_web.html` para `index.html`, `fonte/arte/*.bin` para `arte/`, e `fonte/libs/lib3.js` para `lib3.js` se mudou. Commit e push. O site atualiza em cerca de 1 minuto. **Só publicar depois de testar os 8 capítulos.**
 
 ## Testar
 
-Precisa de Python com `playwright` e `opencv-python`, e do Google Chrome em `/usr/bin/google-chrome` (o caminho está em `testes/t.py`). Rodar de dentro de `fonte/`:
+Precisa de Python com `playwright` e `opencv-python`, e do Google Chrome em `/usr/bin/google-chrome` (o caminho está em `testes/t.py`). Rodar de dentro de `fonte/`, no máximo 3 ao mesmo tempo:
 
 ```
-bash testes/go7.sh 640x360 testes/f3.py d 290
-python3 testes/mont.py m.jpg 5 d*.jpg
+CAP=3 PREF=x_ RAPIDO=1 python3 testes/t.py 640x360 testes/cap.py      # capítulo inteiro; PULA=1 pula as cenas
+QUEM=chuva,deserto,praia PREF=p_ python3 testes/t.py 800x450 testes/paisagem.py
+QUEM=davi,zefa python3 testes/t.py 390x780 testes/rosto.py
+python3 testes/mont.py m.jpg 5 x_*.jpg
 ```
 
-`testes/pil.py` tem `pilot(capítulo, segundos, passo, prefixo)`, que joga sozinho e tira fotos. Chamar `void G.capOD(n)`, com `void`, senão o teste trava esperando o capítulo acabar. O teste usa renderização por software: não mede a velocidade real.
+O capítulo deu certo quando imprime `PROXIMO` (ou `FIM`, no 8). `ERRO rosto borrado` quer dizer que alguém na tela ficou fora de foco. O teste usa renderização por software: não mede a velocidade real.
 
 ## Situação
 
-- Capítulo 1 (O Evento): roda inteiro no piloto automático. O pilar que tapava o buraco negro foi movido; falta conferir a imagem.
-- Capítulo 2 (Além do Universo): roda até o fim, com defeitos de imagem:
-  - em "Eu conheço aquele lugar" e na reentrada, Davi sai do quadro. Causa provável: a câmera é calculada antes de `OD.quadro` mover o ator, então fica um quadro atrasada em alta velocidade. Mover o ator em `OD.antes` deve resolver.
-  - no rosto de perto, a borda do pescoço aparece recortada e o olho fica quase todo branco.
-  - o fogo da reentrada quase não aparece.
-- Capítulos 3 a 8: escritos, **nunca executados**. Esperar erros.
-- Mar, mergulho, chuva, neve, vilas, pirâmides e cenários: vistos em fotos de teste. A espuma e a chuva foram ajustadas depois e não foram revistas.
-- Areia, tempestade, esteira do voo rasante, absorção e pulso, menus novos, salvamento e troca de roupa: não testados.
-- Nada da versão 6 foi testado em celular de verdade.
-- A criação de cada personagem levou de 1 a 2 s no ambiente de teste. Convém mostrar uma tela de carregamento.
-- Texturas do ambientCG: ainda não entraram.
+- Os 8 capítulos rodam até o fim no piloto automático, sem erro.
+- Testado: pular cenas (capítulos 3 e 6), menu e continuar no tamanho de celular em pé, voo livre e dois destinos, versão do site por HTTP, qualidade alta, automática e leve.
+- Não testado: celular de verdade (velocidade e aquecimento), história de Kairo inteira, todos os destinos e finais, troca de roupa.
+- A qualidade automática desliga reflexos e simplifica a neblina quando o jogo fica lento. A qualidade leve desliga todos os efeitos de luz do pós.
+- Os pedestres do voo livre e o Kairo ainda usam os modelos antigos.
+- `.claude/skills/` tem as skills de jogos instaladas a pedido do dono (MIT e Apache). A `make-3d-look-real-v2` pronta pesa uns 50 milhões de triângulos: usar só as técnicas dela.
 
 ## Pedidos do dono
 
@@ -64,3 +71,4 @@ python3 testes/mont.py m.jpg 5 d*.jpg
 - Não quebrar o que já existe (voo livre, destinos e finais, história de Kairo).
 - Não dizer que algo está pronto antes de estar implementado e testado.
 - Personagens originais. O herói é "O Fantasma", com visual próprio; não usar personagens ou modelos protegidos.
+- O desfoque nunca pode cobrir o rosto de alguém.

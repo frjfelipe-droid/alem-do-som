@@ -6,6 +6,8 @@ def pilot(cap,maxs=200,passo=2.0,pref='e',ini=0,rapido=False,fotos=40,esc=0,jsx=
     for i in range(int(maxs/passo)):
         r=roda(passo,.05,jsx+(";for(const w of G.OD.W)if(w.l)w.t=Math.min(w.t,G.OD.t+.5)" if rapido else ''))
         if os.environ.get('PULA') and r['film'] and not r['esc']: ev("document.getElementById('cP').click()")
+        ff=ev('G.foraFoco()')
+        if ff: print('ERRO rosto borrado',r['t'],ff)
         if r['esc']: ev(f'G.OD.esc_({esc})')
         key=(r['film'],r['obj'],r['sub'])
         if i*passo>=ini and k<fotos and key!=vis or r['film'] and r['sub']=='' and k<fotos: shot(pref+f'{k:02d}');nm=f'{k:02d}';k+=1

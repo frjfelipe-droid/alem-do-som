@@ -22,13 +22,28 @@ def malha():
         x,y,z=abs(p[0]),p[1],p[2]
         if y<.30:return PR
         if z>2.06 and .56<y<.72 and x>.36:return(3.,2.9,2.5)
-        if z>2.0 and .40<y<.60 and x<=.5:return(.06,.06,.065)
         if z<-2.08 and .70<y<.92 and x>.34:return(1.5,.05,.04)
         if min(math.hypot(z-1.35,y-.33),math.hypot(z+1.38,y-.33))<.385 and x>.7:return PR
         return PT
     grade([secao(z) for z in Z],cb)
+    # frente e traseira: grade regular, com farol, grade, placa e para-choque
     for z,s in((2.17,1),(-2.18,-1)):
-        P=secao(z);grade([[(p[0]*k,.52+(p[1]-.52)*k,z+s*.03*(1-k)) for p in P] for k in(1.,.6,.02)],lambda i,j,p:PR if p[1]<.46 else((.05,.05,.055) if s>0 and .52<p[1]<.68 and abs(p[0])<.36 else PT),(0,0,s))
+        P=secao(z)[:8];ys=[.0,.16,.30,.46,.60,.74,.88,1.];b,t=bot(z),top(z)+.02;xs=np.linspace(-1,1,13);G=[]
+        for h in ys:
+            y=b+(t-b)*h;w=float(I(y,[p[1] for p in P[:7]],[p[0] for p in P[:7]]));G.append([(x*w,y,z+s*(.055*(1-x*x)*(1-(2*h-1)**4)+(.03 if h<.45 else 0)*(1-x**6))) for x in xs])
+        def cf(i,j,p,s=s):
+            x=abs(p[0]);
+            if i==0:return PR
+            if s>0:
+                if i in(4,5) and x>.36:return(3.,2.9,2.5)
+                if i in(4,5):return(.05,.05,.055) if j%2 else(.12,.12,.13)
+                if i==1 and x<.42:return PR
+            else:
+                if i in(5,6) and x>.33:return(1.5,.05,.04)
+                if i==3 and x<.22:return CR
+                if i==1:return PR
+            return PT
+        grade(G,cf,(0,0,s))
     # cabine: base larga, teto estreito
     A=np.linspace(0,1,13)
     def anel(h):
