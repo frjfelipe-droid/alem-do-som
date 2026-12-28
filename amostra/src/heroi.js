@@ -23,7 +23,7 @@ function bate(dt){// corpo contra os prédios
  const r=.42;H.nor.set(0,0,0);for(const[p,ox,oz]of perto(H.p.x,H.p.z)){const X=H.p.x-ox,Z=H.p.z-oz;if(H.p.y>p.h-.55||H.p.y+1.7<(p.y0||0))continue;const e=[X-(p.x0-r),p.x1+r-X,Z-(p.z0-r),p.z1+r-Z];if(e.some(v=>v<=0))continue;let k=0;for(let i=1;i<4;i++)if(e[i]<e[k])k=i;const n=[[-1,0],[1,0],[0,-1],[0,1]][k];H.p.x+=n[0]*e[k];H.p.z+=n[1]*e[k];const d=H.v.x*n[0]+H.v.z*n[1];H.vb=-d;H.nor.set(n[0],0,n[1]);H.alt=p.h;if(d<0){H.v.x-=n[0]*d;H.v.z-=n[1]*d}
   for(const c of p.ci);}
  for(const c of PERTO_.car){const u=c[2]?H.p.x-c[0]:H.p.z-c[1],w=c[2]?H.p.z-c[1]:H.p.x-c[0],eu=2.55-Math.abs(u),ew=1.22-Math.abs(w);if(eu>0&&ew>0&&H.p.y<.55){const k=c[2]?(eu<ew?0:1):(eu<ew?1:0),d=eu<ew?Math.sign(u)*eu:Math.sign(w)*ew;if(k===0)H.p.x+=d;else H.p.z+=d}}
- if(H.p.y-(LUG.n===3?H.piso||0:0)<4.6)for(const c of PERTO_.pau){const dx=H.p.x-c[0],dz=H.p.z-c[1],d=Math.hypot(dx,dz),r=.36+c[2];if(d<r&&d>1e-4){H.p.x+=dx/d*(r-d);H.p.z+=dz/d*(r-d)}}
+ if(H.p.y-(LUG.n>2?H.piso||0:0)<4.6)for(const c of PERTO_.pau){const dx=H.p.x-c[0],dz=H.p.z-c[1],d=Math.hypot(dx,dz),r=.36+c[2];if(d<r&&d>1e-4){H.p.x+=dx/d*(r-d);H.p.z+=dz/d*(r-d)}}
  // caixas dos telhados
  for(const[p,ox,oz]of perto(H.p.x,H.p.z)){const X=H.p.x-ox,Z=H.p.z-oz;if(Math.abs(H.p.y-p.h)<2&&X>p.x0&&X<p.x1&&Z>p.z0&&Z<p.z1)for(const c of p.ci){const dx=X-c[0],dz=Z-c[1],ex=c[2]*.88+r-Math.abs(dx),ez=c[3]*.88+r-Math.abs(dz);if(ex>0&&ez>0){if(ex<ez)H.p.x+=Math.sign(dx)*ex;else H.p.z+=Math.sign(dz)*ez}}}}
 const ang=(x,z)=>Math.atan2(x,z),gira=(a,b,t)=>a+volta(b-a,Math.PI*2)*t;

@@ -31,7 +31,7 @@ export function geraCarro(M,det){const P=[],Q=[],I=[],yT=curva(M.topo),yR=curva(
  const m=2e2;g.setAttribute('iC',new T.InstancedBufferAttribute(new Float32Array(m*3),3));g.setAttribute('iL',new T.InstancedBufferAttribute(new Float32Array(m*3),3));return g}
 const lista=a=>a.map(v=>v.toFixed(4)).join();
 // iC: cor da pintura; iL: faróis acesos, táxi, sorteio
-export const matCarro=M=>{const v4=a=>({value:new T.Vector4(...a)});return liga(new T.MeshStandardMaterial(),{k:'carro3',u:{jA:v4(M.a),jC_:v4(M.c),jM:v4([M.L,M.W,M.r,M.ci]),jE:v4([...M.e,...M.p]),jH:v4([M.h,M.tb,0,0])},
+export const matCarro=M=>{const v4=a=>({value:new T.Vector4(...a)});return liga(new T.MeshStandardMaterial(),{k:'carro3',nev:1,u:{jA:v4(M.a),jC_:v4(M.c),jM:v4([M.L,M.W,M.r,M.ci]),jE:v4([...M.e,...M.p]),jH:v4([M.h,M.tb,0,0])},
  vp:`attribute float aP;attribute vec3 iC,iL;flat varying float vP;flat varying vec3 vC,vL;flat varying float vRo;flat varying vec3 vCam;flat varying vec2 vFw;varying vec3 vO,vON;uniform vec4 jH;`,
  v:`vP=aP;vC=iC;vL=iL;vO=position;vON=normal;{mat4 im=modelMatrix*instanceMatrix;vRo=dot(im[3].xyz,im[2].xyz);{vec3 d=cameraPosition-im[3].xyz;vCam=vec3(dot(d,im[0].xyz),d.y,dot(d,im[2].xyz));vFw=im[2].xz;}if(aP>4.5&&iL.y<.5)gl_Position=vec4(2.,2.,2.,1.);}`,
  fp:`flat varying float vP;flat varying vec3 vC,vL;flat varying float vRo;flat varying vec3 vCam;flat varying vec2 vFw;varying vec3 vO,vON;uniform highp sampler2DArray uCor,uNor,uOrm;uniform vec4 jA,jC_,jM,jE,jH;float gR,gM,gRef;vec3 gN;
