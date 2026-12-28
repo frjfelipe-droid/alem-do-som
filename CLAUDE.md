@@ -70,6 +70,8 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - Animação (`gente.js`): `rosto` (piscar, olhar, expressão em `R`), `pisa` (prende o pé no chão e ajusta à altura do terreno), `mais` (rotações somadas por osso). Em `heroi.js`: `voo` (molas nos braços e pernas), `cara` (expressão por estado). Em `vida.js`: pessoas que andam, conversam, sentam, olham e se assustam (`assusta`).
 - Carros (`carro.js`): três modelos (sedã, SUV, hatch) e táxi, gerados em curvas ao abrir; vidros, portas, faróis, grade, placa e rodas são desenhados no material em metros. Sem triângulos finos de propósito: no iPhone eles viravam riscos brancos (o Chrome de teste não mostra isso). `base.js` limita o brilho de todo material.
 - Fantasma (`veste.js`): bota, gola e cabelo em mechas criados sobre `fant.bin`; placas do traje em `TRAJE` (`gente.js`). O reflexo do ambiente é a própria cidade, fotografada ao abrir (`CUBO` em `main.js`).
+- Acrobacias (`heroi.js`): `acro` escolhe o tipo (0 mortal para a frente, 1 para trás, 2 parafuso); `H.mort` vai de 1 a 0 e passa pelas poses `abre`, `mortal`/`parafuso`, `abre`, `busca`. O giro sempre completa antes do chão. Poses em `arte/movimento.py`.
+- Vista de cima: farol, reflexo dos postes e fonte enfraquecem com a altura da câmera, para não virarem manchas redondas (pedido do dono).
 - `?teste` abre sem rodar sozinho e expõe `__A`; `?esc=.5` reduz a resolução; `?n=4` muda o número de pedestres.
 - Testado por emulação (teclado, toque, em pé e deitado). Não testado em celular de verdade: velocidade e aquecimento.
 
