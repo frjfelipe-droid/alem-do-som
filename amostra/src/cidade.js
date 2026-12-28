@@ -1,11 +1,11 @@
 // cidade infinita: um pedaço de 672 x 660 m que se repete sem emenda em volta do herói
-import {T,BX,BZ,NX,NZ,PX,PZ,RUA,PASSEIO,POSTES,ALTP,U,cl,mix,volta,hash,sorte,liga,derrama,geo,foto,pacote,GLF,NEBL} from './base.js';
+import {T,BX,BZ,NX,NZ,PX,PZ,RUA,PASSEIO,POSTES,ALTP,U,cl,mix,volta,hash,sorte,liga,LUG,derrama,geo,foto,pacote,GLF,NEBL} from './base.js';
 const NCOR=['ffb056','58ffa8','ff5a7a','8fd0ff','ff8a3a','7fe6ff','ff6a4a','ffd08a','ff4f9a','a8ff7a','ffe08a','c08aff','ff9ac0','ff5050','ffe6b0','6aa8ff'].map(h=>[0,2,4].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2));
 export const PRED=[];const GR=Array.from({length:NX*NZ},()=>[]);
 const TER=4.2,AND=3,PAR=.62;export {PAR};
 const cor=(r,g,b)=>[r,g,b];
 const EST=[{l:[0,1,2],t:[10,12,13],c:7,g:1,tin:[cor(1,1,1),cor(1.25,1.18,1.05),cor(.62,.62,.66),cor(.95,.52,.44),cor(1.2,1.02,.80)]},{l:[3,4,5],t:[11,12,13],c:6,g:1,tin:[cor(1,1,1),cor(.72,.62,.60),cor(1.15,.98,.86),cor(.60,.60,.64)]},{l:[8,8,8],t:[12,13,12],c:7,g:0,tin:[cor(1,1,1),cor(1.35,1.32,1.28),cor(.7,.76,.82)]},{l:[9,9,9],t:[12,13,12],c:9,g:0,tin:[cor(1,1,1)]}];
-class Malha{constructor(){this.p=[];this.n=[];this.u=[];this.a=[];this.t=[];this.i=[]}
+export class Malha{constructor(){this.p=[];this.n=[];this.u=[];this.a=[];this.t=[];this.i=[]}
  quad(a,b,c,d,n,uv,inf,tin){const k=this.p.length/3;for(const q of[a,b,c,d]){this.p.push(...q);this.n.push(...n);this.a.push(...inf);this.t.push(...tin)}this.u.push(...uv);this.i.push(k,k+1,k+2,k,k+2,k+3)}
  // parede virada para n, do canto (x0,z0) ao (x1,z1)
  parede(x0,z0,x1,z1,y0,y1,u0,u1,v0,v1,inf,tin){const L=Math.hypot(x1-x0,z1-z0),n=[(z0-z1)/-L,0,(x1-x0)/-L].map(v=>-v);this.quad([x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0],n,[u0,v0,u1,v0,u1,v1,u0,v1],inf,tin)}
@@ -73,7 +73,7 @@ export const PRACAS=[],LUZP=[];
 function predio2(x0,z0,cx,cz,y0,fl,e,s,B){const R=sorte(s),x1=x0+cx*3,z1=z0+cz*3,E=EST[e],tin=E.tin[0],H=y0+fl*AND,la=E.l[Math.floor(R()*3)];for(const[a,b,c,d,n]of[[x0,z1,x1,z1,cx],[x1,z0,x0,z0,cx],[x1,z1,x1,z0,cz],[x0,z0,x0,z1,cz]]){muros.parede(a,b,c,d,y0,H,0,n,0,fl,[la,la,1,Math.floor(R()*900)],tin);muros.parede(a,b,c,d,H,H+PAR,0,n,0,.2,[14,14,14,0],cor(.7,.7,.72));const nx=Math.sign(d-b?(d<b?1:-1):0),nz=c-a?(c>a?1:-1):0;muros.parede(c-nx*.32,d-nz*.32,a-nx*.32,b-nz*.32,H,H+PAR,0,n,0,.2,[14,14,14,0],cor(.7,.7,.72))}
  muros.topo(x0+.3,z0+.3,x1-.3,z1-.3,H,[15,15,15,0],cor(.6,.6,.65));for(const[a,b,c,d]of[[x0,z0,x1,z0+.32],[x0,z1-.32,x1,z1],[x0,z0+.32,x0+.32,z1-.32],[x1-.32,z0+.32,x1,z1-.32]])muros.topo(a,b,c,d,H+PAR,[14,14,14,0],cor(.8,.8,.82));
  const D=DET[B.q],x=(x0+x1)/2,z=(z0+z1)/2;D.caixa(x-5,x+5,H,H+3.4,z-3.5,z+3.5,14,cor(1,1,1));for(let i=-1;i<2;i++)D.cil(x+i*3,H+3.4,H+4,z,1.1,14,cor(.7,.7,.7),12);D.viga(V(x,H+3.4,z),V(x,H+22,z),.12,14,cor(.6,.6,.6));ACESO.push({x,y:H+22,z,r:-1});const o={x0,x1,z0,z1,h:H,e,s,B,ci:[[x,z,5,3.5]],y0};PRED.push(o);GR[B.b].push(o)}
-export function perto(x,z){// prédios das quadras em volta (coordenadas do mundo) + deslocamento
+export function perto(x,z){if(LUG.n)return LUG.perto(x,z);// prédios das quadras em volta (coordenadas do mundo) + deslocamento
  const ix=Math.floor(x/BX),iz=Math.floor(z/BZ),r=[];for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++){const a=((i%NX)+NX)%NX,b=((j%NZ)+NZ)%NZ,ox=(i-a)*BX,oz=(j-b)*BZ;for(const p of GR[a+b*NX])r.push([p,ox,oz])}return r}
 // ---- material da cidade: PBR em camadas + interior dos quartos
 const CORF=`flat varying vec4 vInf;varying vec3 vTin;varying vec2 vCe;uniform highp sampler2DArray uCor,uNor,uOrm;
@@ -99,7 +99,7 @@ const CORC=`vec2 ce=floor(vCe+1e-4),f=fract(vCe),dx=dFdx(vCe),dy=dFdy(vCe);float
  if(gVid>.02){vec3 nn=normalize(vNw),tg=vec3(nn.z,0.,-nn.x),v=normalize(vWP-cameraPosition);vec3 d=vec3(dot(v,tg),v.y,-dot(v,nn));vec2 pe=vec2(max(abs(dx.x),abs(dy.x)),max(abs(dx.y),abs(dy.y)));float ks=hs(vec3(ce,se)),an=hs(vec3(ce.y,se,2.)),loja=step(ce.y+vCe.y*0.,.5)*step(9.5,ly);float ac=step(ks,ly>8.5&&ly<9.5?.16+.55*step(.62,an):.40);ac=max(ac,loja*step(ks,.86));float tom=hs(vec3(ks*91.,se,4.));vec3 cc=tom<.62?vec3(1.,.66,.34):tom<.86?vec3(1.,.84,.62):tom<.95?vec3(.70,.86,1.):vec3(.45,.62,1.)*(.7+.3*sin(uT*7.*tom+ks*40.));if(ly>8.5&&ly<9.5)cc=mix(vec3(.86,.94,1.),vec3(1.,.86,.64),step(.5,an));if(loja>.5)cc=mix(vec3(1.,.70,.40),vec3(.80,.90,1.),step(.68,tom));float luz=ac*mix(.75,1.75,hs(vec3(ks*57.,2.,se)))*(1.-loja*.45);
   vec3 r=quarto(f,d,ks*77.+ce.x,1.,cc,loja),me=cc*.40;float lod=smoothstep(.05,.22,max(pe.x,pe.y));xE+=mix(r,me,lod)*(luz*1.45+.012)*gVid;}
  }`;
-const OPC={k:'cid',apg:1,vp:'attribute vec4 aInf;attribute vec3 aTin;flat varying vec4 vInf;varying vec3 vTin,vNw;varying vec2 vCe;',v:'vInf=aInf;vTin=aTin;vCe=uv;vNw=normal;',fp:'varying vec3 vNw;'+CORF,cor:CORC,rug:'float roughnessFactor=rug;',
+export const OPC={k:'cid',apg:1,vp:'attribute vec4 aInf;attribute vec3 aTin;flat varying vec4 vInf;varying vec3 vTin,vNw;varying vec2 vCe;',v:'vInf=aInf;vTin=aTin;vCe=uv;vNw=normal;',fp:'varying vec3 vNw;'+CORF,cor:CORC,rug:'float roughnessFactor=rug;',
  nor:`{vec3 nn=normalize(vNw),tg=abs(nn.y)>.7?vec3(1.,0.,0.):normalize(vec3(nn.z,0.,-nn.x)),bt=cross(nn,tg);if(abs(nn.y)>.7)bt=vec3(0.,0.,-1.);normal=normalize((viewMatrix*vec4(normalize(nn+tg*gNr.x+bt*gNr.y),0.)).xyz);}`,
  luz:'reflectedLight.indirectSpecular*=mix(1.,2.4,gVid);'};
 export const matCid=liga(new T.MeshStandardMaterial({color:0xffffff,roughness:.7}),OPC);

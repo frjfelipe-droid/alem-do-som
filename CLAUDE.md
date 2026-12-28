@@ -72,7 +72,12 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - Fantasma (`veste.js`): bota, gola e cabelo em mechas criados sobre `fant.bin`; placas do traje em `TRAJE` (`gente.js`). O reflexo do ambiente é a própria cidade, fotografada ao abrir (`CUBO` em `main.js`).
 - Acrobacias (`heroi.js`): `acro` escolhe o tipo (0 mortal para a frente, 1 para trás, 2 parafuso); `H.mort` vai de 1 a 0 e passa pelas poses `abre`, `mortal`/`parafuso`, `abre`, `busca`. O giro sempre completa antes do chão. Poses em `arte/movimento.py`.
 - Vista de cima: farol, reflexo dos postes e fonte enfraquecem com a altura da câmera, para não virarem manchas redondas (pedido do dono).
-- **Capítulo 1** (`historia.js`): motor de filme (faixas pretas, `plano`, `perto`, `ombro`, `fala`, `escolha`, `radio`, `meta`) e as fases 0 a 8 em `FASES`; cada fase começa sozinha (progresso em `localStorage`, `fantasma-cap1`). Sem tela preta: quem apanha se ajoelha e volta; se o Caio cair, a queda recomeça.
+- **Capítulo 1: O Evento** (`evento.js`, fases 0 a 6): universidade, conversa com a Marina, experimento, viga e corrida, buraco negro (jogável, 5 ondas de voz), espaço e volta à Terra (jogável), queda três noites depois. O capítulo 2 ("A Primeira Noite", `historia.js`) são as fases 7 a 13; `NC1=7` é o deslocamento. Progresso em `localStorage`, `fantasma-historia`.
+- Lugares: `lugar(n,hora)` em `main.js` (0 cidade, 1 universidade tarde/noite, 2 espaço) troca luz, céu e reflexo e esconde a cidade; `LUG.n` e `uDia` dizem onde estamos. Tudo que é da cidade fica no grupo `gc`. `limpaEvento` desfaz tudo ao trocar de fase ou sair.
+- `campus.js`: chão, espelho d'água, grama que abre, prédios, salão em placas (`uEng` 0 a 1 faz o buraco arrancar tudo), máquina e crateras (`CRA`, `cratera(i,1)`). `espaco.js`: buraco negro, túnel, Terra, estrelas, destroços, ondas de voz e fogo da reentrada.
+- `H.est='livre'`: a cena manda no corpo (`H.livre`, `H.pose`) e na câmera (`H.cam`). `H.civil`: Davi ainda sem poderes. `HIST.acao={tx,f}`: botão de ação (tecla E). `trocaHeroi` troca Davi pelo Fantasma.
+- Texturas da universidade: `arte/campus_texturas.py` (camadas 21 a 24, Poly Haven, CC0).
+- **Capítulo 2** (`historia.js`): motor de filme (faixas pretas, `plano`, `perto`, `ombro`, `fala`, `escolha`, `radio`, `meta`) e as fases em `FASES`; cada fase começa sozinha . Sem tela preta: quem apanha se ajoelha e volta; se o Caio cair, a queda recomeça.
 - Máquinas (`vespa.js`): abelha (vespa), coletora, bomba e Rainha usam o mesmo modelo com tamanhos diferentes; `mira` escolhe o alvo do golpe. Golpe, dano e carregar pessoa ficam em `heroi.js` (`E.golpe`, `fere`, `H.leva`).
 - Apagão: `uApg` e `uVol` em `base.js` (função `ap`); toda luz da cidade é multiplicada por ela. As faixas do filme são quase opacas de propósito (opacas, o Chrome recorta errado a tela).
 - História: o vilão é o Doutor Zangão (`zangao` em `arte/elenco.py`; mochila, óculos e plataforma em `fazZangao`, `historia.js`). Ele quer calar a cidade cobrindo tudo de mel; as máquinas são abelhas-robôs. O mel (`MEL` em `base.js`, função `melZ`) cobre a mesma área do apagão e some quando a luz volta.
@@ -81,7 +86,7 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - Ar (`vento.js`): pedras e redemoinho na carga do salto, riscos de vento, janelas que quebram (`quebraPerto`), aviões. Onda de voz azul da Lívia: `ondasVoz` em `historia.js`.
 - **Nunca usar `pow` com base que possa ser negativa** em shader: no iPhone vira mancha branca (era a causa das luzes redondas) e o Chrome não mostra. Testar com `NAN=1`, que imita isso.
 - `testes/acao.cjs prefixo pulo,voo` fotografa salto e voo; `prefixo x desvio` mede os desvios; `prefixo x ceu` fotografa os aviões.
-- Testes: `testes/capitulo.cjs LxA prefixo faseInicial faseFinal` joga e fotografa (`FOTO=0 RAPIDO=1` só joga; certo quando imprime `FIM DO CAPITULO`); `testes/caminhos.cjs falhas|toque`. Precisam do `playwright` do ambiente.
+- Testes: `testes/capitulo.cjs LxA prefixo faseInicial faseFinal` joga e fotografa (`FOTO=0 RAPIDO=1` só joga; certo quando imprime `FIM DO CAPITULO`); `testes/caminhos.cjs falhas|toque|evento`. Precisam do `playwright` do ambiente.
 - `?teste` abre sem rodar sozinho e expõe `__A`; `?esc=.5` reduz a resolução; `?n=4` muda o número de pedestres.
 - Testado por emulação (teclado, toque, em pé e deitado). Não testado em celular de verdade: velocidade e aquecimento.
 
