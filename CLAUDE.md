@@ -68,6 +68,8 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - Neblina: função `nevoa` em `base.js` (soma a luz dos postes e das lojas ao longo do olhar; `uNeb` é a força, `?neb=1.2` testa). Luz colorida das vitrines e placas: `derrama` e `corEm`. Calçada e rua usam o mesmo reflexo (`REFL`).
 - Rastro de voo: calor transparente que só distorce o ar (cena `calor` em `main.js`, aplicada no acabamento). O dono não quer fio nem brilho azul atrás do herói. O corpo dele é recortado e nunca distorce.
 - Animação (`gente.js`): `rosto` (piscar, olhar, expressão em `R`), `pisa` (prende o pé no chão e ajusta à altura do terreno), `mais` (rotações somadas por osso). Em `heroi.js`: `voo` (molas nos braços e pernas), `cara` (expressão por estado). Em `vida.js`: pessoas que andam, conversam, sentam, olham e se assustam (`assusta`).
+- Carros (`carro.js`): três modelos (sedã, SUV, hatch) e táxi, gerados em curvas ao abrir; vidros, portas, faróis, grade, placa e rodas são desenhados no material em metros. Sem triângulos finos de propósito: no iPhone eles viravam riscos brancos (o Chrome de teste não mostra isso). `base.js` limita o brilho de todo material.
+- Fantasma (`veste.js`): bota, gola e cabelo em mechas criados sobre `fant.bin`; placas do traje em `TRAJE` (`gente.js`). O reflexo do ambiente é a própria cidade, fotografada ao abrir (`CUBO` em `main.js`).
 - `?teste` abre sem rodar sozinho e expõe `__A`; `?esc=.5` reduz a resolução; `?n=4` muda o número de pedestres.
 - Testado por emulação (teclado, toque, em pé e deitado). Não testado em celular de verdade: velocidade e aquecimento.
 

@@ -29,14 +29,14 @@ export function derrama(x,z,nx,nz,r,cor){const x0=Math.floor(x),z0=Math.floor(z)
 export function coresProntas(){const D=new Uint8Array(PX*PZ*4);for(let i=0;i<PX*PZ;i++){for(let e=0;e<3;e++)D[i*4+e]=Math.min(255,Math.sqrt(Math.min(LC[i*3+e],4)/4)*255);D[i*4+3]=255}const t=new T.DataTexture(D,PX,PZ);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;U.uCo.value=t}
 export const GLV='varying vec3 vWP;',GLVF='vWP=(modelMatrix*QQ vec4(transformed,1.)).xyz;';
 export const GLF=`varying vec3 vWP;uniform highp sampler3D uLuz;uniform sampler2D uCo;uniform float uT,uPul,uNeb,uPas;uniform vec3 uHer;
-const vec3 CPOSTE=vec3(1.,.60,.27);
+const vec3 CPOSTE=vec3(1.,.665,.36);
 float hs(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(vec3(i,1.)),hs(vec3(i+vec2(1,0),1.)),f.x),mix(hs(vec3(i+vec2(0,1),1.)),hs(vec3(i+1.,1.)),f.x),f.y);}
 vec4 luzEm(vec3 p){float y=pow(clamp(p.y/30.,0.,1.),.625);vec4 l=texture(uLuz,vec3(p.x/${BX}.,p.z/${BZ}.,y*.95+.025));return l*(1.-smoothstep(20.,30.,p.y));}
 vec3 corEm(vec3 p){vec3 c=texture2D(uCo,p.xz/vec2(${PX}.,${PZ}.)).rgb;return c*c*4.*exp(-p.y*p.y*.022);}
 // neblina com volume: soma a luz que atravessa o ar entre a câmera e o ponto
-vec4 nevoa(vec3 p){vec3 v=p-cameraPosition;float D=length(v),L=min(D,52.);v/=max(D,.01);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),od=0.,a=0.;vec3 s=vec3(0.);
- for(int i=0;i<8;i++){float fi=float(i);if(fi>=uPas)break;float b=L*pow((fi+1.)/uPas,1.7),t=mix(a,b,.2+j*.6);vec3 q=cameraPosition+v*t;float y=max(q.y,0.),bn=smoothstep(.25,.8,rn(q.xz*.055+vec2(uT*.05,uT*.03)));float de=uNeb*smoothstep(1.5,9.,t)*(.0034*exp(-y*.022)+.0165*exp(-y*.42)*(.12+1.25*bn));float w=de*(b-a);vec4 l=luzEm(q);s+=(CPOSTE*(min(max(l.a-.55,0.),7.)*.36+.035)+corEm(q)*.26+vec3(.050,.082,.112))*w*exp(-od);od+=w;a=b;}
+vec4 nevoa(vec3 p){vec3 v=p-cameraPosition;float D=length(v),L=min(D,52.);v/=max(D,.01);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*mod(floor(uT*60.),64.),vec2(.06711056,.00583715)))),od=0.,a=0.;vec3 s=vec3(0.);
+ for(int i=0;i<8;i++){float fi=float(i);if(fi>=uPas)break;float b=L*pow((fi+1.)/uPas,1.7),t=mix(a,b,.42+j*.16);vec3 q=cameraPosition+v*t;float y=max(q.y,0.),bn=smoothstep(.25,.8,rn(q.xz*.055+vec2(uT*.05,uT*.03)));float de=uNeb*smoothstep(1.5,9.,t)*(.0034*exp(-y*.022)+.0165*exp(-y*.42)*(.12+1.25*bn));float w=de*(b-a);vec4 l=luzEm(q);s+=(CPOSTE*(min(max(l.a-.55,0.),7.)*.36+.035)+corEm(q)*.26+vec3(.050,.082,.112))*w*exp(-od);od+=w;a=b;}
  float r=max(D-52.,0.),y=max(p.y,0.)*.6+max(cameraPosition.y,0.)*.4;float o2=uNeb*r*(.0013*exp(-y*.012)+.0030*exp(-y*.055));vec3 cl=mix(vec3(.030,.052,.072),vec3(.092,.086,.084),exp(-y*.022));s+=cl*(1.-exp(-o2))*exp(-od);return vec4(s,exp(-od-o2));}
 // luz dos postes: difusa + brilho (rugosidade PBR)
 void luzRua(vec3 p,vec3 n,vec3 v,vec3 alb,float rg,float f0,float ao,inout vec3 dif,inout vec3 esp){vec4 l=luzEm(p+n*.35);float m=length(l.xyz)+1e-4;vec3 d=l.xyz/m;float E=l.a*.20*ao+max(0.,dot(n,l.xyz))*.85;dif+=alb*CPOSTE*E*.62;{vec3 co=corEm(vec3(p.x+n.x*1.1,p.y,p.z+n.z*1.1));dif+=alb*co*(.62+.25*n.y);esp+=co*f0*3.*(1.-rg)*(1.-rg)*ao*pow(clamp(1.-dot(n,v),0.,1.),2.);// luz que volta do chão iluminado
@@ -45,17 +45,17 @@ void luzRua(vec3 p,vec3 n,vec3 v,vec3 alb,float rg,float f0,float ao,inout vec3 
 `;
 // neblina noturna: azul no alto, brilho quente perto do chão
 export const NEBL=`#ifdef USE_FOG
-{vec3 lm=gl_FragColor.rgb;if(!(lm.r+lm.g+lm.b>=0.&&lm.r+lm.g+lm.b<900.))lm=vec3(0.);gl_FragColor.rgb=clamp(lm,0.,24.);vec4 nv=nevoa(vWP);gl_FragColor.rgb=gl_FragColor.rgb*nv.a+nv.rgb;}
+{vec3 lm=gl_FragColor.rgb;{uvec3 q=floatBitsToUint(lm)&uvec3(0x7f800000u);if(q.x==0x7f800000u||q.y==0x7f800000u||q.z==0x7f800000u)lm=vec3(.02);}gl_FragColor.rgb=clamp(lm,0.,24.);vec4 nv=nevoa(vWP);gl_FragColor.rgb=gl_FragColor.rgb*nv.a+nv.rgb;}
 #endif`;
 // aplica a luz dos postes e a neblina em qualquer material padrão
 export function liga(m,o={}){const k=o.k||'x';m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,o.u||{});
   s.vertexShader=GLV+(o.vp||'')+'\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n#ifdef USE_INSTANCING\n vWP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\n vWP=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif\n'+(o.v||''));
   let f=s.fragmentShader;const t=(a,b)=>{if(!f.includes(a))throw new Error('trecho '+a);f=f.replace(a,b)};
   t('#include <common>','#include <common>\n'+GLF+(o.fp||'')+'vec3 xE=vec3(0.);float xAO=1.;vec3 xN;');
-  if(o.cor)t('#include <map_fragment>',o.cor);if(o.rug)t('#include <roughnessmap_fragment>',o.rug);if(o.nor)t('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+o.nor);
+  if(o.cor)t('#include <map_fragment>',o.cor);if(o.rug)t('#include <roughnessmap_fragment>',o.rug);if(o.met)t('#include <metalnessmap_fragment>',o.met);if(o.nor)t('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+o.nor);
   t('#include <aomap_fragment>',`#include <aomap_fragment>
   {vec3 wN=normalize((vec4(normal,0.)*viewMatrix).xyz),wV=normalize(cameraPosition-vWP);reflectedLight.indirectDiffuse*=xAO;reflectedLight.indirectSpecular*=mix(1.,xAO,.8);luzRua(vWP,wN,wV,diffuseColor.rgb*(1.-metalnessFactor),roughnessFactor,mix(.04,.6,metalnessFactor),xAO,reflectedLight.directDiffuse,reflectedLight.directSpecular);${o.luz||''}}`);
-  t('#include <opaque_fragment>','outgoingLight+=xE;'+(o.fim||'')+'\n#include <opaque_fragment>');t('#include <fog_fragment>',NEBL);s.fragmentShader=f};m.customProgramCacheKey=()=>k;return m}
+  t('#include <opaque_fragment>','outgoingLight=clamp(outgoingLight,vec3(0.),vec3(4.5));outgoingLight+=clamp(xE,vec3(0.),vec3(14.));'+(o.fim||'')+'\n#include <opaque_fragment>');t('#include <fog_fragment>',NEBL);s.fragmentShader=f};m.customProgramCacheKey=()=>k;return m}
 // versão leve para longe: junta os vértices de cada cubinho
 export function leve(g,cel){const P=g.attributes.position,N=g.attributes.normal,C=g.attributes.color,U_=g.attributes.uv,I=g.index.array,M=new Map(),id=new Uint32Array(P.count),p=[],n=[],c=[],u=[],k=[];for(let i=0;i<P.count;i++){const lz=C&&C.getX(i)>1.2?1:0,nn=[N.getX(i),N.getY(i),N.getZ(i)],ax=nn.reduce((a,v,j)=>Math.abs(v)>Math.abs(nn[a])?j:a,0),ch=[0,1,2].map(j=>Math.round(P.array[i*3+j]/cel)).join()+','+ax+(nn[ax]>0)+lz+(C?Math.round(C.getX(i)*3)+'_'+Math.round(C.getZ(i)*3):'');let t=M.get(ch);if(t==null){t=p.length/3;M.set(ch,t);p.push(P.getX(i),P.getY(i),P.getZ(i));n.push(...nn);u.push(U_.getX(i),U_.getY(i));if(C)c.push(C.getX(i),C.getY(i),C.getZ(i));k.push(1)}else for(let j=0;j<3;j++){p[t*3+j]=(p[t*3+j]*k[t]+P.array[i*3+j])/(k[t]+1)}k[t]++;id[i]=t}
  const ix=[],V=new Set();for(let i=0;i<I.length;i+=3){const a=id[I[i]],b=id[I[i+1]],d=id[I[i+2]];if(a===b||b===d||a===d)continue;const h=[a,b,d].sort((x,y)=>x-y).join();if(V.has(h))continue;V.add(h);ix.push(a,b,d)}const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(p,3));o.setAttribute('normal',new T.Float32BufferAttribute(n,3));o.setAttribute('uv',new T.Float32BufferAttribute(u,2));if(C)o.setAttribute('color',new T.Float32BufferAttribute(c,3));o.setIndex(ix);return o}
