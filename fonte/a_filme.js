@@ -77,7 +77,7 @@ const carro=c=>{const m=prop(new T.Mesh(NAT.carro||carGeo,carI.material));return
 const poeP=(m,s,x,y,z,ry=0,rx=0,rz=0)=>{m.position.copy(s.w(x,y,z));m.quaternion.copy(s.q).multiply(qt.setFromEuler(eu.set(rx,ry,rz,'YXZ')));eu.order='XYZ';return m};
 // ---------- começar capítulos ----------
 // distância de foco da cena: o ator mais perto do centro do quadro
-function focoF(){let b=1e9,d=0;for(const a of atores){if(!a.visible||a.parent!==scene)continue;_v.copy(a.olho());const z=_v.distanceTo(cam.position);if(z>22||z<.3)continue;_v.project(cam);if(_v.z>1||abs(_v.x)>.95||abs(_v.y)>1.2)continue;const k=hypot(_v.x,_v.y*.6)+z*.09-(a.X.fala>0?.9:0);if(k<b){b=k;d=z}}return d}
+function focoF(){let b=1e9,d=0;for(const a of atores){if(!a.visible||a.parent!==scene)continue;_v.copy(a.olho());const z=_v.distanceTo(cam.position);if(z>22||z<.3)continue;_v.project(cam);if(_v.z>1||abs(_v.x)>1.04||abs(_v.y)>1.2)continue;const k=hypot(_v.x,_v.y*.6)+z*.09-(a.X.fala>0?.9:0);if(k<b){b=k;d=z}}return d}
 const ESPERA=async()=>{await MUNDO.catch(()=>0);for(const a of atores)await a.pronto};
 const ELC=[['davi','caio','livia','rui','marina'],['davi'],['davi','augusto','helena','zefa','nilo','tiao','iracema','marlene','osvaldo'],['davi','augusto','helena','zefa','nilo','tiao','iracema','marlene','osvaldo'],['davi','augusto'],['davi','fant','augusto','helena','zefa','est1','est2','est3','crianca'],['fant','augusto'],['davi','marina','livia','augusto','helena','zefa','nilo','tiao','iracema','marlene','osvaldo']];
 // cartão do capítulo: fica na tela enquanto os personagens são criados, um por quadro

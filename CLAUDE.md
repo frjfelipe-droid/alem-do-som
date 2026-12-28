@@ -13,7 +13,7 @@ bash montar.sh
 
 Gera `fonte/index_web.html` (versão do site, usa `lib3.js` e a pasta `arte/`) e `fonte/index.html` (arquivo único de uns 31 MB, abre fora da internet).
 
-`montar.py` lê `v5.html`, insere os módulos e aplica, nesta ordem, as trocas de `up6b.py`, `up7.py` e `up8.py`. Se um trecho procurado não existir, ele para com `FALTA:`.
+`montar.py` lê `v5.html`, insere os módulos e aplica, nesta ordem, as trocas de `up6b.py`, `up7.py`, `up8.py` e `up9.py`. Se um trecho procurado não existir, ele para com `FALTA:`.
 
 | Arquivo (em `fonte/`) | O que tem |
 |---|---|
@@ -23,17 +23,20 @@ Gera `fonte/index_web.html` (versão do site, usa `lib3.js` e a pasta `arte/`) e
 | `a_natureza.js` | árvores, grama, carro e texturas de `arte/mundo.bin` |
 | `a_mundo.js` | mar, mergulho, clima, hora do dia, cenários (casa, campus, pirâmides) |
 | `a_ar.js` | neblina, poeira, partículas de areia e água, céu refletido |
+| `a_campo.js`, `a_campo0.js` | relevo, talhões plantados, vegetação por zonas, plantas que se abrem com quem passa |
+| `a_fauna.js` | aves, borboletas, abelhas, gafanhotos, vaga-lumes, folhas soltas |
 | `a_filme.js` | motor de filme: planos, legendas, escolhas, foco nos rostos, energia, capítulos |
 | `a_caps.js` | os 8 capítulos |
 | `up6b.py` | ligações com o jogo base, menus, estilo, sol e céu |
 | `up7.py` | texturas nas superfícies, sombra de contato, foco de cinema, cor de filme |
 | `up8.py` | neblina volumétrica com raios de sol, luz rebatida, reflexos e poças, medidor de foco |
+| `up9.py` | liga relevo, plantações, bosques, ipês e fauna ao jogo base |
 
 ## Refazer a arte (pasta `arte/`, só se for mudar modelos ou texturas)
 
 Precisa de `pip install bpy opencv-python` (Blender como módulo do Python).
 
-- Texturas e natureza: `python3 baixa_texturas.py` (Poly Haven, CC0; o ambiente precisa liberar `api.polyhaven.com` e `dl.polyhaven.org`), depois `python3 mundo.py`.
+- Texturas e natureza: `python3 baixa_texturas.py` (Poly Haven, CC0; o ambiente precisa liberar `api.polyhaven.com` e `dl.polyhaven.org`), depois `python3 mundo.py` (`plantas.py` desenha milho, girassol, trigo, café e outras).
 - Personagens: `npm pack ara3d-data@1.4.0` (dados MakeHuman, CC0), extrair, e `ARA=<pasta>/package/assets python3 gente.py [nomes]`.
 
 ## Publicar
@@ -47,6 +50,7 @@ Precisa de Python com `playwright` e `opencv-python`, e do Google Chrome em `/us
 ```
 CAP=3 PREF=x_ RAPIDO=1 python3 testes/t.py 640x360 testes/cap.py      # capítulo inteiro; PULA=1 pula as cenas
 QUEM=chuva,deserto,praia PREF=p_ python3 testes/t.py 800x450 testes/paisagem.py
+QUEM=empurra,aves,borboleta,vagalume PREF=q_ python3 testes/t.py 800x450 testes/campo.py
 QUEM=davi,zefa python3 testes/t.py 390x780 testes/rosto.py
 python3 testes/mont.py m.jpg 5 x_*.jpg
 ```
@@ -72,3 +76,4 @@ O capítulo deu certo quando imprime `PROXIMO` (ou `FIM`, no 8). `ERRO rosto bor
 - Não dizer que algo está pronto antes de estar implementado e testado.
 - Personagens originais. O herói é "O Fantasma", com visual próprio; não usar personagens ou modelos protegidos.
 - O desfoque nunca pode cobrir o rosto de alguém.
+- Terreno com relevo, misturando partes planas e colinas; nenhum lugar vazio. Plantas, plantações, aves e insetos reagem a quem passa.

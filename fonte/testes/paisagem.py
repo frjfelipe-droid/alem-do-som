@@ -4,7 +4,13 @@ PREF=os.environ.get('PREF','p_')
 ev('G.start()');run(4);ev("(async()=>{await G.MUNDO})()");run(2)
 ev("document.getElementById('hud').style.display='none'")
 ACHA='''const acha=(u,f,R)=>{const e=G.V(0,1,0).cross(u).normalize(),n=u.clone().cross(e);for(let r=20;r<R;r+=12)for(let k=0;k<24;k++){const a=k*.2618,v=u.clone().multiplyScalar(12000).addScaledVector(e,Math.cos(a)*r).addScaledVector(n,Math.sin(a)*r).normalize();const h=G.EARTH.hAt(v.clone().multiplyScalar(12030));if(f(h,v))return v}return u};const vai=(v,mx,my,mz,f,ref)=>{const e=G.V(0,1,0).cross(v).normalize(),n=v.clone().cross(e);const q=(x,y,h)=>{const w=v.clone().multiplyScalar(12000).addScaledVector(e,x).addScaledVector(n,y).normalize();return w.multiplyScalar(12000+Math.max(G.EARTH.hAt(w.clone().multiplyScalar(12030)),0)+h)};G.place(G.EARTH,v,2,e);self.CAMT=[q(0,0,mz),q(mx,my,mz*.8+(self.dy||0)),f]};'''
-CA={'praia':ACHA+"const u=G.cities[0].d;G.setHora('por',G.cities[0]);const z=acha(u,h=>h<-3,9000),v=acha(z,h=>h>.5&&h<1.4,900),w=acha(v,h=>h<-4,900).clone().sub(v).multiplyScalar(12000);const e=G.V(0,1,0).cross(v).normalize(),n=v.clone().cross(e);const a=w.dot(e),b=w.dot(n);vai(v,a*.45-b*.9,b*.45+a*.9,1.8,62)",
+TAL_="const c=G.LG.treino.d;G.setHora('%s',G.LG.treino);const e0=G.V(0,1,0).cross(c).normalize(),n0=c.clone().cross(e0);let v=null;for(let r=60;r<5000&&!v;r+=30)for(let k=0;k<40;k++){const a=k*.157,w=c.clone().multiplyScalar(12000).addScaledVector(e0,Math.cos(a)*r).addScaledVector(n0,Math.sin(a)*r).normalize();G.EARTH.hAt(w.clone().multiplyScalar(12030));if(G.O_.f==%d){v=w;break}}"
+CA={'milho':ACHA+TAL_%('tarde',1)+"vai(v,-14,-8,3.4,60)",
+'girassol':ACHA+TAL_%('manha',2)+"vai(v,-14,-8,2.6,60)",
+'trigo':ACHA+TAL_%('por',3)+"vai(v,-14,-8,2.2,60)",
+'cafe':ACHA+TAL_%('manha',7)+"vai(v,-14,-8,2.6,60)",
+'colinas':ACHA+"G.setHora('tarde',G.LG.treino);const v=G.LG.treino.d.clone();const e=G.V(0,1,0).cross(v).normalize(),n=v.clone().cross(e);vai(v.clone().multiplyScalar(12000).addScaledVector(e,500).addScaledVector(n,300).normalize(),160,60,26,62)",
+'treino':ACHA+"G.setHora('manha',G.LG.treino);vai(G.LG.treino.d.clone(),-20,14,2.4,62)",'praia':ACHA+"const u=G.cities[0].d;G.setHora('por',G.cities[0]);const z=acha(u,h=>h<-3,9000),v=acha(z,h=>h>.5&&h<1.4,900),w=acha(v,h=>h<-4,900).clone().sub(v).multiplyScalar(12000);const e=G.V(0,1,0).cross(v).normalize(),n=v.clone().cross(e);const a=w.dot(e),b=w.dot(n);vai(v,a*.45-b*.9,b*.45+a*.9,1.8,62)",
 'mar':ACHA+"const u=G.cities[0].d;G.setHora('manha',G.cities[0]);const v=acha(u,h=>h<-6,5000);vai(v,40,10,-2.6,65)",
 'deserto':ACHA+"const c=G.cities.find(c=>c.n==='Cairo');G.setHora('por',c);const v=acha(c.d,(h,w)=>h>4&&w.distanceTo(c.d)*12000>900&&G.O_.m<.2&&G.O_.c<.01,9000);vai(v,-60,-6,1.9,58)",
 'areia':ACHA+"const c=G.cities.find(c=>c.n==='Cairo');G.setHora('tarde',c);self.WXM='areia';const v=acha(c.d,(h,w)=>h>4&&w.distanceTo(c.d)*12000>900&&G.O_.m<.2&&G.O_.c<.01,9000);vai(v,60,20,1.9,58)",

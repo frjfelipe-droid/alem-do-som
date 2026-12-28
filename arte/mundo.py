@@ -209,7 +209,7 @@ ESP=[('pinheiro',pinheiro,.55),('copada',copada,1.05),('palmeira',palmeira,1.05)
 def impostor(A,larg,img,nome):
     s=cena(512,512,1,1,20,1.15);s.render.pixel_aspect_x=1;c=bpy.context.scene.camera;c.data.ortho_scale=1.;c.location=(0,-5,.5);c.rotation_euler=(math.pi/2,0,0);v=np.array(A.v)/[larg,1,larg];o=obj(np.c_[v[:,0],-v[:,2],v[:,1]],A.F,[0]*len(A.F),[mat((1,1,1),0,img)],np.c_[np.array(A.u)[:,0],1-np.array(A.u)[:,1]]);l=[x for x in bpy.data.objects if x.type=='LIGHT'][0];l.rotation_euler=(.35,.2,0);return rende('imp_'+nome)
 if __name__=='__main__':
-    at=atlas();cv2.imwrite(TMP+'/atlas.png',at);al,nm=escaneadas();buf=bytearray();H={'t':{},'m':{}}
+    at=atlas();cv2.imwrite(TMP+'/atlas.png',at);al,nm=escaneadas();import plantas;pl=plantas.atlas2(globals());cv2.imwrite(TMP+'/plantas.png',pl);buf=bytearray();H={'t':{},'m':{}}
     def put(a):
         while len(buf)%4:buf.append(0)
         k=len(buf);buf.extend(a.tobytes());return k
@@ -226,7 +226,7 @@ if __name__=='__main__':
     import carro;v,nn,c,F=carro.malha();lo=v.min(0);sp=float((v.max(0)-lo).max());H['m']['carro']={'nv':len(v),'ni':F.size,'lo':lo.round(5).tolist(),'sp':sp,'p':put(np.round((v-lo)/sp*65535).astype('<u2')),'n':put(np.round(nn*127).astype('i1')),'c':put(np.round(c*63).clip(0,255).astype('u1')),'i':put(F.ravel().astype('<u2'))};print('carro',len(v),len(F))
     ft=os.path.join(D,'pedro.jpg')
     if os.path.exists(ft):b=open(ft,'rb').read();H['t']['foto']=[put(np.frombuffer(b,'u1')),len(b)]
-    for n,i,q in(('folhas',at,86),('imp',IM,86),('sup',al,84),('rel',nm,86)):
+    for n,i,q in(('folhas',at,86),('plantas',pl,86),('imp',IM,86),('sup',al,84),('rel',nm,86)):
         ok,b=cv2.imencode('.webp',i,[cv2.IMWRITE_WEBP_QUALITY,q]);H['t'][n]=[put(np.frombuffer(b.tobytes(),'u1')),len(b)];print(n,i.shape,len(b)//1024,'KB')
     h=json.dumps(H,separators=(',',':')).encode();h+=b' '*(-len(h)%4);open(SAI,'wb').write(struct.pack('<I',len(h))+h+buf);print('total',(len(buf)+len(h))//1024,'KB')
     if len(sys.argv)>1:
