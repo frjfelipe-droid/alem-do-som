@@ -109,7 +109,7 @@ export const matCalc=liga(new T.MeshStandardMaterial({color:0xffffff,roughness:.
  // folhas caídas e manchinhas
  vec2 g=vWP.xz*3.2,id=floor(g);float h=hs(vec3(id,3.));vec2 f=fract(g)-.5-(vec2(hs(vec3(id,1.)),hs(vec3(id,2.)))-.5)*.5;float an=h*40.;f=mat2(cos(an),-sin(an),sin(an),cos(an))*f;float fo=step(h,.055*smoothstep(.35,.75,rn(vWP.xz*.12+3.)))*step(length(f*vec2(1.,2.1))+abs(f.x)*.35,.17)*up;diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.17,.09,.025),vec3(.10,.11,.03),fract(h*300.))*(.7+.6*step(.012,abs(f.y))),fo);}`,luz:'if(vNw.y>.7){'+REFL('.35','1.1')+'}'});
 // ---- asfalto molhado, faixas e poças com reflexo da rua
-export const matRua=liga(new T.MeshStandardMaterial({color:0xffffff,roughness:.7}),{k:'rua',fp:'uniform highp sampler2DArray uCor,uNor,uOrm;uniform sampler2D uRef;uniform float uRefK;uniform vec2 uRes;float gPo;vec2 gNr;',
+export const matRua=liga(new T.MeshStandardMaterial({color:0xffffff,roughness:.7}),{k:'rua',apg:1,fp:'uniform highp sampler2DArray uCor,uNor,uOrm;uniform sampler2D uRef;uniform float uRefK;uniform vec2 uRes;float gPo;vec2 gNr;',
  cor:`vec2 p=vWP.xz,u=p/4.;vec3 c=texture(uCor,vec3(u,16.)).rgb;c=mix(c,texture(uCor,vec3(u*.37+.2,16.)).rgb,.4);vec3 o=texture(uOrm,vec3(u,16.)).rgb;gNr=(texture(uNor,vec3(u,16.)).rg-.5)*2.;xAO=o.r;
  float ax=abs(p.x-${BX}.*round(p.x/${BX}.)),az=abs(p.y-${BZ}.*round(p.y/${BZ}.));float ns=step(${RUA}.,az),ew=step(${RUA}.,ax),lx=fwidth(p.x)+.01,lz=fwidth(p.y)+.01,m=0.;
  #define FX(a,b,w) (1.-smoothstep(b-w,b+w,abs(a)))

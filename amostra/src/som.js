@@ -5,6 +5,7 @@ function nota(f,g,t,tipo='sine',f2=f,at=0){const o=c.createOscillator(),a=c.crea
 export const som={liga(){if(c){c.state!=='running'&&c.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;c=new A();m=c.createGain();m.gain.value=.55;m.connect(c.destination);ru=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=ru.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=l*.72+w*.28;d[i]=l*1.6}
   const faz=(f,q,t)=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=ru;s.loop=true;b.type=t;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b).connect(g).connect(m);s.start();return[g,b]};[ve,vf]=faz(400,.7,'bandpass');[ci]=faz(170,.4,'lowpass')},
  pouso(f){if(!c)return;sopro(90+f*60,1,.5+f*.9,.35+f*.5,'lowpass',40);if(f>.2)sopro(900,.6,f*.35,.5,'lowpass',160)},salto(f){if(c)sopro(300,1.2,.12+f*.35,.35+f*.35,'bandpass',1300)},
+ vidro(f){if(!c)return;sopro(5200,.5,.16*f,.28,'highpass',3000);for(let i=0;i<5;i++)nota(2100+Math.random()*3400,.030*f,.10+Math.random()*.22,'triangle',1800+Math.random()*2600,.03+Math.random()*.45)},
  vento(f){if(c)sopro(500,1.1,.16+f*.3,.28,'bandpass',1900)},
  golpe(f,met){if(!c)return;sopro(150,1,.5+f*.5,.22,'lowpass',45);sopro(1500,.8,.18+f*.2,.09,'bandpass',500);if(met)nota(520,.10,.35,'triangle',300)},
  tiro(v){if(c)nota(980,.10*v,.22,'sawtooth',190)},explode(f){if(!c)return;sopro(220,.8,.7+f*.4,1.1+f*.4,'lowpass',35);sopro(2400,.5,.25,.45,'highpass',900)},

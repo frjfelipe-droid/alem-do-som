@@ -73,8 +73,14 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - Acrobacias (`heroi.js`): `acro` escolhe o tipo (0 mortal para a frente, 1 para trás, 2 parafuso); `H.mort` vai de 1 a 0 e passa pelas poses `abre`, `mortal`/`parafuso`, `abre`, `busca`. O giro sempre completa antes do chão. Poses em `arte/movimento.py`.
 - Vista de cima: farol, reflexo dos postes e fonte enfraquecem com a altura da câmera, para não virarem manchas redondas (pedido do dono).
 - **Capítulo 1** (`historia.js`): motor de filme (faixas pretas, `plano`, `perto`, `ombro`, `fala`, `escolha`, `radio`, `meta`) e as fases 0 a 8 em `FASES`; cada fase começa sozinha (progresso em `localStorage`, `fantasma-cap1`). Sem tela preta: quem apanha se ajoelha e volta; se o Caio cair, a queda recomeça.
-- Máquinas (`vespa.js`): vespa, coletora, bomba e Rainha usam o mesmo modelo com tamanhos diferentes; `mira` escolhe o alvo do golpe. Golpe, dano e carregar pessoa ficam em `heroi.js` (`E.golpe`, `fere`, `H.leva`).
+- Máquinas (`vespa.js`): abelha (vespa), coletora, bomba e Rainha usam o mesmo modelo com tamanhos diferentes; `mira` escolhe o alvo do golpe. Golpe, dano e carregar pessoa ficam em `heroi.js` (`E.golpe`, `fere`, `H.leva`).
 - Apagão: `uApg` e `uVol` em `base.js` (função `ap`); toda luz da cidade é multiplicada por ela. As faixas do filme são quase opacas de propósito (opacas, o Chrome recorta errado a tela).
+- História: o vilão é o Doutor Zangão (`zangao` em `arte/elenco.py`; mochila, óculos e plataforma em `fazZangao`, `historia.js`). Ele quer calar a cidade cobrindo tudo de mel; as máquinas são abelhas-robôs. O mel (`MEL` em `base.js`, função `melZ`) cobre a mesma área do apagão e some quando a luz volta.
+- Luta (`heroi.js`): um golpe trava no alvo (`H.ga`, até 62 m), ele voa sozinho até lá e fica no ar ao lado (`H.est='luta'`), sem cair; alvo com escudo perde a vez para outro sem. Tiros são desviados sozinho (`H.tiros`, `H.inv`). A altura das abelhas tem teto, senão os dois sobem sem parar.
+- Voo: `desvia` contorna prédios, `passaPerto` desvia de gente, poste e carro; soltar Voar em velocidade plana (`H.plan`).
+- Ar (`vento.js`): pedras e redemoinho na carga do salto, riscos de vento, janelas que quebram (`quebraPerto`), aviões. Onda de voz azul da Lívia: `ondasVoz` em `historia.js`.
+- **Nunca usar `pow` com base que possa ser negativa** em shader: no iPhone vira mancha branca (era a causa das luzes redondas) e o Chrome não mostra. Testar com `NAN=1`, que imita isso.
+- `testes/acao.cjs prefixo pulo,voo` fotografa salto e voo; `prefixo x desvio` mede os desvios; `prefixo x ceu` fotografa os aviões.
 - Testes: `testes/capitulo.cjs LxA prefixo faseInicial faseFinal` joga e fotografa (`FOTO=0 RAPIDO=1` só joga; certo quando imprime `FIM DO CAPITULO`); `testes/caminhos.cjs falhas|toque`. Precisam do `playwright` do ambiente.
 - `?teste` abre sem rodar sozinho e expõe `__A`; `?esc=.5` reduz a resolução; `?n=4` muda o número de pedestres.
 - Testado por emulação (teclado, toque, em pé e deitado). Não testado em celular de verdade: velocidade e aquecimento.
