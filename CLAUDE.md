@@ -72,6 +72,10 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - Fantasma (`veste.js`): bota, gola e cabelo em mechas criados sobre `fant.bin`; placas do traje em `TRAJE` (`gente.js`). O reflexo do ambiente é a própria cidade, fotografada ao abrir (`CUBO` em `main.js`).
 - Acrobacias (`heroi.js`): `acro` escolhe o tipo (0 mortal para a frente, 1 para trás, 2 parafuso); `H.mort` vai de 1 a 0 e passa pelas poses `abre`, `mortal`/`parafuso`, `abre`, `busca`. O giro sempre completa antes do chão. Poses em `arte/movimento.py`.
 - Vista de cima: farol, reflexo dos postes e fonte enfraquecem com a altura da câmera, para não virarem manchas redondas (pedido do dono).
+- **Capítulo 1** (`historia.js`): motor de filme (faixas pretas, `plano`, `perto`, `ombro`, `fala`, `escolha`, `radio`, `meta`) e as fases 0 a 8 em `FASES`; cada fase começa sozinha (progresso em `localStorage`, `fantasma-cap1`). Sem tela preta: quem apanha se ajoelha e volta; se o Caio cair, a queda recomeça.
+- Máquinas (`vespa.js`): vespa, coletora, bomba e Rainha usam o mesmo modelo com tamanhos diferentes; `mira` escolhe o alvo do golpe. Golpe, dano e carregar pessoa ficam em `heroi.js` (`E.golpe`, `fere`, `H.leva`).
+- Apagão: `uApg` e `uVol` em `base.js` (função `ap`); toda luz da cidade é multiplicada por ela. As faixas do filme são quase opacas de propósito (opacas, o Chrome recorta errado a tela).
+- Testes: `testes/capitulo.cjs LxA prefixo faseInicial faseFinal` joga e fotografa (`FOTO=0 RAPIDO=1` só joga; certo quando imprime `FIM DO CAPITULO`); `testes/caminhos.cjs falhas|toque`. Precisam do `playwright` do ambiente.
 - `?teste` abre sem rodar sozinho e expõe `__A`; `?esc=.5` reduz a resolução; `?n=4` muda o número de pedestres.
 - Testado por emulação (teclado, toque, em pé e deitado). Não testado em celular de verdade: velocidade e aquecimento.
 

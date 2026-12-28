@@ -72,6 +72,8 @@ export async function boneco(nome){const{h,G,Tx,pel}=await modelo(nome),J=h.j.ma
   solta(){for(const f of this.pes){f.on=f.dx=f.dz=0;f.cx=null;f.h*=.8}this.baixa*=.8},
   // empurrõezinhos por cima do movimento gravado: {osso:[x,y,z]}
   mais(L){for(const k in L){const a=L[k];B[k].quaternion.multiply(q0.setFromEuler(eu.set(a[0],a[1],a[2],'XYZ')))}},
+  // cobre alguns ossos com a pose de um clipe (carregar alguém, por exemplo)
+  sobre(k,L,f){const q=MOV[k].q;for(const b of L)B[b].quaternion.slerp(q0.fromArray(q,b*4),f)},
   // alvos: {clipe:peso}; ritmo: ciclos por segundo; troca: velocidade da transição
   anima(dt,A,ritmo,troca=9,tempo){this.fase=(this.fase+dt*ritmo)%1;this.resp+=dt;const w=this.w;for(const k in A)if(!(k in w)){w[k]=0;this.t[k]=0}let s=0;const k_=1-Math.exp(-troca*dt);for(const k in w){w[k]+=((A[k]||0)-w[k])*k_;if(w[k]<.004&&!A[k]){delete w[k];continue}s+=w[k];const c=MOV[k];if(!c.v)this.t[k]=c.l?(this.t[k]+dt)%c.d:Math.min(this.t[k]+dt,c.d)}
    const ac=this.ac;ac.fill(0);let px=0,py=0,pz=0,pri=true;for(const k in w){const c=MOV[k],a=w[k]/s,f=(tempo&&tempo[k]!=null?Math.min(tempo[k],.9999)*(c.n-1):c.v?((this.fase+c.f0)%1)*c.n:this.t[k]/c.d*(c.l?c.n:c.n-1)),i0=Math.min(c.n-1,Math.floor(f)),i1=c.l?(i0+1)%c.n:Math.min(c.n-1,i0+1),t=f-i0;
