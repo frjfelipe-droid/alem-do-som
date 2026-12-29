@@ -1,7 +1,7 @@
 // NEBULON, cidade de dia: peça de teste à parte. Usa o mesmo herói do jogo numa cidade nova, com sol, rio e prédio que quebra
 import {LE,T,U,LUG,TELA,cl,mix,suav,camadas,luzes,baixa,carga} from '../../src/base.js';
 import {som} from '../../src/som.js';
-import {movimentos,boneco} from '../../src/gente.js';
+import {movimentos,boneco,MOV} from '../../src/gente.js';
 import {H,E,CAM,passo,anima,camera} from '../../src/heroi.js';
 import {distante,PED} from '../../src/vida.js';
 import {olha,passaLod,troca} from '../../src/ver.js';
@@ -64,7 +64,7 @@ async function inicia(){const ba=$('ba');let pr=0;const an=()=>{if(pr)return;ba.
  montaFumo(cena);sombraLonge(re,[CID.gs,CID.gl,RU.sombra],LEVE);await preparaQuebra({cena,som,leve:LEVE,treme:v=>CAM.treme+=v});ambiente(re,ceu,cena);cena.add(he.raiz);montaCapa(cena);ba.style.width='88%';await preparaRoupas({he,cena,cam,H,teste:TESTE,tela:()=>({w:W,h:A}),comeca:e=>comeca_(e),troca:(b,i,q)=>{he=b;CAPA.o.visible=!i;if(!q){ondaEm(H.p.clone().setY(H.p.y+1),3.2,.75);som.vento(.35)}}});await montaGente(cena,+Q.get('n')||(LEVE?6:9));
  LUG.n=9;LUG.dia=1;U.uDia.value=6;LUG.perto=vizinhos;LUG.chao=chaoCidade;LUG.agua=null;LUG.filme.value=6.5;H.p.set(PONTO[0],0,PONTO[1]);H.rumo=PONTO[2];CAM.yaw=Math.PI-.6;CAM.pit=.10;toques();ba.style.width='90%';await respira();quadro(.016);{const v=RO.L.map(b=>b.raiz.visible);for(const b of RO.L)b.raiz.visible=true;await re.compileAsync(cena,cam).catch(()=>0);quadro(.016);RO.L.forEach((b,i)=>b.raiz.visible=v[i])}quadro(.016);
  // um rombo longe da vista, para nada engasgar no primeiro choque
- ba.style.width='100%';window.__A={H,E,CAM,U,T,cam,cena,re,he,QB,RO,veste,calor,PRED,PED,CID,TX,quadro,RU,CAPA,rt:()=>rt};document.body.classList.add('pronto');if(TESTE)return;
+ ba.style.width='100%';window.__A={H,E,CAM,U,T,cam,cena,re,he,MOV,QB,RO,veste,calor,PRED,PED,CID,TX,quadro,RU,CAPA,rt:()=>rt};document.body.classList.add('pronto');if(TESTE)return;
  let u=performance.now(),me=16,le=0;re.setAnimationLoop(()=>{const n=performance.now(),d=n-u;u=n;if(document.hidden||d>3000)return;me=mix(me,d,.06);le=me>21?le+1:0;if(le>70){le=0;me=16;if(esc>.6){esc*=.86;tam()}}quadro(cl(d/1000,.004,.066));if(FPS)FPS(d)})}
 const PONTO=[206,177,2.54-Math.PI];
 $('ex').onclick=$('ex2').onclick=exp_;$('jogar').onclick=()=>{som.liga();$('ini').classList.add('fora');document.body.classList.add('jogo');jogo=1;CAM.solto=9;if(TOCA)exp_()};const vira=()=>{if(rt&&(TELA.w!==innerWidth||TELA.h!==TELA.mede().h||W!==TELA.w||A!==TELA.h))tam()};for(const t of['resize','orientationchange','pageshow','fullscreenchange'])addEventListener(t,()=>{vira();for(const k of[120,450,1100])setTimeout(vira,k)});window.visualViewport?.addEventListener('resize',vira);
