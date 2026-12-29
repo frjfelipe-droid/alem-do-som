@@ -1,5 +1,5 @@
 // o que só existe no capítulo 6: meteoro, pedaços em queda, chuva de luz, estátua, nave do tempo e as telas de créditos
-import {T,U,LUG,pacote,liga,cl,mix,suav,sorte} from './base.js';
+import {TELA,T,U,LUG,pacote,liga,cl,mix,suav,sorte} from './base.js';
 import {boneco,trajeBronze} from './gente.js';
 import {FOGO,ESP} from './espaco.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),t1=V(),t2=V(),EZ=V(0,0,1),$=i=>document.getElementById(i);
@@ -56,6 +56,6 @@ export const luzNave=v=>{NAVE.material.X_.uLn.value=v};
 // ---- telas: branco (lembrança e clarão), preto do fim e créditos
 export const veu=(cor,op,s=.4)=>{const v=$('veu');v.style.transition=`opacity ${s}s`;v.style.background=cor;v.style.opacity=op};
 const CRED=[['NEBULON','O Último Voo',1],['História e direção','Felipe'],['Nebulon','Davi'],['A voz que guiou o caminho','Lívia'],['O pai e a mãe que ele escolheu','Augusto e Helena'],['O melhor amigo','Caio'],['A cientista','Marina'],['A praça','Marlene, Tião e Rui'],['O vale','Bento, dona Zefa e seu Nilo'],['Doutor Zangão','Zanetti'],['A voz no gravador','Clara'],['O filho que soltava pipas','Pedro'],['A melhor cachorra do vale','Farofa'],['Personagens e movimentos','MakeHuman e CMU Motion Capture'],['Texturas','Poly Haven'],['Sons','Kenney, OpenGameArt, FSD50K e @fastmotion/sfx'],['Feito com','Three.js e Blender'],['Para quem ama alguém','e faz disso a sua força',1]];
-export function creditos(k){const c=$('cred');if(k==null){c.hidden=true;return}if(!c.firstChild){const d=document.createElement('div');for(const[a,b,g]of CRED){const p=document.createElement('p');if(g)p.className='g';const x=document.createElement('small'),y=document.createElement('b');x.textContent=g?b:a;y.textContent=g?a:b;if(g)p.append(y,x);else p.append(x,y);d.append(p)}c.append(d)}c.hidden=false;const d=c.firstChild;d.style.transform=`translateY(${innerHeight-(d.offsetHeight+innerHeight)*k}px)`}
+export function creditos(k){const c=$('cred');if(k==null){c.hidden=true;return}if(!c.firstChild){const d=document.createElement('div');for(const[a,b,g]of CRED){const p=document.createElement('p');if(g)p.className='g';const x=document.createElement('small'),y=document.createElement('b');x.textContent=g?b:a;y.textContent=g?a:b;if(g)p.append(y,x);else p.append(x,y);d.append(p)}c.append(d)}c.hidden=false;const d=c.firstChild;d.style.transform=`translateY(${TELA.h-(d.offsetHeight+TELA.h)*k}px)`}
 export const mostraMeteoro=()=>{for(const o of[MET,FOM,NAVE,CHU,ONDA,FEIXE,BASE,...PEDS])o.visible=true};
 export function limpaMeteoro(){if(!MET)return;for(const o of[MET,FOM,NAVE,CHU,ONDA,FEIXE,BASE])o.visible=false;for(const p of PEDS){p.visible=false;p.on=0}creditos(null);const v=$('veu');if(v&&!v.fim)v.style.opacity=0;LUG.semAv=0;U.uViv.value=1;U.uOur.value=0;ROC.uE.value=1}

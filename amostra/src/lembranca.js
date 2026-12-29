@@ -1,5 +1,5 @@
 // a lembrança do Davi: o caderno de criança, com o herói Nebulon desenhado a giz de cera, traço por traço
-import {mix,suav,sorte,cl} from './base.js';
+import {TELA,mix,suav,sorte,cl} from './base.js';
 import {som} from './som.js';
 const $=i=>document.getElementById(i),im=new Image();let cv,g,ti,tg,L=[],i=0,at=0,vel=0,foco=null,op=0,alvo=0,on=0,grao,cum=0;
 export const preparaLembranca=()=>{im.src='arte/caderno.webp';return im.decode().catch(()=>0)};
@@ -37,7 +37,7 @@ const ate_=n=>n>=L.length?cum:L[n].a;
 // ---- risca com textura de cera: grãos que pegam só no alto do papel
 function risca(o,a,b){let l=0;const q=o.q;tg.fillStyle=o.c;for(let k=1;k<q.length&&l<b;k++){const[x,y]=q[k-1],[u,v]=q[k],d=Math.hypot(u-x,v-y);if(l+d>a){const s0=Math.max(0,a-l),s1=Math.min(d,b-l);for(let s=s0;s<s1;s+=1.7){const f=s/Math.max(d,.01),X=x+(u-x)*f,Y=y+(v-y)*f;for(let j=0;j<o.w*.95;j++){const r=o.w*.5*Math.sqrt(Math.random()),t=Math.random()*6.283,m=X+Math.cos(t)*r,n=Y+Math.sin(t)*r,h=grao[((m|0)&127)+(((n|0)&127)<<7)];if(h<.30)continue;tg.globalAlpha=.25+.5*h;tg.fillRect(m,n,1.5,1.5)}}}l+=d}}
 function anda(d){while(d>0&&i<L.length){const o=L[i],T=o.l,r=Math.min(d,T+16-at);if(at<T){if(at===0)som.risco(Math.min(.5,T/900));risca(o,at*o.v,Math.min(T,at+r)*o.v)}at+=r;d-=r;if(at>=T+16-.01){i++;at=0}}}
-const tam=()=>{const d=Math.min(devicePixelRatio||1,2),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return d};
+const tam=()=>{const d=Math.min(devicePixelRatio||1,2),w=Math.round(TELA.w*d),h=Math.round(TELA.h*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return d};
 function quadro(dt){op=cl(op+Math.sign(alvo-op)*dt*1.25,0,1);cv.style.opacity=op;if(op<=0&&!alvo){cv.hidden=true;on=0;return}if(vel){const f=ate_(vel.n),p=(i<L.length?L[i].a+at:cum),r=f-p;if(r>0)anda(Math.min(r,Math.max(r/Math.max(vel.t,dt)*dt,0)));vel.t-=dt}
  const f=foco;f.t+=dt;const k=suav(0,1,f.t/f.d),r=f.a.map((v,j)=>mix(v,f.b[j],k)),d=tam(),W=cv.width,H=cv.height,to=$('ft').offsetHeight*d,ba=$('fb').offsetHeight*d,hv=H-to-ba;let s=Math.min(W/r[2],hv/r[3]);s=Math.max(s,W/1920,hv/1080);const mx=W/2/s,my=hv/2/s,cx=cl(r[0]+r[2]/2,mx,1920-mx),cy=cl(r[1]+r[3]/2,my,1080-my);
  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.fillStyle='#120b08';g.fillRect(0,0,W,H);g.setTransform(s,0,0,s,W/2-cx*s,to+hv/2-cy*s);g.drawImage(im,0,0,1920,1080);g.globalCompositeOperation='multiply';g.drawImage(ti,0,0);g.setTransform(1,0,0,1,0,0);const v=g.createRadialGradient(W/2,to+hv*.46,Math.min(W,hv)*.35,W/2,to+hv*.5,Math.hypot(W,hv)*.60);v.addColorStop(0,'#fff');v.addColorStop(1,'#5d4636');g.fillStyle=v;g.fillRect(0,0,W,H)}

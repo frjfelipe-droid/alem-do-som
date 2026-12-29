@@ -2,7 +2,7 @@
 // e posição de cada som em volta da câmera. Enquanto o pacote não chega, os sons sintetizados fazem a vez.
 import {Vector3} from 'three';
 const cl=(x,a,b)=>Math.min(b,Math.max(a,x)),suav=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},R=Math.random;
-let c,fx,am,mu,mix_,lp,eco,ecoG,ru,ve,vf,ci,IDX=null,DADOS=null,tens=0,sig=0,D_=null,vivos=0,ecoK=-1,rio_=null,povoA=0,late0=0,silencio=0,vE,vM,parado_=0;const VO=[1,1];
+let c,fx,am,mu,mix_,lp,eco,ecoG,ru,ve,vf,ci,IDX=null,DADOS=null,tens=0,sig=0,D_=null,vivos=0,ecoK=-1,rio_=null,povoA=0,late0=0,silencio=0,arL=0,trecho=0,musica=1,vE,vM,parado_=0;const VO=[1,1];
 const SB={},LA={},IMP=[],ULT={},v=new Vector3(),lado=new Vector3();
 // ---- saída: volume, lado e eco do som que está para tocar
 const saida=(g=1,ec=1)=>{const a=c.createGain();a.gain.value=g*(D_?D_.g:1);if(D_&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=D_.pan;a.connect(p);p.connect(fx);a.connect(eco)}else{a.connect(fx);if(ec)a.connect(eco)}return a};
@@ -70,11 +70,13 @@ export const som={
   if(L.n!==ecoK){ecoK=L.n;const e=ECO[L.n]||ECO[0];eco.buffer=IMP[e[1]];ecoG.gain.setTargetAtTime(e[0],n,.3)}
   lp.frequency.setTargetAtTime(L.k<.7?1500:20000,n,L.k<.7?.05:.18);// câmera lenta: o som também fica abafado
   // ar passando pelo corpo
-  const ar=cl((V-6)/70,0,1)**1.2;ve.gain.setTargetAtTime(ar*.85,n,.12);vf.frequency.setTargetAtTime(190+V*8,n,.12);
-  const alto=L.n===2?0:suav(12,140,H.p.y-(L.n===3?H.piso||0:0)),dv=L.n===5?.40:L.dia&&L.nev>.2?.34:0;laco('vento',cl(ar*.45+alto*.22+dv*cl(L.ve/3,.4,1.2),0,1)*(L.mudo?.35:1),{f:.72+cl(V/90,0,.75)+(dv?0:.1),t:.4});
+  // o vento sopra quando ele ganha velocidade ou mergulha e logo assenta: não fica o tempo todo no ouvido
+  const ar=cl((V-6)/70,0,1)**1.2,cid=L.n===0;arL+=(ar-arL)*(1-Math.exp(-dt/(ar>arL?2.6:1)));const raj=Math.max(0,ar-arL)*.42+ar*.10;ve.gain.setTargetAtTime(raj,n,.15);vf.frequency.setTargetAtTime(190+V*8,n,.12);
+  const alto=L.n===2?0:suav(12,140,H.p.y-(L.n===3?H.piso||0:0)),dv=L.n===5?.40:L.dia&&L.nev>.2?.34:0;laco('vento',cl(raj*.55+alto*(cid?.035:.07)+dv*.7*cl(L.ve/3,.4,1.2),0,1)*(L.mudo?.35:1),{f:.72+cl(V/90,0,.75)+(dv?0:.1),t:.4});
   // o lugar
-  const cid=L.n===0,q=rio_;laco('transito',cid?.34*cl(1-H.p.y/190,.22,1)*apg*ab*(L.dorme?.15:1)*(1-.6*L.nev):0,{t:.8});if(!IDX)ci.gain.setTargetAtTime(cid?.25*cl(1-H.p.y/170,.25,1):0,n,.4);else ci.gain.setTargetAtTime(0,n,.5);
-  if(cid&&!L.dorme&&!L.apg&&R()<dt*.045){D_={g:.10+R()*.12,pan:R()*1.6-.8};toca('buz',1,.8+R()*.4,0,900);if(R()<.4)toca('buz',.8,.9,.35,900);D_=null}
+  // rua (gravação do dono): cheia perto do chão e no voo baixo; vai sumindo conforme ele sobe, até quase silêncio
+  const q=rio_,rua=1-.96*suav(28,125,cam.position.y);laco('transito',cid?.62*rua*apg*ab*(L.menu?.6:1)*(L.dorme?.12:1)*(1-.6*L.nev):0,{t:.8});if(!IDX)ci.gain.setTargetAtTime(cid?.25*cl(1-H.p.y/170,.25,1):0,n,.4);else ci.gain.setTargetAtTime(0,n,.5);
+  if(cid&&!L.dorme&&!L.apg&&rua>.15&&R()<dt*.045){D_={g:(.10+R()*.12)*rua,pan:R()*1.6-.8};toca('buz',1,.8+R()*.4,0,900);if(R()<.4)toca('buz',.8,.9,.35,900);D_=null}
   laco('chuva',q&&L.n===3?q.ch*.62:0,{t:.6});laco('rio',q&&L.n===3?q.ri*1.5:0,{t:.5});laco('mata',q&&L.n===3?q.b*.42*ab:0,{t:.9});laco('grilo',L.n===3&&q?q.gr*.40*ab:L.n===1&&!L.dia?.12*ab:0,{t:.9});if(L.n===1&&L.h==='tarde')laco('mata',.16*ab,{t:.9});
   povoA=Math.max(0,povoA-dt*.22);laco('povo',Math.max(povoA*.5,L.povo||0),{t:.5});laco('motor',this.mo>n?.42:0,{t:.25});
   if(L.fogo){const o=onde(L.fogo,cam,5);laco('fogo',.65*o.g,{pan:o.pan,t:.2})}else laco('fogo',0);
@@ -82,7 +84,8 @@ export const som={
   let a=null,b=null,da=1e9,db=1e9;for(const e of L.ab){if(e.morto||e.extra)continue;const d=e.p.distanceTo(cam.position)/(1+(e.esc||1)*.35);if(d<da){b=a;db=da;a=e;da=d}else if(d<db){b=e;db=d}}
   for(const[id,e]of[['abelha1',a],['abelha2',b]]){if(!e||da>90){laco(id,0,{k:'abelha'});continue}const o=onde(e.p,cam,6+4*(e.esc||1)),ve_=e.v?e.v.length():0;laco(id,.55*o.g*(L.filme?.55:1),{k:'abelha',pan:o.pan,f:cl((1.12-.16*Math.log2(Math.max(.6,e.esc||1)))*(1+cl(ve_,0,25)*.010),.45,1.5),t:.12})}
   // trilha: calma, tensa e ação tocam juntas no mesmo compasso; no vale calmo entra a viola
-  sig+=(cl(tens,0,1.4)-sig)*(1-Math.exp(-dt*.9));silencio+=((L.mudo?1:0)-silencio)*(1-Math.exp(-dt*.8));const M=(1-.8*silencio)*(L.on?1:.55),vl=L.n===3&&sig<.42&&!L.mudo?1:0,o_={bus:mu,junto:1,t:1.4,eco:1};
+  sig+=(cl(tens,0,1.4)-sig)*(1-Math.exp(-dt*.9));silencio+=((L.mudo?1:0)-silencio)*(1-Math.exp(-dt*.8));// a trilha entra nas cenas, no perigo e no menu; no resto do jogo só aparece de vez em quando, um trecho de cada vez
+  const pede=L.filme||L.menu||sig>.32;trecho+=dt;if(pede)trecho=Math.min(trecho,14);if(trecho>150)trecho=0;musica+=((pede||trecho<22?1:0)-musica)*(1-Math.exp(-dt*(pede?1.2:.35)));const M=(1-.8*silencio)*(L.on||L.menu?1:.6)*musica,vl=L.n===3&&sig<.42&&!L.mudo?1:0,o_={bus:mu,junto:1,t:1.4,eco:1};
   laco('m_vale',vl*.80*M*suav(.42,.25,sig),o_);laco('m_calma',(1-vl)*(.75-.35*suav(.4,1,sig))*M*(L.n===2?1.1:1),o_);laco('m_tensa',.80*suav(.22,.65,sig)*M,o_);laco('m_acao',.95*suav(.62,1.05,sig)*M,o_);
   // passos do herói e de quem anda perto da câmera
   if((H.est==='chao'||H.est==='parede')&&V>.6)this.pes(he,H.p.y,1,L.piso,V,dt);
