@@ -85,7 +85,7 @@ export const matCarro=M=>{const v4=a=>({value:new T.Vector4(...a)});return liga(
   else{c=vec3(.6,.45,.05);float tx_=step(abs(p.y-jH.x-.10),.035)*step(ax,.2);xE+=vec3(1.,.72,.25)*(.55+1.9*tx_*step(.35,fract(p.x*14.)));gR=.4;}
   c=mix(c,vec3(.010),preto);gR=mix(gR,.55,preto);gRef=mix(gRef,.8,preto);
   // gotas de chuva paradas na lata e no vidro
-  if(vP<1.5&&preto<.5){vec2 q=(la>.5?p.zy:p.xz)*mix(46.,30.,vid);vec2 id=floor(q),f=fract(q)-.5;float h=hs(vec3(id,1.+vP));vec2 o=(vec2(hs(vec3(id,4.)),hs(vec3(id,5.)))-.5)*.5;f-=o;float rd=.10+.24*h,d=length(f)/rd,lod=smoothstep(.55,.15,max(fwidth(q.x),fwidth(q.y)));float go=step(.45,hs(vec3(id,9.)))*step(d,1.)*lod;gN+=(la>.5?vec3(0.,f.y,f.x):vec3(f.x,0.,f.y))/rd*go*.85;gR=mix(gR,.05,go);}
+  if(vP<1.5&&preto<.5&&uDia<5.5){vec2 q=(la>.5?p.zy:p.xz)*mix(46.,30.,vid);vec2 id=floor(q),f=fract(q)-.5;float h=hs(vec3(id,1.+vP));vec2 o=(vec2(hs(vec3(id,4.)),hs(vec3(id,5.)))-.5)*.5;f-=o;float rd=.10+.24*h,d=length(f)/rd,lod=smoothstep(.55,.15,max(fwidth(q.x),fwidth(q.y)));float go=step(.45,hs(vec3(id,9.)))*step(d,1.)*lod;gN+=(la>.5?vec3(0.,f.y,f.x):vec3(f.x,0.,f.y))/rd*go*.85;gR=mix(gR,.05,go);}
   diffuseColor.rgb=c;}`,
  rug:'float roughnessFactor=clamp(gR,.045,1.);',met:'float metalnessFactor=clamp(gM,0.,1.);',nor:'normal=normalize(normal+mat3(viewMatrix)*vec3(gN.x*vFw.y+gN.z*vFw.x,gN.y,gN.z*vFw.y-gN.x*vFw.x)*.5);',
  luz:'reflectedLight.indirectSpecular*=gRef;reflectedLight.directSpecular*=min(gRef,1.6);'})};

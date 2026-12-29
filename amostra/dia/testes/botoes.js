@@ -1,0 +1,7 @@
+// joga só com os botões da tela, como no celular
+await J(()=>{window.ROBO=0;document.getElementById('ini').style.display='';for(let i=0;i<30;i++)__A.quadro(1/30)});await foto('menu');await g.click('#jogar');
+const est=()=>J(()=>{const H=__A.H;return H.est+' '+H.p.toArray().map(v=>v.toFixed(1))+' v'+H.v.length().toFixed(0)+' rombos '+__A.TX.uNB.value}),an=n=>J(n=>passa(n),n);
+const ev=(t,b,dx=0,dy=0)=>J(([t,b,dx,dy])=>{const e=document.querySelector(`[data-b=${b}]`),r=e.getBoundingClientRect();e.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:7,pointerType:'touch',clientX:r.x+r.width/2+dx,clientY:r.y+r.height/2+dy}))},[t,b,dx,dy]);
+await an(20);await foto('jogo');await ev('pointerdown','v');await an(3);await ev('pointerup','v');await an(40);log('um toque em voar:',await est());await foto('ar');
+await ev('pointerdown','v');await ev('pointermove','v',0,-40);await an(30);log('turbo para cima:',await est());await ev('pointermove','v',0,0);await an(40);log('turbo reto:',await est());await foto('turbo');await ev('pointerup','v');await an(60);log('soltou:',await est());await ev('pointerdown','m');await an(60);await ev('pointerup','m');await an(30);log('mergulhar:',await est());await foto('fim');
+log(await J(()=>[...document.querySelectorAll('.bt,#ex')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.x<0||r.y<0||r.right>innerWidth||r.bottom>innerHeight)}).length+' botões fora da tela'));

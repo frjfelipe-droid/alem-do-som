@@ -6,7 +6,7 @@ const SEC=`uniform highp sampler2DArray dCor,dNor,dOrm;flat varying float vK;var
 float ave(float x){float a=min(abs(x-${AVE[0]}.),abs(x-${AVE[1]}.));return min(a,min(abs(x-${AVE[2]}.),abs(x-${AVE[3]}.)));}`;
 const COR=`{vec2 w=vWP.xz;vec2 l=vec2(w.x-${PX}.*floor(w.x/${PX}.),w.y-${RUZ}.*floor(w.y/${RUZ}.));float ax=ave(l.x),az=abs(l.y-9.);vec3 c;vec3 n;vec3 o;float gr=rn(w*.13)*.6+rn(w*.51)*.4,fi=rn(w*2.7)*.5+rn(w*7.)*.5;gRg=.9;
  if(vK<.5){// rua: asfalto gasto, remendos, óleo no meio da faixa e pintura descascada
-  c=texture(dCor,vec3(w/3.1,17.)).rgb;n=texture(dNor,vec3(w/3.1,17.)).rgb;vec3 c2=texture(dCor,vec3(w/4.3+.3,25.)).rgb;float re=smoothstep(.56,.60,rn(floor(w/vec2(2.7,4.1))*7.1+3.)*step(.12,fract(w.x/2.7))*step(.05,fract(w.y/4.1)));c=mix(c,c2*.85,smoothstep(.42,.66,gr));c=mix(c,vec3(.040,.040,.043),re*.75);n=mix(n,texture(dNor,vec3(w/4.3+.3,25.)).rgb,smoothstep(.42,.66,gr));
+  c=texture(dCor,vec3(w/3.1,17.)).rgb;n=texture(dNor,vec3(w/3.1,17.)).rgb;vec3 c2=texture(dCor,vec3(w/4.3+.3,25.)).rgb;float re=smoothstep(.56,.60,rn(floor(w/vec2(2.7,4.1))*7.1+3.)*step(.12,fract(w.x/2.7))*step(.05,fract(w.y/4.1)));c=mix(c,c2*.85,smoothstep(.42,.66,gr));c=mix(c,vec3(.040,.040,.043),re*.45);n=mix(n,texture(dNor,vec3(w/4.3+.3,25.)).rgb,smoothstep(.42,.66,gr));
   float na=step(az,5.),nx=step(ax,7.);float fx=nx>.5&&na<.5?l.x:l.y;float lat=nx>.5?abs(abs(ax-2.4)-.0):abs(az-2.);c*=1.-.22*smoothstep(1.3,.2,lat)*(.5+gr);c*=.80+.42*fi*gr+.1;
   float p=0.;if(nx>.5&&az>5.2){// avenida
     float s=step(abs(fract(vWP.x/1.15)-.5),.27);p=max(p,s*step(5.7,az)*step(az,8.5)*step(ax,6.6));p=max(p,step(abs(az-9.9),.2)*step(ax,6.8));if(az>11.)p=max(p,step(ax,.065)*step(fract(l.y/9.),.36));if(az>11.)p=max(p,step(abs(ax-4.75),.05));}
@@ -15,9 +15,9 @@ const COR=`{vec2 w=vWP.xz;vec2 l=vec2(w.x-${PX}.*floor(w.x/${PX}.),w.y-${RUZ}.*f
   // junto do meio-fio, sujeira
   float mf=min(abs(ax-7.)+(1.-nx)*9.,abs(az-5.)+(1.-na)*9.);c*=mix(.62,1.,smoothstep(0.,.8,mf));}
  else if(vK<1.5){// calçada de placas
-  c=texture(dCor,vec3(w/3.,18.)).rgb;n=texture(dNor,vec3(w/3.,18.)).rgb;c=mix(c,vec3(dot(c,vec3(.33))),.4)*(.70+.5*gr);c*=.86+.2*fi;vec2 g=floor(w/1.5);c*=.88+.24*hs(vec3(g,5.));float ch=smoothstep(.70,.76,rn(w*5.3)*rn(w*1.3+9.)*1.6);c*=1.-.45*ch;gNr=(n.rg-.5)*2.;gRg=.85;}
+  c=texture(dCor,vec3(w/3.,18.)).rgb;n=texture(dNor,vec3(w/3.,18.)).rgb;c=mix(c,vec3(dot(c,vec3(.33))),.4)*(.70+.5*gr);c*=.86+.2*fi;vec2 g=floor(w/1.5);c*=.88+.24*hs(vec3(g,5.));float ch=smoothstep(.70,.76,rn(w*5.3)*rn(w*1.3+9.)*1.6);c*=1.-.20*ch;gNr=(n.rg-.5)*2.;gRg=.85;}
  else if(vK<2.5){// gramado com terra nos cantos
-  vec2 q=mat2(.8,.6,-.6,.8)*w;c=texture(dCor,vec3(q/2.3,21.)).rgb;vec3 c2=texture(dCor,vec3(w/5.1,21.)).rgb;c=(c*.6+c2*.6)*(.60+.85*gr);c*=mix(vec3(1.),vec3(1.25,1.12,.62),smoothstep(.55,.8,rn(w*.19+4.)));n=texture(dNor,vec3(q/2.3,21.)).rgb;gNr=(n.rg-.5)*2.6;}
+  vec2 q=mat2(.8,.6,-.6,.8)*w;c=texture(dCor,vec3(q/2.3,21.)).rgb;vec3 c2=texture(dCor,vec3(w/5.1,21.)).rgb;c=(c*.6+c2*.6)*(.60+.85*gr)*vec3(.50,.47,.52);c*=mix(vec3(1.),vec3(1.22,1.02,.80),smoothstep(.55,.8,rn(w*.19+4.)));n=texture(dNor,vec3(q/2.3,21.)).rgb;gNr=(n.rg-.5)*2.6;}
  else if(vK<3.5){c=texture(dCor,vec3(w/2.6,22.)).rgb*(.62+.35*gr);n=texture(dNor,vec3(w/2.6,22.)).rgb;gNr=(n.rg-.5)*2.;}
  else{// muro do cais e meio-fio
   vec2 q=abs(vNw.x)>.5?vWP.zy:vWP.xy;c=texture(dCor,vec3(q/2.4,22.)).rgb*(.55+.35*gr);n=texture(dNor,vec3(q/2.4,22.)).rgb;gNr=(n.rg-.5)*2.;float um=smoothstep(.6,-.9,vWP.y);c*=mix(vec3(1.),vec3(.25,.30,.20),um);gRg=mix(.85,.4,um);}

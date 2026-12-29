@@ -1,0 +1,4 @@
+// fotografa a cidade parada: rua, avenida, telhados, alto, cais, rio, herói de perto (Q escolhe)
+const V={rua:[206,.16,200,Math.PI,.02],cruz:[206,.16,177,Math.PI-.6,.10],heroi:[206,.16,200,.5,.05],teto:[125,40,200,2.6,.25],alto:[180,120,260,2.3,.35],cais:[322,.16,190,-1.6,.08],rio:[380,3,190,1.57,.06],riovolta:[400,14,150,-1.4+3.14159*0,.1],parque:[24,.16,200,Math.PI,.06]};
+await J(()=>{passa(40)});
+for(const k of (process.env.QUEM||'rua,cruz,teto,alto,cais,rio').split(',')){await J(v=>{const{H}=__A;zera();H.est=v[1]>1?'voo':'chao';poe(...v);H.rumo=v[3]+Math.PI;H.semAuto=false;passa(30);if(v[1]>1){H.p.set(v[0],v[1],v[2]);H.v.set(0,0,0)}__A.CAM.yaw=v[3];__A.CAM.pit=v[4];__A.CAM.ini=0;passa(2)},V[k]);await foto(k);log(k,await J(()=>{const i=__A.re.info.render,h=__A.H;return i.calls+' ch '+(i.triangles/1e3|0)+' mil '+h.est+' '+h.p.toArray().map(v=>v.toFixed(1))}))}
