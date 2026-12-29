@@ -81,16 +81,29 @@ for k in('parado','parado2'):
     for d,e in((9,5),(10,6),(11,7),(12,8)):q[:,d]=np.roll(q[:,e]*[1,-1,-1,1],n//2,0)
 trecho('salta','016_04',28,46);trecho('pousa','013_41',63,98);trecho('agacha','013_41',34,37)
 # ---- poses montadas: direção de cada parte do corpo (x esquerda, y cima, z frente)
-def pose(nome,tronco=0,cur=0,cab=0,rx=0,y=.95,**d):
-    """tronco: inclinação do quadril; cur: curva da coluna; cab: cabeça; d: bE bE2 mE pE pE2 fE (E/D) direções no espaço do corpo"""
-    W=[None]*NB;W[0]=R.from_euler('x',tronco,degrees=True);W[1]=W[0]*R.from_euler('x',cur*.5,degrees=True);W[2]=W[1]*R.from_euler('x',cur*.5,degrees=True);W[3]=W[2]*R.from_euler('x',cab*.4,degrees=True);W[4]=W[3]*R.from_euler('x',cab*.6,degrees=True)
+def monta(tronco=0,cur=0,cab=0,rx=0,y=.95,gy=0,ty=0,z=0,rz=0,**d):
+    """tronco: inclinação do quadril; cur: curva da coluna; cab: cabeça; gy/ty: giro do quadril e do tronco (positivo leva o ombro direito à frente); d: bE bE2 mE pE pE2 fE (E/D) direções no espaço do corpo; mundo=1 deixa as pernas no espaço do mundo"""
+    ey=lambda g:R.from_euler('y',g,degrees=True);ex=lambda g:R.from_euler('x',g,degrees=True)
+    W=[None]*NB;W[0]=ey(gy)*R.from_euler('z',rz,degrees=True)*ex(tronco);W[1]=W[0]*ey(ty*.45)*ex(cur*.5);W[2]=W[1]*ey(ty*.55)*ex(cur*.5);vi=max(-70,min(70,-(ty+(gy+180)%360-180)))*.9;W[3]=W[2]*ey(vi*.45)*ex(cab*.4);W[4]=W[3]*ey(vi*.55)*ex(cab*.6)
+    M=W[0] if not d.get('mundo') else R.identity()
     for s,o,p,x in(('E',5,13,1),('D',9,17,-1)):
         def di(k,pad):v=np.array(d.get(k+s,pad),float);v[0]*=x;return v
-        u=di('b',(.25,-1,.05));W[o]=W[2]*mini(np.array([x*1.,0,0]),np.array([x*1.,max(-.1,u[1]*.35/np.linalg.norm(u)),u[2]*.25/np.linalg.norm(u)]))
-        a=J[o+2]-J[o+1];W[o+1]=W[2]*mini(a,u);a2=J[o+3]-J[o+2];v=di('a',u*[x,1,1]);W[o+2]=W[2]*mini(u,v)*mini(a,u) if True else 0
-        W[o+2]=W[2]*mini((mini(a,u)).apply(a2),v)*mini(a,u);W[o+3]=W[o+2]*R.from_euler('x',d.get('m'+s,0),degrees=True)
-        c=di('c',(.03,-1,0));l=J[p+1]-J[p];W[p]=W[0]*mini(l,c);l2=J[p+2]-J[p+1];k=di('k',c*[x,1,1]);W[p+1]=W[0]*mini(mini(l,c).apply(l2),k)*mini(l,c);W[p+2]=W[p+1]*R.from_euler('x',d.get('p'+s,0),degrees=True);W[p+3]=W[p+2]*R.from_euler('x',d.get('t'+s,0),degrees=True)
-    Q=[R.from_quat(q.as_quat()[None]) for q in locais(W)];grava(nome,Q,np.array([[0,y,0]]),0,0,0)
+        tb=W[2].inv() if d.get('mundo') else R.identity();u=tb.apply(di('b',(.25,-1,.05)));W[o]=W[2]*mini(np.array([x*1.,0,0]),np.array([x*1.,max(-.1,u[1]*.35/np.linalg.norm(u)),u[2]*.25/np.linalg.norm(u)]))
+        a=J[o+2]-J[o+1];W[o+1]=W[2]*mini(a,u);a2=J[o+3]-J[o+2];v=tb.apply(di('a',di('b',(.25,-1,.05))*[x,1,1]))
+        W[o+2]=W[2]*mini((mini(a,u)).apply(a2),v)*mini(a,u);W[o+3]=W[o+2]*ex(d.get('m'+s,0))
+        inv=W[0].inv() if d.get('mundo') else R.identity();c=inv.apply(di('c',(.03,-1,0)));l=J[p+1]-J[p];W[p]=W[0]*mini(l,c);l2=J[p+2]-J[p+1];k=inv.apply(di('k',di('c',(.03,-1,0))*[x,1,1]));W[p+1]=W[0]*mini(mini(l,c).apply(l2),k)*mini(l,c);W[p+2]=W[p+1]*ex(d.get('p'+s,0));W[p+3]=W[p+2]*ex(d.get('t'+s,0))
+    return locais(W),np.array([0,y,z])
+def pose(nome,*a,**d):
+    q,p=monta(*a,**d);grava(nome,[R.from_quat(x.as_quat()[None]) for x in q],p[None],0,0,0)
+def golpe(nome,base,chaves,laco=0):
+    """vários quadros-chave: (segundos, {o que muda em relação à base}); os números passam de um a outro sem trancos"""
+    from scipy.interpolate import PchipInterpolator,CubicSpline
+    K=[{**base,**c} for _,c in chaves];T_=[t for t,_ in chaves];n=int(round(T_[-1]/DT));t=np.arange(n if laco else n+1)*DT;U={}
+    for k in sorted({k for c in K for k in c}):
+        v=np.array([np.array(c[k],float)/(np.linalg.norm(c[k]) if np.ndim(c[k]) else 1) if k in c else 0 for c in K]);U[k]=(CubicSpline(T_,v,bc_type='periodic') if laco else PchipInterpolator(T_,v))(np.minimum(t,T_[-1]))
+    Q=[];P=[]
+    for i in range(len(t)):q,p=monta(**{k:(v[i] if v.ndim>1 else float(v[i])) for k,v in U.items()});Q.append(q);P.append(p)
+    grava(nome,[R.from_quat(np.stack([q[b].as_quat() for q in Q])) for b in range(NB)],np.array(P),laco,0,0)
 # voo: corpo quase deitado; um punho à frente
 pose('voa',78,-14,-46,bE=(.12,1,.22),aE=(-.06,1,.12),bD=(.42,-.9,.12),aD=(.22,-1,.10),cE=(.05,-1,-.02),kE=(.04,-1,-.10),cD=(.04,-1,.20),kD=(.05,-1,-.24),pE=58,pD=54)
 pose('turbo',84,-10,-52,bE=(.20,-1,-.10),aE=(.10,-1,.04),bD=(.20,-1,-.10),aD=(.10,-1,.04),cE=(.045,-1,-.02),kE=(.03,-1,-.08),cD=(.045,-1,.03),kD=(.03,-1,-.12),pE=62,pD=62)
@@ -114,6 +127,23 @@ pose('freia',2,4,8,bE=(.28,-.96,-.06),aE=(.14,-.78,.60),bD=(.30,-.96,-.02),aD=(.
 pose('guarda',10,12,-12,bE=(.24,-.70,.60),aE=(-.14,.66,.74),bD=(.28,-.86,.22),aD=(-.10,.62,.78),cE=(.10,-.74,.66),kE=(.05,-.94,-.42),cD=(.12,-1,-.08),kD=(.05,-.80,-.66),pE=30,pD=44)
 pose('aponta',2,-4,-4,bE=(.34,-.92,-.30),aE=(-.50,-.62,-.50),bD=(.22,.02,1),aD=(.10,.06,1),cE=(.09,-1,.06),kE=(.06,-1,-.02),cD=(.09,-1,-.06),kD=(.06,-1,-.10))
 pose('altivo',-3,-6,2,bE=(.34,-.92,-.30),aE=(-.50,-.62,-.50),bD=(.34,-.92,-.30),aD=(-.50,-.62,-.50),cE=(.10,-1,.03),kE=(.07,-1,-.02),cD=(.10,-1,-.02),kD=(.07,-1,-.06))
+# ---- golpes com preparo, impacto e volta. O impacto é o segundo indicado em GOLPES (heroi.js)
+GU=dict(mundo=1,y=.95,tronco=10,cur=12,cab=-12,gy=0,ty=8,bE=(.24,-.70,.60),aE=(-.14,.66,.74),bD=(.28,-.86,.22),aD=(-.10,.62,.78),cE=(.10,-.74,.66),kE=(.05,-.94,-.42),cD=(.12,-1,-.08),kD=(.05,-.80,-.66),pE=30,pD=44)
+golpe('ginga',GU,[(0,{}),(.36,dict(ty=2,tronco=13,y=.92,bE=(.22,-.62,.68),aE=(-.10,.72,.66),bD=(.30,-.92,.14),aD=(-.14,.70,.70),cD=(.12,-1,.04))),(.72,dict(ty=12,tronco=8,y=.97,bE=(.30,-.78,.50),aE=(-.18,.58,.80),bD=(.24,-.78,.36),aD=(-.06,.66,.74),cE=(.10,-.82,.56))),(1.08,dict(ty=5,tronco=12,y=.94,bE=(.26,-.66,.62),aE=(-.12,.74,.66),kD=(.05,-.70,-.74))),(1.44,{})],1)
+# jab de esquerda, direto de direita, chute lateral, gancho, joelhada
+golpe('g1',GU,[(0,{}),(.09,dict(ty=26,tronco=4,bE=(.34,-.80,-.10),aE=(-.10,.40,.92))),(.18,dict(ty=-34,tronco=20,cab=-18,bE=(.04,-.02,1),aE=(-.04,.02,1),bD=(.34,-.90,.02),cE=(.10,-.60,.80),cD=(.12,-.95,-.36))),(.24,dict(ty=-36,tronco=21,cab=-18,bE=(.04,.0,1),aE=(-.04,.02,1),bD=(.34,-.90,.02),cE=(.10,-.60,.80),cD=(.12,-.95,-.36))),(.48,{})])
+golpe('g2',GU,[(0,{}),(.13,dict(gy=-14,ty=-34,tronco=2,bD=(.62,-.40,-.72),aD=(.16,.26,.95),bE=(.12,-.34,.92),aE=(-.10,.50,.86))),(.24,dict(gy=22,ty=40,tronco=24,cab=-20,bD=(.02,.0,1),aD=(-.06,.02,1),bE=(.44,-.80,-.36),aE=(.04,.30,.95),cE=(.10,-.50,.88),kE=(.04,-.95,-.30),cD=(.10,-.84,-.62),kD=(.05,-.86,-.52))),(.31,dict(gy=25,ty=43,tronco=25,cab=-20,bD=(.0,.0,1),aD=(-.08,.02,1),bE=(.46,-.80,-.40),aE=(.04,.30,.95),cE=(.10,-.50,.88),kE=(.04,-.95,-.30),cD=(.10,-.84,-.62),kD=(.05,-.86,-.52))),(.58,{})])
+GM={**GU,'mundo':1}
+golpe('g3',GM,[(0,{}),(.15,dict(gy=-26,ty=14,tronco=2,cD=(.40,-.30,.62),kD=(.20,-.50,-.85),bE=(.30,-.55,.72),bD=(.60,-.66,-.10),aD=(.10,.20,.95))),(.29,dict(gy=64,ty=-30,tronco=-12,rz=26,cur=4,cab=-4,cD=(-.06,.16,1),kD=(-.10,.20,1),pD=62,bE=(.40,-.50,.70),aE=(-.20,.60,.75),bD=(.92,-.30,-.40),aD=(.60,-.40,-.10),cE=(.04,-1,-.10),kE=(.03,-1,-.24))),(.36,dict(gy=74,ty=-32,tronco=-12,rz=27,cur=4,cab=-4,cD=(-.10,.17,1),kD=(-.18,.18,1),pD=62,bE=(.40,-.50,.70),aE=(-.20,.60,.75),bD=(.92,-.30,-.46),aD=(.60,-.40,-.10),cE=(.04,-1,-.10),kE=(.03,-1,-.24))),(.50,dict(gy=30,ty=0,cD=(.16,-.50,.70),kD=(.06,-.80,-.40),pD=40)),(.68,{})])
+golpe('g4',GU,[(0,{}),(.16,dict(gy=-12,ty=-32,tronco=30,cur=22,cab=-34,y=.86,bD=(.30,-.95,-.34),aD=(.06,-.30,.95),cE=(.12,-.46,.90),kE=(.05,-.90,-.60),cD=(.14,-.80,.40),kD=(.05,-.70,-.86))),(.28,dict(gy=16,ty=34,tronco=-10,cur=-14,cab=-6,y=1.02,bD=(.02,.42,.92),aD=(-.06,1,.30),bE=(.42,-.90,-.24),aE=(.10,.10,1),cE=(.08,-1,.12),kE=(.04,-1,-.12),cD=(.08,-1,-.26),kD=(.04,-1,-.44))),(.37,dict(gy=20,ty=38,tronco=-15,cur=-18,cab=-10,y=1.05,bD=(.04,.80,.62),aD=(-.04,1,.06),bE=(.46,-.90,-.30),aE=(.12,.0,1),cE=(.08,-1,.10),kE=(.04,-1,-.14),cD=(.08,-1,-.30),kD=(.04,-1,-.48))),(.64,{})])
+golpe('g5',GM,[(0,{}),(.13,dict(gy=-24,ty=-16,tronco=16,bE=(.30,-.60,.60),cE=(.12,-.50,.86),kE=(.04,-.92,-.50))),(.25,dict(gy=6,ty=20,tronco=-6,cur=16,cab=-4,bE=(.30,.30,.92),aE=(.0,.10,1),bD=(.32,.24,.92),aD=(.0,.06,1),cD=(.06,.24,1),kD=(.03,-.80,-.50),pD=50,cE=(.05,-1,-.14),kE=(.03,-1,-.28))),(.32,dict(gy=6,ty=14,tronco=-10,cur=22,cab=0,bE=(.34,-.40,.86),aE=(.10,-.50,.80),bD=(.36,-.40,.86),aD=(.12,-.50,.80),cD=(.05,.32,1),kD=(.03,-.76,-.40),pD=50,cE=(.05,-1,-.16),kE=(.03,-1,-.30))),(.60,{})])
+# finais: chute giratório, marretada com as duas mãos, soco de corpo inteiro
+golpe('f1',GM,[(0,{}),(.16,dict(gy=70,ty=30,tronco=12,cur=18,bE=(.30,-.66,.60),bD=(.30,-.66,.60),cE=(.10,-.90,.30),cD=(.10,-.90,.30),kD=(.04,-.90,-.50))),(.32,dict(gy=205,ty=36,tronco=16,rz=-10,cur=10,bE=(.60,-.60,.30),bD=(.80,-.40,.10),cE=(.05,-1,-.06),cD=(.05,-.40,.70),kD=(.03,-.60,-.40))),(.42,dict(gy=300,ty=-14,tronco=-14,rz=-14,cur=0,cab=0,bE=(.80,-.36,-.20),aE=(.60,-.40,.30),bD=(.95,-.10,-.30),aD=(.80,-.20,.10),cE=(.05,-1,-.12),kE=(.03,-1,-.30),cD=(.04,.26,1),kD=(.02,.28,1),pD=40)),(.50,dict(gy=326,ty=-20,tronco=-14,rz=-10,cur=0,cab=0,bE=(.80,-.36,-.20),aE=(.60,-.40,.30),bD=(.95,-.10,-.40),aD=(.80,-.20,.10),cE=(.05,-1,-.12),kE=(.03,-1,-.30),cD=(-.16,.24,1),kD=(-.24,.20,1),pD=40)),(.70,dict(gy=352,ty=0,cD=(.10,-.70,.46),kD=(.05,-.86,-.50))),(.90,dict(gy=360))])
+golpe('f2',GU,[(0,{}),(.24,dict(ty=0,tronco=-16,cur=-26,cab=6,y=1.06,bE=(.12,.98,-.10),aE=(-.30,.50,-.80),bD=(.12,.98,-.10),aD=(-.30,.50,-.80),cE=(.08,-.80,.40),kE=(.04,-.60,-.86),cD=(.08,-.80,.40),kD=(.04,-.60,-.86))),(.32,dict(ty=0,tronco=-19,cur=-30,cab=6,y=1.08,bE=(.10,.98,-.18),aE=(-.32,.40,-.86),bD=(.10,.98,-.18),aD=(-.32,.40,-.86),cE=(.08,-.80,.40),kE=(.04,-.60,-.86),cD=(.08,-.80,.40),kD=(.04,-.60,-.86))),(.43,dict(ty=0,tronco=38,cur=30,cab=-34,y=.88,bE=(-.02,-.24,.97),aE=(-.20,-.20,.96),bD=(-.02,-.24,.97),aD=(-.20,-.20,.96),cE=(.10,-.70,.60),kE=(.04,-.90,-.50),cD=(.12,-1,-.36),kD=(.05,-.90,-.50))),(.54,dict(ty=0,tronco=46,cur=36,cab=-40,y=.84,bE=(.0,-.62,.78),aE=(-.18,-.66,.70),bD=(.0,-.62,.78),aD=(-.18,-.66,.70),cE=(.10,-.70,.60),kE=(.04,-.90,-.50),cD=(.12,-1,-.36),kD=(.05,-.90,-.50))),(.92,{})])
+golpe('f3',GU,[(0,{}),(.26,dict(gy=-30,ty=-46,tronco=-4,cur=0,cab=0,bD=(.70,-.10,-.90),aD=(.10,.36,.90),bE=(.06,-.10,1),aE=(-.04,.10,1),cE=(.10,-.40,.92),kE=(.04,-.90,-.44),cD=(.10,-.98,-.20),kD=(.05,-.70,-.80))),(.34,dict(gy=-34,ty=-50,tronco=-6,cur=0,cab=0,bD=(.72,-.06,-.95),aD=(.12,.36,.90),bE=(.06,-.10,1),aE=(-.04,.10,1),cE=(.10,-.40,.92),kE=(.04,-.90,-.44),cD=(.10,-.98,-.20),kD=(.05,-.70,-.80))),(.44,dict(gy=30,ty=50,tronco=40,cur=6,cab=-34,bD=(.0,.06,1),aD=(-.08,.04,1),bE=(.60,-.60,-.70),aE=(.30,-.30,.40),cE=(.08,-.94,.20),kE=(.04,-.80,-.70),cD=(.08,-.90,-.62),kD=(.04,-.92,-.50),pD=60)),(.56,dict(gy=34,ty=54,tronco=44,cur=6,cab=-36,bD=(-.02,.06,1),aD=(-.10,.04,1),bE=(.62,-.60,-.74),aE=(.30,-.30,.40),cE=(.08,-.94,.20),kE=(.04,-.80,-.70),cD=(.08,-.90,-.62),kD=(.04,-.92,-.50),pD=60)),(.92,{})])
+# investida com o braço armado e apanhar
+pose('arma',58,-8,-40,gy=-12,ty=-26,bD=(.60,-.30,-.90),aD=(.10,.20,.96),bE=(.10,.30,.95),aE=(-.06,.30,.95),cE=(.08,-.80,.56),kE=(.04,-.80,-.62),cD=(.05,-1,-.10),kD=(.04,-1,-.34),pE=50,pD=58)
+golpe('apanha',GU,[(0,{}),(.08,dict(tronco=-20,cur=-26,cab=30,ty=22,bE=(.80,-.40,.40),aE=(.40,.10,.90),bD=(.86,-.36,.10),aD=(.50,-.10,.80),cE=(.10,-.40,.90),kE=(.04,-.90,-.30),cD=(.10,-.60,.70),kD=(.05,-.90,-.40))),(.20,dict(tronco=-8,cur=16,cab=-10,ty=14,bE=(.60,-.70,.30),aE=(.10,.10,.95),bD=(.64,-.76,.10),aD=(.10,.10,.95),cE=(.10,-.56,.80),cD=(.10,-.80,.44))),(.45,{})])
 # sentado: coxa na horizontal, canela na vertical, mãos nas coxas (o jogo põe o quadril na altura do assento)
 pose('senta',-6,14,4,y=.55,bE=(.18,-1,.30),aE=(-.10,-.42,1),bD=(.18,-1,.30),aD=(-.10,-.42,1),mE=18,mD=18,cE=(.16,-.10,1),kE=(.03,-1,.06),cD=(.16,-.10,1),kD=(.03,-1,.02),pE=-2,pD=-2)
 pose('senta2',4,24,-2,y=.55,bE=(.22,-.86,.62),aE=(-.16,-.42,.98),bD=(.22,-.86,.62),aD=(-.16,-.42,.98),mE=10,mD=10,cE=(.26,-.08,1),kE=(.0,-1,-.06),cD=(.26,-.08,1),kD=(.0,-1,.14),pE=0,pD=0)
