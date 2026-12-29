@@ -15,7 +15,7 @@ export function passoCapa(dt,he,H,chao){const B=he.B;he.raiz.updateMatrixWorld(t
  // acompanha o corpo em voo rápido: anda junto e sente só o vento
  const h=1/90;ac=Math.min(ac+dt,.05);const n=Math.floor(ac/h);ac-=n*h;f.copy(H.p).sub(hp);hp.copy(H.p);const vr=g.copy(f).divideScalar(Math.max(dt,1e-3)),sp=Math.min(90,vr.length());ve.lerp(vr,1-Math.exp(-14*dt));for(let k=0;k<N;k++){P[k].add(f);O[k].add(f)}
  const T_=U.uT.value,k2=.020*Math.min(1,14/Math.max(sp,1)),fo=cl(sp*.9,0,34),al=HH/(L-1),lg=W/(C-1);
- for(let s=0;s<n;s++){for(let k=C;k<N;k++){const p=P[k],o=O[k],i=k%C,j=k/C|0;g.copy(p).sub(o).multiplyScalar(.965);o.copy(p);const t=T_*6+s*.05;p.add(g);const w=h*h;const ond=Math.sin(t*2.2-j*.75+i*.5)*.5+Math.sin(t*3.7-j*1.1-i*.9)*.35;p.y-=9.8*w*(sp>12?.35:1);if(sp>.4)p.addScaledVector(ve,-fo/Math.max(sp,1)*w);const am=(1.1+fo*.34)*ond;p.addScaledVector(tr,(am+1.2)*w);p.x+=Math.sin(T_*1.3+j*.4)*.5*w}
+ for(let s=0;s<n;s++){for(let k=C;k<N;k++){const p=P[k],o=O[k],i=k%C,j=k/C|0;g.copy(p).sub(o).multiplyScalar(.965);o.copy(p);const t=T_*6+s*.05;p.add(g);const w=h*h;const ond=Math.sin(t*2.2-j*.75+i*.5)*.5+Math.sin(t*3.7-j*1.1-i*.9)*.35;p.y-=9.8*w*(sp>12?.35:1);if(sp>.4)p.addScaledVector(ve,-fo/Math.max(sp,1)*w);const am=(1.1+fo*.16)*ond;p.addScaledVector(tr,(am+1.2-fo*.10)*w);p.x+=Math.sin(T_*1.3+j*.4)*.5*w}
   for(let i=0;i<C;i++)fixa(i,P[i]);
   for(let it=0;it<5;it++){const li=(k,l,r)=>{const p=P[k],q=P[l];g.copy(q).sub(p);const D=g.length();if(D<1e-5)return;const u=(D-r)/D,fk=k<C?0:1,fl=l<C?0:1,s=fk+fl;if(!s)return;p.addScaledVector(g,u*fk/s);q.addScaledVector(g,-u*fl/s)};for(let j=0;j<L;j++)for(let i=0;i<C;i++){const k=j*C+i,ab=lg*(.80+.34*j/(L-1));if(i<C-1)li(k,k+1,ab);if(j<L-1)li(k,k+C,al)}
    // corpo: cilindro do quadril aos ombros e pernas

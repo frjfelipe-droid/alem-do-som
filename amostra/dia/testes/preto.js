@@ -1,0 +1,6 @@
+// procura pontos com conta inválida na imagem e põe um de propósito: a tela não pode virar um bloco preto
+const conta=()=>J(()=>{const A=__A,t=A.rt(),w=t.width,h=t.height,b=new Uint16Array(w*h*4);A.re.readRenderTargetPixels(t,0,0,w,h,b);let n=0,o=null;for(let i=0;i<b.length;i++)if((b[i]&0x7c00)===0x7c00){n++;o??=[(i>>2)%w,h-Math.floor((i>>2)/w),i&3]}return[n,o]});
+const L=[[24,30,60,3.0,.5],[24,14,200,0,.3],[315,30,100,.2,.5],[315,8,300,3,.2],[45,25,120,3.1,.45],[24,3,150,0,.1],[200,60,200,1,.6],[390,5,100,1.5,.2]];let ruim=0;
+for(const k of(process.env.PT||'0,1,2,3,4,5,6,7').split(',')){await J(v=>{zera();poe(...v);__A.H.est='voo';__A.H.v.set(0,0,40);passa(12,()=>{__A.E.voa=1;__A.E.y=1;__A.H.v.setLength(45)})},L[k]);for(let i=0;i<4;i++){await J(()=>{__A.CAM.yaw+=.5;__A.quadro(1/30)});const c=await conta();if(c[0]){ruim++;log('ponto',k,i,JSON.stringify(c));if(ruim<4)await foto('ruim')}}}
+log('vistas com conta inválida:',ruim);
+await J(()=>{zera();const{T,cena,cam}=__A,m=new T.Mesh(new T.PlaneGeometry(.02,.02),new T.ShaderMaterial({depthTest:false,transparent:true,fragmentShader:'void main(){gl_FragColor=vec4(vec3(uintBitsToFloat(0x7fc00000u)),1.);}'}));m.renderOrder=99;m.frustumCulled=false;m.onBeforeRender=()=>{};cena.add(cam);cam.add(m);m.position.set(.1,.1,-1.5);passa(3)});await foto('forcado');log('forçado:',JSON.stringify(await conta()));
