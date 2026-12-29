@@ -1,0 +1,10 @@
+// ondas do rio. QUEM=queda,voo,paira,barco,cais,longe
+const fx=(...a)=>J(a=>{__A.fixa=a},a),so=()=>J(()=>{__A.fixa=null});await J(()=>{zera();poe(440,5,60,0,.1);__A.H.est='voo';passa(20)});log('ligada',await J(()=>JSON.stringify(__A.ON)));
+for(const q of(process.env.QUEM||'queda,voo,paira,barco,cais').split(',')){await so();
+ if(q==='queda'){await J(()=>{zera();poe(440,4,60,0,.1);__A.H.est='voo';__A.H.v.set(0,0,0);passa(8);__A.fixa=[447,2.2,68,440,-.6,60];passa(20);__A.impacto(441,60,.9)});for(const n of[3,6,10,16,30]){await J(n=>passa(n,null,1/60),n);await foto('queda')}}
+ if(q==='voo'){await J(()=>{zera();poe(440,1.2,-60,Math.PI,.12);const H=__A.H;H.est='voo';H.rumo=0;passa(45,()=>{H.est='voo';H.p.y=.9;H.v.set(0,0,32);__A.E.y=1})});await foto('voo');await J(()=>{const p=__A.H.p;__A.fixa=[p.x+9,6,p.z-22,p.x,-1,p.z-4];passa(1,()=>{__A.H.p.y=.9;__A.H.v.set(0,0,32)})});await foto('esteira')}
+ if(q==='paira'){await J(()=>{zera();poe(440,.6,20,.4,.1);const H=__A.H;H.est='voo';passa(70,()=>{H.p.set(440,.6,20);H.v.set(0,0,0)});__A.fixa=[443,1.3,25.5,440,.6,20]});await J(()=>passa(1,()=>{__A.H.p.set(440,.6,20)}));await foto('paira')}
+ if(q==='barco'){await J(()=>{const b=[];__A.barcosEm(440,60,300,(x,z,r,t)=>b.push([x,z,r,t]));const v=b.find(e=>e[3]===1)||b[0];poe(v[0]+14,5,v[1]+6,1,.1);const H=__A.H;H.est='voo';const X=H.p.clone();passa(90,()=>{H.p.copy(X);H.v.set(0,0,0)});const c=[];__A.barcosEm(X.x,X.z,40,(x,z)=>c.push([x,z]));const w=c[0]||[X.x-14,X.z];__A.fixa=[w[0]+20,5,w[1]+16,w[0],.5,w[1]];passa(1)});await foto('barco')}
+ if(q==='cais'){await J(()=>{zera();poe(338,3,100,1.2,.1);const H=__A.H;H.est='voo';passa(10,()=>{H.p.set(338,3,100);H.v.set(0,0,0)});__A.impacto(337,100,.8);__A.fixa=[348,4,110,333,-1,100];passa(34,()=>{H.p.set(338,3,100);H.v.set(0,0,0)})});await foto('cais')}
+ if(q==='longe'){await J(()=>{zera();poe(400,30,60,.4,.3);const H=__A.H;H.est='voo';passa(20,()=>{H.p.y=30;H.v.set(0,0,0)})});await foto('longe')}
+ log(q,await J(()=>{const i=__A.re.info.render;return i.calls+' ch '+(i.triangles/1e3|0)+' mil'}))}
