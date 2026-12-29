@@ -25,5 +25,6 @@ E={
 'est3':dict(g=0,id=.45,musc=.5,peso=.55,alt=.45,raca=R(0,1),pele='negra',cab='elvs_french_braid_variation',cor='preto',sob='eyebrow003',olho='darkbrown',roupa=TL,c1=(206,168,58),c3=(48,50,62),sap='shoes06',cs=(222,218,212),alvos={}),
 'crianca':dict(g=1,id=.24,musc=.5,peso=.5,alt=.5,raca=R(.6,.4),pele='morena',cab='short02',cor='preto',sob='eyebrow002',olho='darkbrown',roupa=TM,c1=(76,140,190),c3=(74,82,102),sap='shoes06',cs=(196,60,54),alvos={}),
 'zangao':dict(g=1,id=.78,musc=.52,peso=.42,alt=.78,raca=R(1),pele='clara',cab='short04',cor='grisalho',sob='eyebrow012',olho='brownlight',barba=.55,roupa=J,c1=(30,27,24),c2=(206,142,34),c3=(24,22,24),jaleco=1,sap='shoes03',cs=(26,22,20),alvos={'nose/nose-hump-incr':.45,'nose/nose-scale-vert-incr':.3}),
+'escola':dict(base='davi',roupa=TM,c1=(226,229,233),c3=(34,42,64),sap='shoes06',cs=(38,40,46)),# uniforme da troca de roupa
 'fant':dict(base='davi',traje=1),
 }
