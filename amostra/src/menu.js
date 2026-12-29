@@ -1,4 +1,5 @@
 // menu inicial: faixa escura à esquerda e o herói de costas na beira de um telhado, com a cidade na neblina
+import {cheio} from './socorro.js';
 import * as T from 'three';
 import {H,E,CAM} from './heroi.js';
 import {U} from './base.js';
@@ -36,7 +37,7 @@ export const abreMenu=()=>{tela('men_');$('ini').classList.remove('fora')};
 export function pausa(v){MENU.pausa=v?1:0;cb.toggle('pausa',!!v);som.pausa(v);if(v){document.exitPointerLock?.();abreMenu()}else{document.activeElement?.blur?.();$('ini').classList.add('fora')}}
 export function montaMenu(o){O=o;o.cena.add(fazNeve());o.semRef.push(neve);$('vai').addEventListener('click',e=>{if(salvo()>0&&!confirma&&!window.ROBO){confirma=1;lista();return}confirma=0;o.entra(0)});
  $('con').onclick=()=>o.entra(salvo());$('pas').onclick=()=>o.entra(-1);$('volta').onclick=()=>pausa(0);$('sai').onclick=()=>{pausa(0);o.sai()};$('aju').onclick=()=>tela('t_aju');$('sob').onclick=()=>tela('t_sob');for(const b of document.querySelectorAll('.vol'))b.onclick=()=>tela('men_');
- for(const l of document.querySelectorAll('[data-aj]'))l.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const k=l.dataset.aj;AJ[k]=cl(AJ[k]+(i?1:-1),k==='cam'?1:0,5);muda()});$('qual').onclick=()=>{AJ.leve=AJ.leve?0:1;muda()};
+ for(const l of document.querySelectorAll('[data-aj]'))l.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const k=l.dataset.aj;AJ[k]=cl(AJ[k]+(i?1:-1),k==='cam'?1:0,5);muda()});$('qual').onclick=()=>{AJ.leve=AJ.leve?0:1;if(!AJ.leve)cheio();muda()};
  addEventListener('keydown',e=>{if($('ini').classList.contains('fora')){if(e.code==='KeyP'&&!e.repeat&&cb.contains('jogo'))pausa(1);return}if(!cb.contains('pronto'))return;const L=[...document.querySelectorAll('#fx nav:not([hidden]) button:not([hidden])')],i=L.indexOf(document.activeElement);
   if(e.code==='ArrowDown'||e.code==='ArrowUp'){L[(i+(e.code==='ArrowDown'?1:i<0?0:-1)+L.length)%L.length].focus();e.preventDefault()}else if(e.code==='Escape'){if($('men_').hidden)tela('men_');else if(MENU.pausa)pausa(0)}});
  // borda rasgada da faixa

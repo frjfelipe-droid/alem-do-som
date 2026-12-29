@@ -1,4 +1,5 @@
 // carregamento, texturas PBR em camadas e a luz dos postes
+import {SOC} from './socorro.js';
 import * as T from 'three';
 export {T};
 export const BX=84,BZ=66,NX=8,NZ=10,PX=BX*NX,PZ=BZ*NZ,RUA=10,PASSEIO=4;// quarteirões; RUA = meia largura até a fachada
@@ -9,11 +10,14 @@ let feito=0,total=1;export const carga={v:0};const P=[];
 export const baixa=async(u,tipo)=>{total++;const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);const x=await r[tipo]();feito++;carga.v=feito/total;return x};
 export async function pacote(u){const b=await baixa(u,'arrayBuffer'),n=new DataView(b).getUint32(0,true);return{h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),b:b.slice(4+n)}}
 const EXTRA_=15;// lugar guardado para as texturas do vale (12) e do final (3), que só chegam quando eles abrem
-export async function maisCamadas(re,t,u,n0){const im=await createImageBitmap(await baixa(u,'blob'),{premultiplyAlpha:'none',colorSpaceConversion:'none'}),w=im.width,n=im.height/w,c=document.createElement('canvas');c.width=w;c.height=w*4;const x=c.getContext('2d',{willReadFrequently:true}),D=new Uint8Array(w*w*4*n);for(let i=0;i<n;i+=4){x.clearRect(0,0,w,w*4);x.drawImage(im,0,-i*w);const k=Math.min(4,n-i);D.set(x.getImageData(0,0,w,w*k).data,i*w*w*4)}im.close();c.width=c.height=0;const s=new T.Data3DTexture(D,w,w,n);s.format=T.RGBAFormat;re.copyTextureToTexture(s,t,null,new T.Vector3(0,0,n0));s.dispose()}
-export async function camadas(us,srgb){const ims=await Promise.all([us].flat().map(async u=>createImageBitmap(await baixa(u,'blob'),{premultiplyAlpha:'none',colorSpaceConversion:'none'}))),w=ims[0].width,n=ims.reduce((s,i)=>s+i.height/w,0)+EXTRA_,c=document.createElement('canvas');c.width=w;c.height=w*4;const x=c.getContext('2d',{willReadFrequently:true}),D=new Uint8Array(w*w*4*n);let o=0;
- for(const im of ims){const m=im.height/w;for(let i=0;i<m;i+=4){x.clearRect(0,0,w,w*4);x.drawImage(im,0,-i*w);const k=Math.min(4,m-i);D.set(x.getImageData(0,0,w,w*k).data,(o+i)*w*w*4)}o+=m;im.close()}
+const lado=w=>SOC.n?w>>1:w;let fila=Promise.resolve();// aparelho fraco: textura pela metade; uma de cada vez para não encher a memória
+export async function maisCamadas(re,t,u,n0){const im=await createImageBitmap(await baixa(u,'blob'),{premultiplyAlpha:'none',colorSpaceConversion:'none'}),z=im.width,n=im.height/z,w=lado(z),c=document.createElement('canvas');c.width=w;c.height=w*4;const x=c.getContext('2d',{willReadFrequently:true}),D=new Uint8Array(w*w*4*n);for(let i=0;i<n;i+=4){x.clearRect(0,0,w,w*4);x.drawImage(im,0,-i*w,w,n*w);const k=Math.min(4,n-i);D.set(x.getImageData(0,0,w,w*k).data,i*w*w*4)}im.close();c.width=c.height=0;const s=new T.Data3DTexture(D,w,w,n);s.format=T.RGBAFormat;re.copyTextureToTexture(s,t,null,new T.Vector3(0,0,n0));s.dispose()}
+export async function camadas(us,srgb){const bs=await Promise.all([us].flat().map(u=>baixa(u,'blob')));return fila=fila.then(()=>junta(bs,srgb))}
+async function junta(bs,srgb){const ims=[];for(const b of bs)ims.push(await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}));const z=ims[0].width,w=lado(z),n=ims.reduce((s,i)=>s+i.height/z,0)+EXTRA_,c=document.createElement('canvas');c.width=w;c.height=w*4;const x=c.getContext('2d',{willReadFrequently:true}),D=new Uint8Array(w*w*4*n);let o=0;
+ for(const im of ims){const m=im.height/z;for(let i=0;i<m;i+=4){x.clearRect(0,0,w,w*4);x.drawImage(im,0,-i*w,w,m*w);const k=Math.min(4,m-i);D.set(x.getImageData(0,0,w,w*k).data,(o+i)*w*w*4)}o+=m;im.close()}
  c.width=c.height=0;const t=new T.DataArrayTexture(D,w,w,n);t.format=T.RGBAFormat;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image.data=null;t.onUpdate=null};return t}
-export async function foto(u,srgb,flip=false){const bl=await baixa(u,'blob'),im=await createImageBitmap(bl,{colorSpaceConversion:'none'}),t=new T.Texture(im);t.flipY=flip;t.colorSpace=srgb?T.SRGBColorSpace:'';t.anisotropy=8;t.needsUpdate=true;return t}
+const menor=im=>{if(!SOC.n)return im;const c=document.createElement('canvas');c.width=im.width>>1;c.height=im.height>>1;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();return c};
+export async function foto(u,srgb,flip=false){const bl=await baixa(u,'blob'),im=await createImageBitmap(bl,{colorSpaceConversion:'none'}),t=new T.Texture(menor(im));t.flipY=flip;t.colorSpace=srgb?T.SRGBColorSpace:'';t.anisotropy=8;t.needsUpdate=true;return t}
 // ---- postes: um a cada 22 m, dos dois lados de cada rua
 export const POSTES=[];{const o=RUA-PASSEIO+.55;
  for(const s of[-1,1]){for(let i=0;i<3;i++)POSTES.push({x:s*o,z:RUA+4+i*19+(s>0?6:0),r:s>0?-1:1,e:0});for(let i=0;i<3;i++)POSTES.push({x:RUA+7+i*25-(s>0?5:0),z:s*o,r:s>0?-1:1,e:1})}}
