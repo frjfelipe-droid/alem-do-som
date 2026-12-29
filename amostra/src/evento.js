@@ -48,7 +48,7 @@ let bu=null;function buraco(dt){const b=bu;if(!b)return;b.t+=dt;b.r=mix(b.r,b.ra
  C.maq.scale.setScalar(Math.max(.001,C.maq.scale.x*Math.exp(-dt*(b.r>.3?1.5:0))));C.gira=1+b.t*4;for(let i=0;i<Math.min(4,dt*150);i++){const a=R(6.28),r=R(4,22)*b.am,x=Math.cos(a)*r,z=MAQ.z+Math.sin(a)*r*.9+4,y=R(.2,11),l=Math.hypot(x,y-MAQ.y,z-MAQ.z),v=(5+60/l)*.8;solta(x,y,z,-x/l*v,(MAQ.y-y)/l*v,(MAQ.z-z)/l*v,R(.05,.22),.55,l/v*.8,-.05,R()<.35?3:R()<.6?6:0)}}
 const some=o=>{o.raiz.visible=false;o.anda_=null};
 // ================= câmera e direção nas partes soltas (túnel e espaço)
-export const livreSteer=(dt,lim,vel=11)=>{const s=H.S,k=1-Math.exp(-4.5*dt);s.vx=mix(s.vx,E.x*vel,k);s.vy=mix(s.vy,E.y*vel,k);s.x+=s.vx*dt;s.y+=s.vy*dt;const l=Math.hypot(s.x,s.y);if(l>lim){s.x*=lim/l;s.y*=lim/l}H.p.set(s.x,500+s.y,s.z||0)};
+export const livreSteer=(dt,lim,vel=11)=>{const s=H.S,k=1-Math.exp(-4.5*dt);s.vx=mix(s.vx,Math.max(-1,Math.min(1,E.x+E.tx))*vel,k);s.vy=mix(s.vy,Math.max(-1,Math.min(1,E.y+E.ty))*vel,k);s.x+=s.vx*dt;s.y+=s.vy*dt;const l=Math.hypot(s.x,s.y);if(l>lim){s.x*=lim/l;s.y*=lim/l}H.p.set(s.x,500+s.y,s.z||0)};
 export const camAtras=(d,al,f)=>(c,dt,tela)=>{const s=H.S,ret=tela<1?1.35:1;CAM.fov=mix(CAM.fov,(tela<1?78:62)+(f?.()||0),1-Math.exp(-4*dt));t1.set(s.x*.72,500+s.y*.72+al,(s.z||0)+d*ret);c.position.copy(t1);c.up.set(0,1,0);c.lookAt(s.x*.86,500+s.y*.86+al*.35,(s.z||0)-12);CAM.treme*=Math.exp(-6*dt);const t=performance.now()*.001,tr=CAM.treme+.0016;c.rotateX(Math.sin(t*41)*tr*.6);c.rotateY(Math.sin(t*37+2)*tr*.6);c.rotateZ(-s.vx*.012);c.fov=CAM.fov;c.updateProjectionMatrix()};
 export const solto=(pose,z=0)=>{poeH(0,500,z,PI,'livre');H.S={x:0,y:0,vx:0,vy:0,z};H.pose=pose;H.nor.set(0,0,0);H.piso=0};
 // destroços vindo na direção dele

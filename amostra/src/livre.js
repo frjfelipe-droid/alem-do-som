@@ -9,7 +9,7 @@ import {luz} from './evento.js';
 import {HIST,rodaExtra,ate,espera,ator,poe,cabeca,filme,jogo,plano,perto,cabH,ombro,fala,meta,radio,poeH,cel,he,cam,cena,solta,ondaEm,cadaQuadro,corta,guarda} from './historia.js';
 import {som} from './som.js';
 import {Basta,sessao,fogo,ladrao,carro,balaoDe,passoAjuda,limpaAjuda,predios,frente} from './ajuda.js';
-const $=i=>document.getElementById(i),CD='nebulon-dlc',VD=2;let D={on:0,n:0};try{Object.assign(D,JSON.parse(localStorage.getItem(CD)||'{}'))}catch{}
+const $=i=>document.getElementById(i),CD='nebulon-dlc',VD=3;let D={on:0,n:0};try{Object.assign(D,JSON.parse(localStorage.getItem(CD)||'{}'))}catch{}
 const salva=()=>{try{localStorage.setItem(CD,JSON.stringify(D))}catch{}};
 export const DLC={get on(){return D.on},get n(){return D.n},m:null,M:null};let O,pede=0,erro='',por=-1;
 // baixa um arquivo mostrando quanto falta; guarda no aparelho para não baixar de novo
