@@ -24,6 +24,7 @@ const onde=(p,cam,ref=9)=>{v.copy(p).sub(cam.position);const d=v.length();lado.s
 const ECO={0:[.20,1],1:[.24,1],2:[.42,2],3:[.13,1],5:[.05,0]};
 const PE=new Map();
 export const som={
+ risco(t){if(c)sopro(2600+R()*900,1.4,.05+R()*.03,Math.max(.09,t),'bandpass',2200)},
  volume(m,e){VO[0]=m;VO[1]=e;if(c){vM.gain.setTargetAtTime(m,c.currentTime,.05);vE.gain.setTargetAtTime(e,c.currentTime,.05)}},
  pausa(v){parado_=v?1:0;if(c)v?c.suspend():c.resume()},
  liga(){if(c){c.state!=='running'&&!parado_&&c.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;c=new A();const m=c.createGain();m.gain.value=.8;lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=20000;lp.Q.value=.3;const co=c.createDynamicsCompressor();co.threshold.value=-15;co.ratio.value=5;co.knee.value=12;co.attack.value=.004;co.release.value=.22;m.connect(lp).connect(co).connect(c.destination);this.co=co;mix_=m;
