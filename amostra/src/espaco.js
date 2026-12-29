@@ -30,7 +30,7 @@ export const matCeuEsp=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,un
    float ct=f3(m*2.1+3.3)+.42*f3(m*7.+1.)-.21,ld=smoothstep(.545,.575,ct),la=abs(m.y);vec3 oc=mix(vec3(.010,.042,.105),vec3(.02,.12,.16),smoothstep(.45,.56,ct)),ve=mix(vec3(.05,.11,.035),vec3(.30,.22,.11),smoothstep(.42,.62,f3(m*4.3+8.)));ve=mix(ve,vec3(.13,.12,.09),smoothstep(.6,.75,f3(m*17.)));vec3 s=mix(oc,ve,ld);s=mix(s,vec3(.75,.80,.86),smoothstep(.80,.88,la+.10*f3(m*6.)));
    vec3 w=m+vec3(f3(m*3.+uT*.002),f3(m*3.+7.),f3(m*3.-5.))*.35;float nu=smoothstep(.48,.72,f3(w*vec3(4.2,6.5,4.2)+uT*.003)*.75+f3(w*15.)*.28);
    float di=dot(n,uSl),dl=smoothstep(-.12,.35,di)*max(di+.12,0.);vec3 hh=normalize(uSl-v);float nh=max(dot(n,hh),0.);nh*=nh;nh*=nh;nh*=nh;nh*=nh;nh*=nh;
-   vec3 e=s*dl*1.55+(1.-ld)*(1.-nu)*vec3(1.,.82,.58)*nh*nh*1.2*step(0.,di);e=mix(e,vec3(.92,.95,1.)*(dl*1.25+.006),nu*.92);e+=mix(vec3(0.),vec3(1.,.52,.14),smoothstep(.72,.90,n3(m*70.))*smoothstep(.45,.75,n3(m*13.+2.)))*ld*(1.-nu)*smoothstep(.08,-.14,di)*.75;
+   vec3 e=s*dl*1.55+(1.-ld)*(1.-nu)*vec3(1.,.82,.58)*pow(max(nh,1e-5),3.)*nh*.55*step(0.,di);e=mix(e,vec3(.92,.95,1.)*(dl*1.25+.006),nu*.92);e+=mix(vec3(0.),vec3(1.,.52,.14),smoothstep(.72,.90,n3(m*70.))*smoothstep(.45,.75,n3(m*13.+2.)))*ld*(1.-nu)*smoothstep(.08,-.14,di)*.75;
    e+=vec3(1.,.38,.12)*smoothstep(.16,.0,abs(di-.02))*.05;float fr=1.+dot(n,v);fr=clamp(fr,0.,1.);e+=vec3(.22,.50,1.)*fr*fr*fr*1.3*smoothstep(-.15,.4,di)+vec3(.10,.22,.42)*fr*.35*smoothstep(-.1,.5,di);col=e;}
   return col;}
  vec3 tunel(vec3 v){float r=length(v.xy)+1e-4,z=v.z/r;vec2 e=v.xy/r;float pr=-z;// parede do túnel: anel e distância

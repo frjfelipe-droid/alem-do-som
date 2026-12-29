@@ -20,7 +20,7 @@ class Parou extends Error{}
 const ate=f=>new Promise((ok,no)=>{const g=geracao;fila.push(()=>{if(g!==geracao){no(new Parou());return 1}if(f()){ok();return 1}})});
 const espera=s=>{const t=tempo+s;return ate(()=>tempo>=t||HIST.filme&&pula)};
 // ---- atores
-const AT={};async function ator(n,modelo=n){const g=geracao;if(!AT[n]){const o=await boneco(modelo);o.raiz.visible=false;cena.add(o.raiz);distante(o);AT[n]=Object.assign(o,{A:{parado:1},rumo:0,fala:0,g:0,R0:{},anda_:null,tr:7,ft:Math.random()*9})}await 0;if(g!==geracao)throw new Parou();return AT[n]}
+const AT={};async function ator(n,modelo=n){const g=geracao;if(!AT[n]){const o=await boneco(modelo);o.raiz.visible=false;if(modelo==='livia')o.raiz.scale.setScalar(.945);cena.add(o.raiz);distante(o);AT[n]=Object.assign(o,{A:{parado:1},rumo:0,fala:0,g:0,R0:{},anda_:null,tr:7,ft:Math.random()*9})}await 0;if(g!==geracao)throw new Parou();return AT[n]}
 const poe=(o,x,z,rumo=0,y)=>{const p=o.raiz.position,sa=!o.raiz.visible||o.preso||Math.hypot(p.x-x,p.z-z)>.4;p.set(x,y??chaoEm(x,z,3).h,z);if(sa){o.corte();o.rv=rumo}o.cg=null;o.rumo=rumo;o.raiz.visible=true;o.anda_=null;o.A={parado:1};o.R0={};o.olho=null;o.solta();o.preso=0};
 const cabeca=(o,v=V())=>o.B[4].getWorldPosition(v).add(t2.set(0,.07,0));
 function passoAtores(dt){for(const n in AT){const o=AT[n];if(!o.raiz.visible)continue;const r=o.raiz;let rit=0,A=o.A;
