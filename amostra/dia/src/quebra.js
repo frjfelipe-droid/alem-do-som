@@ -27,6 +27,8 @@ function fura(p,ox,oz,n,v){if(atual&&atual.p===p&&atual.ox===ox&&atual.oz===oz)r
  if(atual)fim();const t=H.tunel?H.tunel.clone():V(-n[0],0,-n[1]).addScaledVector(V(H.v.x,0,H.v.z).multiplyScalar(1/Math.max(8,H.v.length())),.5).normalize();
  atual={p,ox,oz,t:0};H.den.add(p);CRUZ.push(atual);H.tunel=t;rombo(p,x,y,z,n,1,H.v.length());sala(p,ox,oz,y,x,z);H.sp=Math.max(30,H.sp*.80);H.v.copy(t).multiplyScalar(H.sp);QB.vezes++;return true}
 function fim(){atual=null}
+// buraco aberto de fora por uma explosão, com a sala atrás dele
+export function estoura(p,ox,oz,x,y,z,n,f){if(atual)return;const t=H.tunel;H.tunel=V(-n[0],0,-n[1]);QB.vezes++;rombo(p,x,y,z,n,-1,f*70);sala(p,ox,oz,y,x,z);H.tunel=t}
 export function rombo(p,x,y,z,n,en,vel){const f=cl(vel/70,.4,1),r=mix(2.0,2.9,f);const B=BUR[nb%8];nb++;TX.uNB.value=Math.min(8,nb);B.set(x,y,z,r);
  // tijolos quebrados presos na borda: dão espessura à parede
  const base=NT+((nb-1)%8)*26,lx=n[0]?0:1,lz=n[0]?1:0,co=p.tc.map(v=>v*1.1);for(let i=0;i<26;i++){const an=i/26*6.283+R()*.2,rr=r*(.86+R()*.24),u=Math.cos(an)*rr,w=Math.sin(an)*rr;const Y=y+w;BO[base-NT+i]=Y<.2?null:{p:V(x+lx*u-n[0]*.14,Y,z+lz*u-n[1]*.14),q:new T.Quaternion().setFromEuler(new T.Euler((R()-.5)*.5,(n[0]?Math.PI/2:0)+(R()-.5)*.4,(R()-.5)*.6)),s:[.30+R()*.35,.12+R()*.16,.34+R()*.12],c:(k=>co.map(v=>v*k))(.7+R()*.6),k:R()}}
