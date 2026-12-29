@@ -77,7 +77,7 @@ export const som={
   // rua (gravação do dono): cheia perto do chão e no voo baixo; vai sumindo conforme ele sobe, até quase silêncio
   const q=rio_,rua=1-.96*suav(28,125,cam.position.y);laco('transito',cid?.62*rua*apg*ab*(L.menu?.6:1)*(L.dorme?.12:1)*(1-.6*L.nev):0,{t:.8});if(!IDX)ci.gain.setTargetAtTime(cid?.25*cl(1-H.p.y/170,.25,1):0,n,.4);else ci.gain.setTargetAtTime(0,n,.5);
   if(cid&&!L.dorme&&!L.apg&&rua>.15&&R()<dt*.045){D_={g:(.10+R()*.12)*rua,pan:R()*1.6-.8};toca('buz',1,.8+R()*.4,0,900);if(R()<.4)toca('buz',.8,.9,.35,900);D_=null}
-  laco('chuva',q&&L.n===3?q.ch*.62:0,{t:.6});laco('rio',q&&L.n===3?q.ri*1.5:0,{t:.5});laco('mata',q&&L.n===3?q.b*.42*ab:0,{t:.9});laco('grilo',L.n===3&&q?q.gr*.40*ab:L.n===1&&!L.dia?.12*ab:0,{t:.9});if(L.n===1&&L.h==='tarde')laco('mata',.16*ab,{t:.9});
+  laco('chuva',L.chu?L.chu*.55:q&&L.n===3?q.ch*.62:0,{t:.6});laco('rio',q&&L.n===3?q.ri*1.5:0,{t:.5});laco('mata',q&&L.n===3?q.b*.42*ab:0,{t:.9});laco('grilo',L.n===3&&q?q.gr*.40*ab:L.n===1&&!L.dia?.12*ab:0,{t:.9});if(L.n===1&&L.h==='tarde')laco('mata',.16*ab,{t:.9});
   povoA=Math.max(0,povoA-dt*.22);laco('povo',Math.max(povoA*.5,L.povo||0),{t:.5});laco('motor',this.mo>n?.42:0,{t:.25});
   if(L.fogo){const o=onde(L.fogo,cam,5);laco('fogo',.65*o.g,{pan:o.pan,t:.2})}else laco('fogo',0);
   // abelhas-robôs: as duas mais perto zumbem de onde estão; grandes soam graves

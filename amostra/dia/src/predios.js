@@ -17,7 +17,7 @@ const COR=`{vec2 u2=vec2(vU.x,-vU.y);float ly=vB.x;if(uNB>0&&rombo(vWP,1.)<0.)di
  vec3 ct=ly<14.5?mix(c,c*vT,o.b):c*vT;
  float s1=rn(vec2((vWP.x+vWP.z)*1.9,vWP.y*.16))*.5+rn(vWP.xz*.23+vWP.y*.11)*.5;ct*=mix(.74,1.16,s1);ct*=mix(.80,1.,smoothstep(.0,2.2,vWP.y));
  gNr=(n.rg-.5)*2.*1.35*(1.-gVid);gRg=mix(clamp(o.g*1.05,.25,1.),.045,gVid);xAO=mix(o.r,1.,gVid*.85);
- float bo=uNB>0?smoothstep(1.6,.0,rombo(vWP,1.)):0.;ct*=1.-.45*bo*rn(vWP.xy*3.+vWP.z*3.);
+ float bo=uNB>0?(1.-smoothstep(.0,1.6,rombo(vWP,1.))):0.;ct*=1.-.45*bo*rn(vWP.xy*3.+vWP.z*3.);
  if(gVid>.01){vec2 cel=floor(vU+1e-4)+vB.zw,f=fract(vU);vec3 s=vec3(hs(vec3(cel,vB.y)),hs(vec3(cel,vB.y+3.)),hs(vec3(cel,vB.y+7.)));vec3 nn=normalize(vNw),tg=vec3(nn.z,0.,-nn.x),v=normalize(vWP-cameraPosition);vec3 d=vec3(dot(v,tg),v.y,-dot(v,nn));
   float loja=step(8.5,ly);vec3 q=sala(f,d,s)*(1.+loja*1.8);
   // persianas e cortinas

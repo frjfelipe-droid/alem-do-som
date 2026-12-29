@@ -15,15 +15,15 @@ let ag,fun,est,eg;const u={tO:{value:null},tC:{value:null}};
 export function montaAgua(cena){u.tO.value=ondas();u.tC.value=contorno();
  const FS=GLF+MAIS.fp+CEU+`uniform sampler2D tO,tC;uniform float uF;
  void main(){vec3 v=vWP-cameraPosition;float D=length(v);v/=D;vec2 w=vWP.xz;float X=w.x-${PX}.*floor(w.x/${PX}.);
-  vec4 a=texture2D(tO,w/19.+uT*vec2(.017,.031)),b=texture2D(tO,w.yx/7.3+uT*vec2(-.045,.028)),c=texture2D(tO,w/61.-uT*vec2(.008,.013));vec2 s=((a.rg-.5)*1.1+(b.gr-.5)*.65*smoothstep(260.,20.,D)+(c.rg-.5)*1.1);s*=mix(1.,.34,smoothstep(60.,700.,D));vec3 n=normalize(vec3(-s.x*.42,1.,-s.y*.42));
-  float so=solLonge(vWP);vec3 r=reflect(v,n);r.y=abs(r.y)+.012;r=normalize(r);float fr=.022+.978*pow(clamp(1.-max(dot(-v,n),0.),0.,1.),5.);fr=min(fr,.80);
+  vec4 a=texture2D(tO,w/19.+uT*vec2(.017,.031)),b=texture2D(tO,w.yx/7.3+uT*vec2(-.045,.028)),c=texture2D(tO,w/61.-uT*vec2(.008,.013));vec2 s=((a.rg-.5)*1.1+(b.gr-.5)*.65*(1.-smoothstep(20.,260.,D))+(c.rg-.5)*1.1);s*=mix(1.,.34,smoothstep(60.,700.,D));vec3 n=normalize(vec3(-s.x*.42,1.,-s.y*.42));
+  float so=solLonge(vWP)*sombraNuv(vWP);if(uChu>.05&&D<60.){vec2 g=vec2(0.);for(int i=0;i<2;i++){vec2 p=w*(i==0?1.9:2.9)+float(i)*3.3,c=floor(p);float h=hs(vec3(c,float(i)+2.)),t=fract(uT*(1.2+h*.5)+h*7.);vec2 f=fract(p)-.5-(vec2(h,fract(h*17.3))-.5)*.45;float d=length(f)+1e-4,e=(d-t*.42)*14.;g+=f/d*sin(clamp(e,-3.14,3.14))*exp(-e*e*.35)*(1.-t);}n=normalize(n+vec3(g.x,0.,g.y)*uChu*.42*(1.-smoothstep(20.,60.,D)));}vec3 r=reflect(v,n);r.y=abs(r.y)+.012;r=normalize(r);float fr=.022+.978*pow(clamp(1.-max(dot(-v,n),0.),0.,1.),5.);fr=min(fr,.80);
   vec3 cs=ceuDe(r,2.+2.*smoothstep(100.,600.,D));float hz=1.-exp(-uNeb*2.2*exp(-r.y*13.));cs=mix(cs,uHz,hz);
   // prédios no reflexo: o raio até a margem
   if(uF<.5){float dir=r.x>0.?1.:0.,dx=dir>.5?${PX+52}.-X:X-278.;float t=dx/max(abs(r.x),.02);float y=r.y*t,z=w.y+r.z*t;vec4 q=texture2D(tC,vec2(z/${PZ}.,dir>.5?.75:.25));float H=q.r*127.5;float k=smoothstep(H+1.5,H-1.5,y)*step(.5,H);vec3 pc=vec3(1.,.9,.78)*q.b*q.b*(dir>.5?1.05:.42);pc*=.72+.28*step(.45,fract(y/3.6))*step(.4,fract(z/3.));float o=exp(-t*.0016*uNeb);pc=mix(uHz,pc,o);cs=mix(cs,pc,k*.9);}
   vec3 fd=mix(vec3(.010,.052,.060),vec3(.030,.115,.105),clamp(.35+a.b*.5+s.x*.6,0.,1.))*(.55+.75*so);float cr=pow(max(dot(v,uSol)*.5+.5,0.),3.)*a.b;fd+=vec3(.012,.060,.050)*cr*so;
   vec3 col=mix(fd,cs,fr);vec3 h=normalize(uSol-v);float nh=max(dot(n,h),0.);col+=uSoC*so*(pow(nh,420.)*9.+pow(nh,60.)*.22)*(.3+fr);
-  if(uF<.5){float dm=min(X-${LX}.,${PX}.-X);float e=a.a*.0+smoothstep(2.6,.0,dm+(a.b-.5)*3.+sin(uT*.8+w.y*.3)*.5);col=mix(col,vec3(.62,.68,.69)*(.4+.75*so),e*.55*smoothstep(.35,.75,b.b));}
-  float cp=smoothstep(.74,.92,a.b*.55+c.b*.55)*smoothstep(.45,.8,b.b)*smoothstep(500.,60.,D);col=mix(col,vec3(.70,.76,.78)*(.4+.7*so),cp*.45);
+  if(uF<.5){float dm=min(X-${LX}.,${PX}.-X);float e=a.a*.0+(1.-smoothstep(.0,2.6,dm+(a.b-.5)*3.+sin(uT*.8+w.y*.3)*.5));col=mix(col,vec3(.62,.68,.69)*(.4+.75*so),e*.55*smoothstep(.35,.75,b.b));}
+  float cp=smoothstep(.74,.92,a.b*.55+c.b*.55)*smoothstep(.45,.8,b.b)*(1.-smoothstep(60.,500.,D));col=mix(col,vec3(.70,.76,.78)*(.4+.7*so),cp*.45);
   vec4 f=nevoa(vWP);gl_FragColor=vec4(limpo(col,vec3(.05,.1,.12))*f.a+f.rgb,1.);}`;
  const mk=f=>new T.ShaderMaterial({uniforms:{...U,...LZ,...u,uF:{value:f}},vertexShader:'varying vec3 vWP;void main(){vWP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vWP,1.);}',fragmentShader:FS});
  ag=[];const g=new T.PlaneGeometry(PX-LX,PZ*6,6,24).rotateX(-Math.PI/2).translate(LX+(PX-LX)/2,NIV,PZ/2),m=mk(0);for(let i=-2;i<=2;i++){const o=new T.Mesh(g,m);o.userData.a=i;cena.add(o);ag.push(o)}

@@ -7,7 +7,7 @@ float ave(float x){float a=min(abs(x-${AVE[0]}.),abs(x-${AVE[1]}.));return min(a
 const COR=`{vec2 w=vWP.xz;vec2 l=vec2(w.x-${PX}.*floor(w.x/${PX}.),w.y-${RUZ}.*floor(w.y/${RUZ}.));float ax=ave(l.x),az=abs(l.y-9.);vec3 c;vec3 n;vec3 o;float gr=rn(w*.13)*.6+rn(w*.51)*.4,fi=rn(w*2.7)*.5+rn(w*7.)*.5;gRg=.9;
  if(vK<.5){// rua: asfalto gasto, remendos, óleo no meio da faixa e pintura descascada
   c=texture(dCor,vec3(w/3.1,17.)).rgb;n=texture(dNor,vec3(w/3.1,17.)).rgb;vec3 c2=texture(dCor,vec3(w/4.3+.3,25.)).rgb;float re=smoothstep(.56,.60,rn(floor(w/vec2(2.7,4.1))*7.1+3.)*step(.12,fract(w.x/2.7))*step(.05,fract(w.y/4.1)));c=mix(c,c2*.85,smoothstep(.42,.66,gr));c=mix(c,vec3(.040,.040,.043),re*.45);n=mix(n,texture(dNor,vec3(w/4.3+.3,25.)).rgb,smoothstep(.42,.66,gr));
-  float na=step(az,5.),nx=step(ax,7.);float fx=nx>.5&&na<.5?l.x:l.y;float lat=nx>.5?abs(abs(ax-2.4)-.0):abs(az-2.);c*=1.-.22*smoothstep(1.3,.2,lat)*(.5+gr);c*=.80+.42*fi*gr+.1;
+  float na=step(az,5.),nx=step(ax,7.);float fx=nx>.5&&na<.5?l.x:l.y;float lat=nx>.5?abs(abs(ax-2.4)-.0):abs(az-2.);c*=1.-.22*(1.-smoothstep(.2,1.3,lat))*(.5+gr);c*=.80+.42*fi*gr+.1;
   float p=0.;if(nx>.5&&az>5.2){// avenida
     float s=step(abs(fract(vWP.x/1.15)-.5),.27);p=max(p,s*step(5.7,az)*step(az,8.5)*step(ax,6.6));p=max(p,step(abs(az-9.9),.2)*step(ax,6.8));if(az>11.)p=max(p,step(ax,.065)*step(fract(l.y/9.),.36));if(az>11.)p=max(p,step(abs(ax-4.75),.05));}
   else if(na>.5&&ax>7.2){float s=step(abs(fract(vWP.z/1.15)-.5),.27);p=max(p,s*step(7.8,ax)*step(ax,10.4)*step(az,4.6));p=max(p,step(abs(ax-11.6),.2)*step(az,4.8));}
@@ -20,7 +20,7 @@ const COR=`{vec2 w=vWP.xz;vec2 l=vec2(w.x-${PX}.*floor(w.x/${PX}.),w.y-${RUZ}.*f
   vec2 q=mat2(.8,.6,-.6,.8)*w;c=texture(dCor,vec3(q/2.3,21.)).rgb;vec3 c2=texture(dCor,vec3(w/5.1,21.)).rgb;c=(c*.6+c2*.6)*(.60+.85*gr)*vec3(.50,.47,.52);c*=mix(vec3(1.),vec3(1.22,1.02,.80),smoothstep(.55,.8,rn(w*.19+4.)));n=texture(dNor,vec3(q/2.3,21.)).rgb;gNr=(n.rg-.5)*2.6;}
  else if(vK<3.5){c=texture(dCor,vec3(w/2.6,22.)).rgb*(.62+.35*gr);n=texture(dNor,vec3(w/2.6,22.)).rgb;gNr=(n.rg-.5)*2.;}
  else{// muro do cais e meio-fio
-  vec2 q=abs(vNw.x)>.5?vWP.zy:vWP.xy;c=texture(dCor,vec3(q/2.4,22.)).rgb*(.55+.35*gr);n=texture(dNor,vec3(q/2.4,22.)).rgb;gNr=(n.rg-.5)*2.;float um=smoothstep(.6,-.9,vWP.y);c*=mix(vec3(1.),vec3(.25,.30,.20),um);gRg=mix(.85,.4,um);}
+  vec2 q=abs(vNw.x)>.5?vWP.zy:vWP.xy;c=texture(dCor,vec3(q/2.4,22.)).rgb*(.55+.35*gr);n=texture(dNor,vec3(q/2.4,22.)).rgb;gNr=(n.rg-.5)*2.;float um=(1.-smoothstep(-.9,.6,vWP.y));c*=mix(vec3(1.),vec3(.25,.30,.20),um);gRg=mix(.85,.4,um);}
  diffuseColor.rgb=c;xAO=1.;}`;
 export const matChao=liga(new T.MeshStandardMaterial(),{k:'diaC',u:TX,vp:'attribute float aK;flat varying float vK;varying vec3 vNw;',v:'vK=aK;vNw=normal;',fp:SEC,cor:COR,rug:'float roughnessFactor=gRg;',nor:'{vec3 nn=normalize(vNw),tg=abs(nn.y)>.7?vec3(1.,0.,0.):normalize(vec3(nn.z,0.,-nn.x)),bt=abs(nn.y)>.7?vec3(0.,0.,-1.):vec3(0.,1.,0.);normal=normalize((viewMatrix*vec4(normalize(nn+tg*gNr.x+bt*gNr.y),0.)).xyz);}'});
 const PE=[];

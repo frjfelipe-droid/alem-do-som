@@ -7,7 +7,7 @@ import {Mal,BUR,TX,OPP,CAM as K} from './predios.js';
 import {fumo} from './fumo.js';
 import {splash} from './agua.js';
 const R=Math.random,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),q=new T.Quaternion(),m4=new T.Matrix4(),s=V(),a=V(),b=V(),q2=new T.Quaternion();
-let mundo,NT=90,tij,vid,cena_,O,nb=0;const PEC=[],SALA=[],FIX=[];export const QB={vezes:0,le:0};
+let mundo,NT=90,tij,vid,cena_,O,nb=0;const PEC=[],SALA=[],FIX=[];export const QB={vezes:0,le:0,ras:0};let an_=null;
 const IMAX=NT+8*26;
 export async function preparaQuebra(o){O=o;cena_=o.cena;NT=o.leve?50:90;await RAPIER.init();mundo=new RAPIER.World({x:0,y:-19,z:0});mundo.timestep=1/60;
  const g=new T.BoxGeometry(1,1,1);{const p=g.attributes.position;}
@@ -48,9 +48,11 @@ let matS;function sala(p,ox,oz,y,px,pz){const al=p.fa.find(f=>f.y>0)?.al||3.6,y0
  for(let i=0;i<22;i++){const x=x0+1+R()*(W-2),z=z0+1+R()*(D-2);if(!longe(x,z,2.4))continue;const w=.4+R()*.6,d=.35+R()*.4,hh=.4+R()*.7;if(i%3){m.cx(x-w,x+w,y0,y0+hh,z-d,z+d,K.madeira,[.9,.66,.42].map(v=>v*(.6+R()*.5)),1.2);if(R()<.4)m.cx(x-w*.7,x+w*.6,y0+hh,y0+hh+.4,z-d*.8,z+d*.7,K.madeira,[.8,.6,.4],1.2)}else{m.cx(x-1,x+1,y0+.72,y0+.78,z-.5,z+.5,K.madeira,[.7,.5,.35],1.2);for(const[A,B]of[[-.9,-.42],[.9,-.42],[-.9,.42],[.9,.42]])m.vg([x+A,y0,z+B],[x+A,y0+.72,z+B],.03,K.metal,fe)}}
  matS??=liga(new T.MeshStandardMaterial({side:T.DoubleSide}),{...OPP,k:'diaS',luz:'{float w=.12;for(int i=0;i<8;i++){if(i>=uNB)break;vec3 d=uBur[i].xyz-vWP;float r2=dot(d,d);w+=3.2*(.4+.6*max(dot(wN,d)*inversesqrt(r2+.01),0.))/(1.6+r2*.16);}reflectedLight.indirectDiffuse=diffuseColor.rgb*(vec3(.50,.62,.80)*min(w,2.6)*.85+vec3(.30,.225,.15));reflectedLight.indirectSpecular*=.25;}'});
  const o=new T.Mesh(m.geo(),matS);o.receiveShadow=true;o.frustumCulled=false;o.position.set(ox,0,oz);const i=QB.vezes%4;if(SALA[i]){cena_.remove(SALA[i]);SALA[i].geometry.dispose()}SALA[i]=o;cena_.add(o)}
-let ac=0;export function passoQuebra(dt,cam){
+// rastro: a poeira que ele carrega sai atrás do corpo, engrossa, espalha e some
+function rastro(dt){if(QB.ras<=0)return;const f=QB.ras/2.6;QB.ras-=dt;a.copy(H.p);a.y+=1;if(!an_){an_=a.clone();return}const L=a.distanceTo(an_);if(L>30||L<.01){an_.copy(a);return}const p=.55+.9*(1-f),n=Math.min(12,Math.floor(L/p));for(let i=1;i<=n;i++){b.copy(an_).lerp(a,i/n*(n*p/L));const an=R()*6.283,r=.12+R()*.55,sx=Math.sin(an)*r,sy=Math.cos(an)*r;fumo(b.x+sx,b.y+sy*.8,b.z+sx*(R()-.5),H.v.x*.10+sx*1.6,.25+sy*1.2+R()*.5,H.v.z*.10+Math.cos(an*1.7)*r*1.6,.26+R()*.34,1.5+R()*1.5,0,(.22+.48*f)*(.75+R()*.4),1.15+R()*.9,1)}if(n)an_.lerp(a,n*p/L)}
+let ac=0;export function passoQuebra(dt,cam){rastro(dt);
  if(atual){const{p,ox,oz}=atual;atual.t+=dt;const x=H.p.x,z=H.p.z;if(!dentro(p,ox,oz,x,z,-.05)&&atual.t>.05){// saiu do outro lado
-   const X=x-ox,Z=z-oz,d=[p.x0-X,X-p.x1,p.z0-Z,Z-p.z1];let k=0;for(let i=1;i<4;i++)if(d[i]>d[k])k=i;const n=[[-1,0],[1,0],[0,-1],[0,1]][k];rombo(p,k<2?(k?p.x1:p.x0)+ox:x,Math.max(1.5,H.p.y+.9),k<2?z:(k===3?p.z1:p.z0)+oz,n,-1,H.sp);atual=null;H.tunel=null;H.t=1.2;H.sp=Math.min(80,H.sp+10)}else if(atual.t>3){atual=null;H.tunel=null}else if(Math.random()<dt*50)fumo(x-H.v.x*.05,H.p.y+R()*2,z-H.v.z*.05,0,.3,0,.5,.8,0,.35,1.6)}
+   const X=x-ox,Z=z-oz,d=[p.x0-X,X-p.x1,p.z0-Z,Z-p.z1];let k=0;for(let i=1;i<4;i++)if(d[i]>d[k])k=i;const n=[[-1,0],[1,0],[0,-1],[0,1]][k];rombo(p,k<2?(k?p.x1:p.x0)+ox:x,Math.max(1.5,H.p.y+.9),k<2?z:(k===3?p.z1:p.z0)+oz,n,-1,H.sp);atual=null;H.tunel=null;H.t=1.2;H.sp=Math.min(80,H.sp+10);QB.ras=2.6;an_=null;O.sujou?.(.16)}else if(atual.t>3){atual=null;H.tunel=null}else if(Math.random()<dt*50)fumo(x-H.v.x*.05,H.p.y+R()*2,z-H.v.z*.05,0,.3,0,.5,.8,0,.35,1.6)}
  for(let i=CRUZ.length-1;i>=0;i--){const c=CRUZ[i];if(c!==atual&&!dentro(c.p,c.ox,c.oz,H.p.x,H.p.z,9)){CRUZ.splice(i,1);if(!CRUZ.some(d=>d.p===c.p))H.den.delete(c.p)}}
  let viv=0;for(const o of PEC)if(o.vi>0)viv++;if(viv){ac=Math.min(ac+dt,.05);while(ac>=1/60){mundo.step();ac-=1/60}}
  let n=0;const C=tij.geometry.attributes.aC.array;const poe=(p,r,h,c,k)=>{tij.setMatrixAt(n,m4.compose(p,r,s.set(...h)));C.set([...c,k],n*4);n++};
