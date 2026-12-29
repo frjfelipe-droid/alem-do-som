@@ -1,6 +1,6 @@
 // o tempo: sol com nuvens, pancada de chuva de vez em quando, e o teto de nuvens que dá para atravessar voando
 import {T,U,GLF,MAIS,cl,mix,suav} from '../../src/base.js';
-import {LZ,L as SOL,NU,NUP} from './luz.js';
+import {LZ,L as SOL,NU,NUP,HR} from './luz.js';
 import {ve} from '../../src/ver.js';
 import {hash} from './planta.js';
 import {fumo} from './fumo.js';
@@ -26,12 +26,12 @@ export function montaTempo(o){({cena,sol}=o);if(o.leve){raio=235;gr=29}LZ.uNuT.v
  cho=new T.Mesh(cg,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{...U,uChuva:{value:0},uVc:{value:new T.Vector3()}},vertexShader:'attribute vec4 s;uniform float uT;uniform vec3 uVc;varying float a;varying vec2 q;void main(){const vec3 C=vec3(34.,26.,34.);vec3 v=vec3(1.6,-15.-5.*s.w,.9);vec3 p=mod(s.xyz*C+v*uT*(.9+.2*s.w)-cameraPosition,C)-C*.5+cameraPosition;vec3 d=(v-uVc)*.026;float l=length(d);d*=min(1.,1.5/max(l,.01));vec3 e=normalize(cross(d,p-cameraPosition)+1e-5);float D=length(p-cameraPosition);q=position.xy;a=smoothstep(.8,3.,D)*(1.-smoothstep(9.,17.,D));p+=d*position.y+e*position.x*(.0035+.0011*D);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',fragmentShader:'uniform float uChuva;uniform vec3 uHz;varying float a;varying vec2 q;void main(){gl_FragColor=vec4(uHz*1.5+.12,a*uChuva*.42*(1.-q.x*q.x)*smoothstep(0.,.3,q.y)*(1.-smoothstep(.6,1.,q.y)));}'}));cho.frustumCulled=false;cho.renderOrder=6;cho.visible=false;cena.add(cho)}
 // 1 chove, 0 abre o sol. Sem ninguém mandar, vem uma pancada de tempos em tempos
 export const chove=q=>{TP.alvo=q;TP.t=0;TP.mao=1};
-const HZ=[.47,.62,.84],HC=[.40,.45,.51],SC=[1.5,1.36,1.16],SH=[.40,.43,.47];let cv=new T.Vector3(),cu=null,dentro=0;
+const HC=[.40,.45,.51],SH=[.40,.43,.47];let cv=new T.Vector3(),cu=null,dentro=0;
 export function passoTempo(dt,dt0,cam,H,jogo){if(jogo){TP.t+=dt0;if(TP.t>(TP.alvo?48:TP.mao?150:95)){TP.alvo=TP.alvo?0:1;TP.t=0;TP.mao=0}}TP.ch+=cl(TP.alvo-TP.ch,-dt0/9,dt0/9);
- const y=cam.position.y,ab=1-suav(NU-6,NU+16,y),c=TP.ch*ab,ce=suav(0,.5,TP.ch)*ab,K=LZ.uNuK.value;TP.cai=suav(.45,1,TP.ch);K.x+=dt*4.2;K.y+=dt*2.1;K.z=mix(.63,.04,suav(0,.6,TP.ch));K.w=mix(.42,.95,TP.ch);LZ.uChu.value=ce;TP.mol=cl(TP.mol+(TP.cai>.1?dt/9*TP.cai:-dt/45),0,1);LZ.uMol.value=TP.mol;
+ const y=cam.position.y,ab=1-suav(NU-6,NU+16,y),c=TP.ch*ab,ce=suav(0,.5,TP.ch)*ab,K=LZ.uNuK.value;TP.cai=suav(.45,1,TP.ch);K.x+=dt*4.2;K.y+=dt*2.1;K.z=mix(HR.nz,.04,suav(0,.6,TP.ch));K.w=mix(.42,.95,TP.ch);LZ.uChu.value=ce;TP.mol=cl(TP.mol+(TP.cai>.1?dt/9*TP.cai:-dt/45),0,1);LZ.uMol.value=TP.mol;
  // luz e ar
  const d=TP.nuv=mix(TP.nuv,densa(cam.position.x,y,cam.position.z),1-Math.exp(-5*dt0));
- U.uHz.value.setRGB(...[0,1,2].map(i=>mix(mix(HZ[i],HC[i],ce),mix([.80,.86,.94][i],[.52,.56,.61][i],TP.ch*.8),d)));U.uSoC.value.setRGB(...[0,1,2].map(i=>mix(SC[i],SH[i],ce)));U.uNeb.value=mix(1,2.1,ce)+d*62;sol.intensity=mix(4.6,.55,ce);cena.environmentIntensity=mix(.95,.80,ce);
+ U.uHz.value.setRGB(...[0,1,2].map(i=>mix(mix(HR.hz[i],HC[i],ce),mix((U.uTar.value?[.95,.62,.42]:[.80,.86,.94])[i],[.52,.56,.61][i],TP.ch*.8),d)));U.uSoC.value.setRGB(...[0,1,2].map(i=>mix(HR.sc[i],SH[i],ce)));U.uNeb.value=mix(HR.neb,2.1,ce)+d*62;sol.intensity=mix(HR.f,.55,ce);cena.environmentIntensity=mix(HR.am,.80,ce);
  // manta e tufos
  deck.position.x=cam.position.x;deck.position.z=cam.position.z;if(!(cont++%4)||cont<3){o1.length=0;const cx=cam.position.x,cz=cam.position.z,X0=Math.floor((cx+K.x)/gr),Z0=Math.floor((cz+K.y)/gr),R=Math.ceil(raio/gr);if(Math.abs(y-NU)<330)for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const gx=X0+i,gz=Z0+j,s=hash(gx,gz,5),x=(gx+.5+(s-.5)*.8)*gr-K.x,z=(gz+.5+(hash(gx,gz,6)-.5)*.8)*gr-K.y,D=Math.hypot(x-cx,z-cz);if(D>raio)continue;const q=suav(K.z,K.z+.30,le(x,z));if(q<.08)continue;for(let k=0;k<(q>.55?2:1);k++){const ta=(13+23*q)*(k?.72:1),yy=NU+(hash(gx,gz,7+k)-.5)*7+k*13*q+2;if(!ve(x,yy,z,ta))continue;o1.push([x,yy,z,ta,hash(gx,gz,9+k),Math.min(1,q*1.5)*.80*suav(raio,raio*.72,D),k?.85:.35,(x-cx)**2+(yy-y)**2+(z-cz)**2])}}
   o1.sort((a,b)=>b[7]-a[7]);if(o1.length>Mt)o1.splice(0,o1.length-Mt);const A=puf.geometry.attributes.a.array,B=puf.geometry.attributes.b.array;o1.forEach((p,i)=>{A.set([p[0],p[1],p[2],p[3]],i*4);B.set([p[4],p[5],p[6],0],i*4)});puf.geometry.instanceCount=o1.length;puf.visible=o1.length>0;puf.geometry.attributes.a.needsUpdate=puf.geometry.attributes.b.needsUpdate=true}

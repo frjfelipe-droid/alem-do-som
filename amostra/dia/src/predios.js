@@ -34,7 +34,7 @@ export const OPP={k:'diaP',u:TX,vp:'attribute vec4 aB;attribute vec3 aT;attribut
 #endif
 `,fp:FP,cor:COR,rug:'float roughnessFactor=gRg;',met:'float metalnessFactor=(vB.x>7.5&&vB.x<8.5)?gVid*.55:0.;if(gVid>.01&&metalnessFactor>.01)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.50,.56),gVid);',
  nor:`{vec3 nn=normalize(vNw),tg=abs(nn.y)>.7?vec3(1.,0.,0.):normalize(vec3(nn.z,0.,-nn.x)),bt=abs(nn.y)>.7?vec3(0.,0.,-1.):vec3(0.,1.,0.);normal=normalize((viewMatrix*vec4(normalize(nn+tg*gNr.x+bt*gNr.y),0.)).xyz);}`,
- luz:'reflectedLight.indirectSpecular*=mix(1.,2.6,gVid*step(vB.x,7.5)+gVid*step(8.5,vB.x));'};
+ luz:'reflectedLight.indirectSpecular*=mix(1.,2.6,gVid*step(vB.x,7.5)+gVid*step(8.5,vB.x));if(gVid>.1){vec3 r=reflect(-wV,wN);r=normalize(vec3(r.x,mix(r.y,uSol.y,.45),r.z));float d=max(dot(r,uSol),0.),sv=solLonge(vWP+wN*.6+uSol*1.5)*sombraNuv(vWP)*(1.-uChu);if(d>.8)reflectedLight.directSpecular+=uSoC*gVid*sv*(pow(d,900.)*9.+pow(d,130.)*mix(.35,1.5,uTar)+pow(d,22.)*.16*uTar);}'};
 export const matP=liga(new T.MeshStandardMaterial({color:0xffffff}),OPP);
 // ---- construtor de malha
 export class Mal{constructor(){this.p=[];this.n=[];this.u=[];this.b=[];this.t=[];this.i=[]}
@@ -58,7 +58,7 @@ function peca(M){const m=new Mal(),h=M.h,W=3,q=(a,b,c,d,n,uv)=>m.q(a,b,c,d,n,uv.
  return m.geo(0)}
 // ---- o que cada prédio tem além das fachadas: telhado, platibanda, cornija, toldos e tralha de cima
 const S0=(s)=>{let n=0;return(a=0,b=1)=>a+(b-a)*hash(s,++n,13)};
-function telhado(m,p,det){const R=S0(p.s),{x0,x1,z0,z1,h}=p,cl=R()<.45?CAM.claro:CAM.bitumen,tr=cl===CAM.claro?[.92,.88,.80].map(v=>v*R(.75,1)):[1.25,1.2,1.2].map(v=>v*R(.7,1.3)),pa=p.k?1.1:.8,ct=p.tc.map(v=>Math.min(1,v*1.25)),L=CAM.reboco,e=.32;
+function telhado(m,p,det){const R=S0(p.s),{x0,x1,z0,z1,h}=p,cl=R()<.45?CAM.claro:CAM.bitumen,ct_=R(.72,1),tr=cl===CAM.claro?[.92,.88,.80].map(v=>v*ct_):[1.2,1.15,1.08].map(v=>v*ct_),pa=p.k?1.1:.8,ct=p.tc.map(v=>Math.min(1,v*1.25)),L=CAM.reboco,e=.32;
  m.q([x0,h,z1],[x1,h,z1],[x1,h,z0],[x0,h,z0],[0,1,0],[x0/4,-z1/4,x1/4,-z1/4,x1/4,-z0/4,x0/4,-z0/4],cl,tr);
  // platibanda
  for(const[a,b,c,d]of[[x0,x1,z0,z0+e],[x0,x1,z1-e,z1],[x0,x0+e,z0+e,z1-e],[x1-e,x1,z0+e,z1-e]])m.cx(a,b,h,h+pa,c,d,L,ct,2.5,0);

@@ -26,7 +26,7 @@ export async function montaRua(cena){planeja();const lixo=new T.Group();await pr
  const g=O.arvoreI.geometry,ma=O.arvoreI.material;niv=[mk(g,ma,40),mk(O.arvoreL,ma,150),mk(copaLonge(g,.15,2.5),ma,900,false)];for(const o of niv){o.setColorAt(0,new T.Color(1,1,1));o.instanceColor.setUsage(T.DynamicDrawUsage);G.add(o)}
  for(const k in PEC){if(k==='sem')continue;const o=O[k+'I']?.geometry||O[k];LOTE[k]=mk(o,O.hidranteI.material,160);G.add(LOTE[k])}LOTE.sem=mk(semaforo(),matP,80);G.add(LOTE.sem);
  // copas para a sombra de longe
- const sg=new T.IcosahedronGeometry(1,1),c=new T.InstancedMesh(sg,new T.MeshBasicMaterial(),ARV.length);ARV.forEach(([x,y,z,r,es],i)=>c.setMatrixAt(i,m4.compose(p.set(x,y+es*.62,z),q.identity(),s.set(es*.36,es*.32,es*.36))));RU.sombra=c}
+ const sg=new T.IcosahedronGeometry(1,1),MA=7,c=new T.InstancedMesh(sg,new T.MeshBasicMaterial(),ARV.length*MA);ARV.forEach(([x,y,z,r,es],i)=>{for(let k=0;k<MA;k++){const a=r+k*2.4,d=es*(k?.24:0)*(.7+.5*Math.sin(k*5.1+i)**2),t=es*(k?.13:.17)*(1+.35*Math.sin(k*3.7+i*1.9));c.setMatrixAt(i*MA+k,m4.compose(p.set(x+Math.sin(a)*d,y+es*(.60+.16*Math.sin(k*2.1+i)),z+Math.cos(a)*d),q.identity(),s.set(t,t*.85,t)))}});RU.sombra=c}
 // ---- desenha só o que aparece, em três detalhes
 const cor=n=>{const g=.50+hash(n,8)*.26,a=hash(n,9);return a<.08?[1.25*g,.95*g,.5*g]:a<.3?[1.05*g,.90*g,.72*g]:[.92*g,.80*g,.80*g]};
 export function andaRua(dt,cam,t){const C=cam.position,ia=Math.round((C.x-165)/PX),ib=Math.round((C.z-PZ/2)/PZ),N=[0,0,0];

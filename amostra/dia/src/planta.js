@@ -1,7 +1,7 @@
 // planta da cidade de dia: uma ilha entre rios que se repete sem emenda. Só contas, sem desenho (também usada por luz.mjs)
 export const PX=560,PZ=420,LX=330,RUZ=84,NIV=-1.25;// período em x e z; largura da ilha; passo das ruas; nível da água
 export const AVE=[45,125,206,286],COL=[56,137,218],LAR=57,Z0=18,COM=66;// centros das avenidas (z livre); começo e largura das quadras; quadra em z
-export const SOL=(v=>{const l=Math.hypot(...v);return v.map(x=>x/l)})([-.56,.80,.42]);
+const un=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};export const SOL=un([-.56,.80,.42]),SOLT=un([-.20,.195,.96]);// sol do dia e do fim de tarde (baixo, quase no fim da avenida)
 export const hash=(a,b=0,c=0)=>{let h=(a*374761393+b*668265263+c*2147483647)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;h=Math.imul(h,2246822519);return((h^(h>>>13))>>>0)/4294967296};
 const sorte=s=>{let n=0;return(a=0,b=1)=>a+(b-a)*hash(s,++n,7)};
 export const NOMES=['verm','creme','escuro','ferro','verde','pedra','amar','grade','vidro','lojaA','lojaB','porta','rolo','cega','cegaB'];
@@ -38,4 +38,5 @@ export const noRio=x=>dob(x,PX)>LX;
 // altura do chão (rua 0, calçada e parque .16)
 export function chaoCidade(x,z){const X=dob(x,PX),Z=dob(z,RUZ);if(X>LX)return NIV;if(X<34||X>297)return .16;for(const a of AVE)if(Math.abs(X-a)<7)return 0;return Math.abs(Z-9)<5?0:.16}
 // prédios perto de um ponto
-export function vizinhos(x,z){const ix=Math.floor(x/PX),X=x-ix*PX,iz=Math.floor(z/PZ),Z=z-iz*PZ,r=[];const c=Math.round((X-84.5)/81),j=Math.round((Z-51)/RUZ);for(let a=c-1;a<=c+1;a++){if(a<0||a>2)continue;for(let b=j-1;b<=j+1;b++){const w=((b%5)+5)%5,oz=(iz+Math.floor(b/5))*PZ;for(const p of GRU[a+w*3])r.push([p,ix*PX,oz])}}return r}
+const VIZ=new Map();// guarda a lista de cada quadra: as contas de colisão não criam nada a cada passo
+export function vizinhos(x,z){const ix=Math.floor(x/PX),X=x-ix*PX,iz=Math.floor(z/PZ),Z=z-iz*PZ;const c=Math.round((X-84.5)/81),j=Math.round((Z-51)/RUZ),ch=((ix+512)*1024+iz+512)*256+(c+2)*16+j+2;const ja=VIZ.get(ch);if(ja)return ja;const r=[];if(VIZ.size>600)VIZ.clear();VIZ.set(ch,r);for(let a=c-1;a<=c+1;a++){if(a<0||a>2)continue;for(let b=j-1;b<=j+1;b++){const w=((b%5)+5)%5,oz=(iz+Math.floor(b/5))*PZ;for(const p of GRU[a+w*3])r.push([p,ix*PX,oz])}}return r}
