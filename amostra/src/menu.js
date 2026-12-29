@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {H,E,CAM} from './heroi.js';
 import {U} from './base.js';
-import {HIST,NCF,NC1,NC2,NC3,salvo,poeH} from './historia.js';
+import {HIST,NCF,NC1,NC2,NC3,NC4,salvo,poeH} from './historia.js';
 import {som} from './som.js';
 const $=i=>document.getElementById(i),cl=(x,a,b)=>Math.min(b,Math.max(a,x)),cb=document.body.classList;
 export const MENU={on:0,pausa:0};
@@ -29,7 +29,7 @@ export const cenaMenu=()=>{const b=HIST.P.ini;MENU.on=1;neve.visible=true;poeH(b
 export function saiCena(livre){document.activeElement?.blur?.();MENU.on=0;neve.visible=false;H.cam=H.pose=null;H.neb=0;if(H.est==='livre')H.est='chao';if(livre){poeH(30,.16,8,Math.PI/2);som.clima(0)}}
 export const antesMenu=()=>{if(MENU.on)E.x=E.y=E.pula=E.voa=E.desce=E.golpe=0};
 // ---- telas
-const cap=f=>f>=NC3?'5: Meio-Dia':f>=NC2?'4: O Vale Calado':f>=NC1?'3: A Primeira Noite':f>=NCF?'2: A Fazenda':'1: O Evento';
+const cap=f=>f>=NC4?'6: O Último Voo':f>=NC3?'5: Meio-Dia':f>=NC2?'4: O Vale Calado':f>=NC1?'3: A Primeira Noite':f>=NCF?'2: A Fazenda':'1: O Evento';
 const tela=n=>{confirma=0;for(const t of document.querySelectorAll('#fx nav'))t.hidden=t.id!==n;lista()};
 export function lista(){const s=salvo()>0,p=MENU.pausa;$('volta').hidden=!p;$('sai').hidden=!p;$('con').hidden=p||!s;$('con').querySelector('small').textContent='Capítulo '+cap(salvo());$('vai').hidden=!!p;$('pas').hidden=!!p;$('vai').textContent=confirma?'Apagar e recomeçar?':s?'Novo jogo':'Jogar';$('vai').classList.toggle('av',!!confirma)}
 export const abreMenu=()=>{tela('men_');$('ini').classList.remove('fora')};

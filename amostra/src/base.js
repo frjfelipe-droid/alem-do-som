@@ -18,7 +18,7 @@ export async function foto(u,srgb,flip=false){const bl=await baixa(u,'blob'),im=
 export const POSTES=[];{const o=RUA-PASSEIO+.55;
  for(const s of[-1,1]){for(let i=0;i<3;i++)POSTES.push({x:s*o,z:RUA+4+i*19+(s>0?6:0),r:s>0?-1:1,e:0});for(let i=0;i<3;i++)POSTES.push({x:RUA+7+i*25-(s>0?5:0),z:s*o,r:s>0?-1:1,e:1})}}
 export const ALTP=5.15;
-export const U={uT:{value:0},uLuz:{value:null},uRef:{value:null},uRefK:{value:0},uRes:{value:new T.Vector2(1,1)},uCor:{value:null},uNor:{value:null},uOrm:{value:null},uHer:{value:new T.Vector3(0,-99,0)},uPul:{value:0},uCo:{value:null},uNeb:{value:1},uPas:{value:6},uApg:{value:new T.Vector4(0,0,0,0)},uVol:{value:-20},
+export const U={uT:{value:0},uFil:{value:0},uViv:{value:1},uOur:{value:0},uLad:{value:1},uCon:{value:new T.Vector3()},uChv:{value:new T.Vector3()},uLuz:{value:null},uRef:{value:null},uRefK:{value:0},uRes:{value:new T.Vector2(1,1)},uCor:{value:null},uNor:{value:null},uOrm:{value:null},uHer:{value:new T.Vector3(0,-99,0)},uPul:{value:0},uCo:{value:null},uNeb:{value:1},uPas:{value:6},uApg:{value:new T.Vector4(0,0,0,0)},uVol:{value:-20},
  // outros lugares: uDia 0 cidade à noite, 1 universidade, 2 espaço, 3 vale, 4 cidade de dia, 5 deserto. uPt/uPc: duas luzes soltas (posição, brilho no ar; cor). uSal: luz do teto do salão. uEng: o salão sendo engolido
  uDia:{value:0},uSol:{value:new T.Vector3(0,1,0)},uSoC:{value:new T.Color(1,.7,.4)},uHz:{value:new T.Color(.5,.4,.3)},uZe:{value:new T.Color(.1,.2,.4)},uPt:{value:[new T.Vector4(0,-99,0,0),new T.Vector4(0,-99,0,0)]},uPc:{value:[new T.Color(0,0,0),new T.Color(0,0,0)]},uSal:{value:new T.Color(0,0,0)},uEng:{value:0},uNev:{value:0},uCra:{value:[new T.Vector4(0,0,0,0),new T.Vector4(0,0,0,0)]}};
 export const LUG={filme:{value:0},n:0,perto:null,chao:null,assento:null};// lugar em que o herói está
@@ -37,7 +37,7 @@ const LC=new Float32Array(PX*PZ*3);
 export function derrama(x,z,nx,nz,r,cor){const x0=Math.floor(x),z0=Math.floor(z),R=Math.ceil(r);for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const dx=x0+i+.5-x,dz=z0+j+.5-z,d=Math.hypot(dx,dz);if(d>r)continue;const fr=nx||nz?suav(-1.1,.5,dx*nx+dz*nz):1,k=(1-d/r)**2/(1+d*d*.10)*fr;if(k<=0)continue;const o=((((z0+j)%PZ)+PZ)%PZ*PX+(((x0+i)%PX)+PX)%PX)*3;LC[o]+=cor[0]*k;LC[o+1]+=cor[1]*k;LC[o+2]+=cor[2]*k}}
 export function coresProntas(){const D=new Uint8Array(PX*PZ*4);for(let i=0;i<PX*PZ;i++){for(let e=0;e<3;e++)D[i*4+e]=Math.min(255,Math.sqrt(Math.min(LC[i*3+e],4)/4)*255);D[i*4+3]=255}const t=new T.DataTexture(D,PX,PZ);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;U.uCo.value=t}
 export const GLV='varying vec3 vWP;',GLVF='vWP=(modelMatrix*QQ vec4(transformed,1.)).xyz;';
-export const GLF=APG+`varying vec3 vWP;uniform highp sampler3D uLuz;uniform sampler2D uCo;uniform float uT,uPul,uNeb,uPas,uDia,uNev;uniform vec3 uHer,uSol,uSoC,uHz,uZe,uSal;uniform vec4 uPt[2];uniform vec3 uPc[2];
+export const GLF=APG+`varying vec3 vWP;uniform float uFil,uLad,uViv,uOur;uniform vec3 uCon,uChv;uniform highp sampler3D uLuz;uniform sampler2D uCo;uniform float uT,uPul,uNeb,uPas,uDia,uNev;uniform vec3 uHer,uSol,uSoC,uHz,uZe,uSal;uniform vec4 uPt[2];uniform vec3 uPc[2];
 float salao(vec3 p){if(uDia>1.5)return 0.;return smoothstep(20.3,19.7,abs(p.x))*smoothstep(.3,-.3,p.z)*smoothstep(-46.3,-45.7,p.z)*smoothstep(14.2,13.6,p.y);}
 const vec3 CPOSTE=vec3(1.,.665,.36);
 float hs(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}

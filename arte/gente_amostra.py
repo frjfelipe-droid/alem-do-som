@@ -15,5 +15,8 @@ r("(len(BON),15)","(len(BON),23)");r("np.eye(15)[13]","np.eye(23)[21]");r("np.ey
 r("    def m(n):\n        if n in M","    alvoD={}\n    def m(n):\n        if n in M")
 a=s.index("    JG=[[0,.98,0]");b=s.index("\n",a)
 s=s[:a]+"    JG=[jj('upperleg01.L')]+[jj(n) for n in('spine04','spine02','neck01','head')]+[jj(f'{n}.{q}') for q in'LR' for n in('clavicle','upperarm01','lowerarm01','wrist')]+[jj(f'{n}.{q}') for q in'LR' for n in('upperleg01','lowerleg01','foot','toe1-1')]+[jj('eye.L'),jj('eye.R')];JG[0]=[0,JG[13][1]+.02,JG[13][2]]"+s[b:]
-r("for n,(im,q) in tex.items():","for n,(im,q) in tex.items():\n        if nome!='fant':im=cv2.resize(im,(im.shape[1]//2,im.shape[0]//2),interpolation=3)\n        ")
+r("for n,(im,q) in tex.items():","for n,(im,q) in tex.items():\n        if nome!='fant':im=im if n=='pele' and nome in PRINC else cv2.resize(im,(im.shape[1]//2,im.shape[0]//2),interpolation=3)\n        ")
+# cabeça = pescoço e cabeça (ossos 3 e 4): é ela que tem as expressões e a pele em tamanho inteiro
+r("WG[q[0]][:,2].min()>.02","WG[q[0]][:,3:5].sum(1).min()>.02")
+PRINC={'davi','livia','marina','augusto','helena','zangao','rui','marlene','tiao','caio','zefa','nilo','crianca'}
 exec(compile(s,'gente_amostra','exec'))

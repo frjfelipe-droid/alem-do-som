@@ -8,6 +8,8 @@ import {ESP,BUR,LEN,matLen,matBur,poeBur,FOGO,PED_,PLA_,DES,ECOS} from './espaco
 import {limpaVale} from './cap3.js';
 import {limpaFazenda} from './fazenda.js';
 import {limpaFinal} from './final.js';
+import {limpaMeteoro} from './meteoro.js';
+import {limpaNoite} from './sacrificio.js';
 import {VA,BUR as BUM} from './vale.js';
 import {abreBuraco,brasa} from './sitio.js';
 import {HIST,ate,espera,AT,ator,poe,cabeca,filme,jogo,plano,perto,cabH,ombro,fala,escolha,meta,radio,poeH,F_,cel,plat,tempo,he,cam,cena,solta,ondaEm,cadaQuadro,corta,trocaHeroi} from './historia.js';
@@ -19,7 +21,7 @@ export async function preparaEvento(o){lugar=o.lugar;fant=he;davi=await ator('da
 // luz solta: índice, posição, cor, brilho no ar
 export const luz=(i,x,y,z,c,k=1,ar=0)=>{U.uPt.value[i].set(x,y,z,ar);U.uPc.value[i].setRGB(c[0]*k,c[1]*k,c[2]*k)};
 export const apaga=i=>luz(i,0,-99,0,[0,0,0],0,0);
-export function limpaEvento(){if(!lugar)return;limpaVale();limpaFazenda();limpaFinal();seguem=0;HIST.guia=HIST.acao=null;H.cam=H.livre=H.pose=null;H.v.set(0,0,0);H.civil=H.lento=H.neb=0;cl_.remove('civil','solto','voa_');trocaHeroi(fant);he.raiz.visible=true;he.R1=null;if(H.est==='livre')H.est='ar';apaga(0);apaga(1);U.uEng.value=0;U.uSal.value.setRGB(0,0,0);if(CACO)CACO.visible=false;BUR.visible=LEN.visible=FOGO.visible=PED_.visible=PLA_.visible=false;for(const e of ECOS)e.visible=false;DES.length=0;ESP.uTu.value=ESP.uSai.value=ESP.uNv.value=0;ESP.uBu.value.w=ESP.uTe.value.w=0;for(const o of EXT){o.mov=o.anda_=o.rota=null;o.fala=0}for(const n of['livia','marina','rui','caio','zangao'])if(AT[n]){AT[n].mov=AT[n].anda_=AT[n].olho=null;AT[n].preso=0;AT[n].tr=7;AT[n].raiz.rotation.set(0,0,0)}if(AT.zangao)AT.zangao.pk.visible=true;CAM.treme=0;if(LUG.n||LUG.dia)lugar(0)}
+export function limpaEvento(){if(!lugar)return;limpaVale();limpaFazenda();limpaFinal();limpaMeteoro();limpaNoite();seguem=0;HIST.guia=HIST.acao=null;H.cam=H.livre=H.pose=null;H.v.set(0,0,0);H.civil=H.lento=H.neb=0;cl_.remove('civil','solto','voa_');trocaHeroi(fant);he.raiz.visible=true;he.R1=null;if(H.est==='livre')H.est='ar';apaga(0);apaga(1);U.uEng.value=0;U.uSal.value.setRGB(0,0,0);if(CACO)CACO.visible=false;BUR.visible=LEN.visible=FOGO.visible=PED_.visible=PLA_.visible=false;for(const e of ECOS)e.visible=false;DES.length=0;ESP.uTu.value=ESP.uSai.value=ESP.uNv.value=0;ESP.uBu.value.w=ESP.uTe.value.w=0;for(const o of EXT){o.mov=o.anda_=o.rota=null;o.fala=0}for(const n of['livia','marina','rui','caio','zangao'])if(AT[n]){AT[n].mov=AT[n].anda_=AT[n].olho=null;AT[n].preso=0;AT[n].tr=7;AT[n].raiz.rotation.set(0,0,0)}if(AT.zangao)AT.zangao.pk.visible=true;CAM.treme=0;if(LUG.n||LUG.dia)lugar(0)}
 // monta a universidade: tarde inteira, ou a noite em que o salão já não existe
 export function campus(h){const n=h==='noite';lugar(1,h);C.sal.visible=!n;C.maq.scale.setScalar(1);C.maq.visible=true;C.viga.visible=false;C.gira=1;C.nu.scale.setScalar(.8);C.nu.material.uniforms.k.value=.5;U.uEng.value=0;cratera(1,n?1:0);cratera(0,0);BRASA.value=0;atualizaCaixas();U.uSal.value.setRGB(...(n?[0,0,0]:[.95,.98,1.05]));if(!n)luz(0,MAQ.x,MAQ.y,MAQ.z,OURO,4,.03);else apaga(0);apaga(1)}
 export const civil=()=>{trocaHeroi(davi);he.raiz.visible=true;H.civil=1;cl_.add('civil')};
@@ -54,7 +56,7 @@ export function passoDes(dt){const Z=H.S.z||0;for(const o of DES){o.p.z+=DES.vel
   if(!HIST.filme&&!o.k&&Math.abs(o.p.z-Z)<1.2){t3.copy(H.p);t3.y+=.9;const d=Math.hypot(o.p.x-t3.x,o.p.y-t3.y);if(d<o.s*.85+.42){o.k=1;H.dor=.5;H.S.vx+=(t3.x-o.p.x)/Math.max(d,.2)*9;H.S.vy+=(t3.y-o.p.y)/Math.max(d,.2)*9;CAM.treme+=.05;som.golpe(.7,0);H.bat=(H.bat||0)+1;for(let i=0;i<14;i++)solta(o.p.x,o.p.y,o.p.z,R(-5,5),R(-5,5),R(4,16),R(.06,.2),.6,.7,.2,i%3?0:6)}else if(d<o.s+1.3)som.vento(.5)}}PED_.instanceMatrix.needsUpdate=PLA_.instanceMatrix.needsUpdate=true}
 const VOZ=[['Caio','Achei que você tinha dormido na biblioteca de novo.'],['Marina','Curiosidade boa é a que volta para casa inteira.'],['Rui','Toda a energia, em um único ponto.'],['Caio','Segura a minha mão!'],['Lívia','Davi! Se você estiver me ouvindo, segue a minha voz.']];
 // luz do sol e da Terra no espaço
-const TERRA=V();const terraEm=(x,y,z,r)=>{TERRA.set(x,y,z);ESP.uTe.value.w=r};const atualizaTerra=()=>{const v=ESP.uTe.value;v.x=TERRA.x-cam.position.x;v.y=TERRA.y-cam.position.y;v.z=TERRA.z-cam.position.z};
+const TERRA=V();export const terraEm=(x,y,z,r)=>{TERRA.set(x,y,z);ESP.uTe.value.w=r};export const atualizaTerra=()=>{const v=ESP.uTe.value;v.x=TERRA.x-cam.position.x;v.y=TERRA.y-cam.position.y;v.z=TERRA.z-cam.position.z};
 const eixoBur=new T.Matrix3().setFromMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(.30,0,-.32)));
 export const EVENTO=[
 // ---------- 1. a universidade

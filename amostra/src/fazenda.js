@@ -12,8 +12,8 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),t1=V(),t2=V(),q1=new T.Quaternion(),
 const G=(x,z,y=0)=>V(x,VA.chao(x,z)+y,z),longe=(x,z)=>Math.hypot(H.p.x-x,H.p.z-z),ve=(o,f)=>{o.olho=typeof f==='function'?f:()=>f},vira=(o,p)=>{o.rumo=Math.atan2(p.x-o.raiz.position.x,p.z-o.raiz.position.z)},leg=t=>$('leg').textContent=t,rumoA=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
 // o vale antes do Zangão: sem mel, sem torres, sem colmeia
 const semMel=v=>{for(const o of[VA.torres,VA.canos,VA.colmeia,VA.tampa])if(o)o.visible=!v};
-const sitio=h=>{if(LUG.n!==3||LUG.h!==h)HIST.lugar(3,h);VA.mudo=0;semMel(1)};
-const casal=async()=>{const[a,e]=await Promise.all([ator('augusto'),ator('helena')]);e.raiz.scale.setScalar(.90);a.nuca=.22;for(const o of[a,e]){o.semPe=0;o.preso=0;o.mov=null;o.tr=7;o.raiz.rotation.set(0,0,0)}return{a,e}};
+export const sitio=h=>{if(LUG.n!==3||LUG.h!==h)HIST.lugar(3,h);VA.mudo=0;semMel(1)};
+export const casal=async()=>{const[a,e]=await Promise.all([ator('augusto'),ator('helena')]);e.raiz.scale.setScalar(.90);a.nuca=.22;for(const o of[a,e]){o.semPe=0;o.preso=0;o.mov=null;o.tr=7;o.raiz.rotation.set(0,0,0)}return{a,e}};
 const some=o=>{if(o){o.raiz.visible=false;o.mov=o.anda_=null}};
 // objetos soltos das cenas
 const O={};const obj=(n,k=n)=>{const o=O[k]||(O[k]=objF(n));if(!o.parent)VA.g.add(o);o.visible=true;return o};

@@ -224,7 +224,7 @@ def pessoa(nome):
     tex['pele']=(AT,84)
     # olhos e dentes
     e=Peca(*(lambda r:(r[0],r[1],r[2],r[3],r[4],'olho'))((lambda P=None:(lambda pvv,rw,p:(lbs(pvv,np.tile(HE,(len(pvv),1)),M),[np.zeros((len(pvv),3))]*len(mo),np.where((pvv[:,0]>0)[:,None],np.eye(15)[13],np.eye(15)[14]),[q for q in faces(p) if not(p['uvs'].reshape(-1,2)[q[1]][:,0].min()>.86 and p['uvs'].reshape(-1,2)[q[1]][:,1].max()<.14)],p['uvs']))(*proxy('proxies/eyes_high-poly.pack',v),pack('proxies/eyes_high-poly.pack')[1]))()))
-    te=cv2.resize(le(CAT[o['olho']]['material']['diffuse']),(512,512),interpolation=3);tt=cv2.resize(le(CAT['teeth_base']['material']['diffuse']),(256,256),interpolation=3);tt=np.clip(tt*np.array([.70,.76,.80]),0,255).astype('uint8');T2=np.zeros((512,768,3),'uint8');T2[:,:512]=te;T2[:256,512:]=tt;e.uv=np.c_[e.uv[:,0]*2/3,1-e.uv[:,1]];td.uv=np.c_[2/3+td.uv[:,0]/3,(1-td.uv[:,1])*.5];tex['olho']=(T2,84)
+    te=cv2.resize(le(CAT[o['olho']]['material']['diffuse']),(512,512),interpolation=3);tt=cv2.resize(le(CAT['teeth_base']['material']['diffuse']),(256,256),interpolation=3);tt=tt.astype(float);gm=np.clip((tt[...,2]/np.maximum(tt[...,1],1)-1.55)/.5,0,1)[...,None];tt=np.array([176,196,204])*np.clip(lum(tt)[...,None]/190,.86,1.05)*(1-gm)+tt*gm*.8;tt=np.clip(cv2.GaussianBlur(tt,(0,0),.7),0,255).astype('uint8');T2=np.zeros((512,768,3),'uint8');T2[:,:512]=te;T2[:256,512:]=tt;e.uv=np.c_[e.uv[:,0]*2/3,1-e.uv[:,1]];td.uv=np.c_[2/3+td.uv[:,0]/3,(1-td.uv[:,1])*.5];tex['olho']=(T2,84)
     # fios: cabelo, sobrancelha, cílios, barba
     td=menos(td,.22)
     FI=[];CR=[];TF=np.zeros((1024,1024,4),'uint8');cc=elenco.COR[o['cor']]
