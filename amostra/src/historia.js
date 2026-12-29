@@ -2,7 +2,7 @@
 import {T,U,LUG,BX,BZ,cl,mix,suav,volta} from './base.js';
 import {H,E,CAM,chaoEm} from './heroi.js';
 import {GR,PRACAS} from './cidade.js';
-import {boneco,PAI} from './gente.js';
+import {boneco,PAI,dobra} from './gente.js';
 import {PED,EXTRA,assusta,distante} from './vida.js';
 import {HF,VESPAS,TIROS,TEMPO,chama,some,limpa,vivas,explode,passoVespas,peca} from './vespa.js';
 import {som} from './som.js';
@@ -19,20 +19,21 @@ const ate=f=>new Promise((ok,no)=>{const g=geracao;fila.push(()=>{if(g!==geracao
 const espera=s=>{const t=tempo+s;return ate(()=>tempo>=t||HIST.filme&&pula)};
 // ---- atores
 const AT={};async function ator(n,modelo=n){const g=geracao;if(!AT[n]){const o=await boneco(modelo);o.raiz.visible=false;cena.add(o.raiz);distante(o);AT[n]=Object.assign(o,{A:{parado:1},rumo:0,fala:0,g:0,R0:{},anda_:null,tr:7,ft:Math.random()*9})}await 0;if(g!==geracao)throw new Parou();return AT[n]}
-const poe=(o,x,z,rumo=0,y)=>{o.raiz.position.set(x,y??chaoEm(x,z,3).h,z);o.rumo=rumo;o.raiz.visible=true;o.anda_=null;o.A={parado:1};o.R0={};o.olho=null;o.solta();o.preso=0};
+const poe=(o,x,z,rumo=0,y)=>{const p=o.raiz.position,sa=!o.raiz.visible||o.preso||Math.hypot(p.x-x,p.z-z)>.4;p.set(x,y??chaoEm(x,z,3).h,z);if(sa){o.corte();o.rv=rumo}o.cg=null;o.rumo=rumo;o.raiz.visible=true;o.anda_=null;o.A={parado:1};o.R0={};o.olho=null;o.solta();o.preso=0};
 const cabeca=(o,v=V())=>o.B[4].getWorldPosition(v).add(t2.set(0,.07,0));
 function passoAtores(dt){for(const n in AT){const o=AT[n];if(!o.raiz.visible)continue;const r=o.raiz;let rit=0,A=o.A;
-  if(o.anda_){const d=t1.set(o.anda_[0]-r.position.x,0,o.anda_[1]-r.position.z),l=d.length(),v=o.anda_[2];if(l<.12)o.anda_=null;else{d.multiplyScalar(1/l);r.position.addScaledVector(d,Math.min(l,v*dt));r.position.y=mix(r.position.y,chaoEm(r.position.x,r.position.z,r.position.y+.5).h,1-Math.exp(-12*dt));o.rumo+=volta(Math.atan2(d.x,d.z)-o.rumo,6.2832)*(1-Math.exp(-8*dt));A=v>2.2?{trota:1}:{anda:1};rit=v/(v>2.2?2.66:1.41)}}
-  if(!o.preso)r.rotation.set(0,o.rumo,0);let tx=0,ty=0;if(o.olho){const p=typeof o.olho==='function'?o.olho():o.olho;cabeca(o,t1);tx=cl(volta(Math.atan2(p.x-t1.x,p.z-t1.z)-o.rumo,6.2832),-1.1,1.1);ty=cl(Math.atan2(p.y-t1.y,Math.hypot(p.x-t1.x,p.z-t1.z)),-.5,.9)}const k=1-Math.exp(-6*dt);o.ox=mix(o.ox,tx*.8,k);o.oy=mix(o.oy,-ty*.85-(o.nuca||0),k);o.lx=cl(tx-o.ox,-.4,.4);o.ly=cl(ty+o.oy,-.25,.28);
+  if(o.anda_){const d=t1.set(o.anda_[0]-r.position.x,0,o.anda_[1]-r.position.z),l=d.length(),v=o.anda_[2]*(o.anda_[2]>2.2?1:cl(l/.55,.42,1));if(l<.12)o.anda_=null;else{d.multiplyScalar(1/l);r.position.addScaledVector(d,Math.min(l,v*dt));r.position.y=mix(r.position.y,chaoEm(r.position.x,r.position.z,r.position.y+.5).h,1-Math.exp(-12*dt));o.rumo+=volta(Math.atan2(d.x,d.z)-o.rumo,6.2832)*(1-Math.exp(-8*dt));A=v>2.2?{trota:1}:{anda:1};rit=v/(v>2.2?2.66:1.41)}if(!o.anda_&&o.chega!=null){o.rumo=o.chega;o.chega=null}}
+  if(o.rv==null||o.novo||o.anda_)o.rv=o.rumo;else o.rv+=volta(o.rumo-o.rv,6.2832)*(1-Math.exp(-6.5*dt));if(!o.preso)r.rotation.set(0,o.rv,0);let tx=0,ty=0;if(o.olho){const p=typeof o.olho==='function'?o.olho():o.olho;cabeca(o,t1);tx=cl(volta(Math.atan2(p.x-t1.x,p.z-t1.z)-o.rv,6.2832),-1.1,1.1);ty=cl(Math.atan2(p.y-t1.y,Math.hypot(p.x-t1.x,p.z-t1.z)),-.5,.9)}const k=o.novo?1:1-Math.exp(-6*dt);o.novo=0;o.ox=mix(o.ox,tx*.8,k);o.oy=mix(o.oy,-ty*.85-(o.nuca||0),k);o.lx=cl(tx-o.ox,-.4,.4);o.ly=cl(ty+o.oy,-.25,.28);
   o.anima(dt,A,rit,o.tr);o.g=mix(o.g,o.fala?1:0,1-Math.exp(-5*dt));if(o.fala)o.ft+=dt;gesto(o,dt);if(o.mov)o.mov(o,dt);const R=o.R={...o.R0};if(o.fala)R.boca=boca(o.ft);o.rosto(dt);if(!o.preso&&!o.semPe)o.pisa(dt,null,o.anda_&&o.anda_[2]>2.2?.0001:1);else o.solta()}}
 const boca=f=>Math.max(0,.26+.30*Math.sin(f*13)+.20*Math.sin(f*21.7)+.1*Math.sin(f*5.1));
 function gesto(o){const g=o.g;if(g<.01||o.preso)return;const f=o.ft;o.mais({10:[-.26*g,0,-.08*g],11:[(-.85+.20*Math.sin(f*2.9)+.12*Math.sin(f*5.3))*g,-.25*Math.sin(f*2.1)*g,0],12:[.2*Math.sin(f*4.1)*g,.3*Math.sin(f*2.7)*g,0],4:[.05*Math.sin(f*2.3)*g,.05*Math.sin(f*1.3)*g,0]})}
 // ---- filme
-const filme=()=>{if(!HIST.filme){mistura=1;mp.copy(cam.position);mq.copy(cam.quaternion);mf=cam.fov}HIST.filme=1;pula=0;document.body.classList.add('filme');H.semMarca=1;H.semDano=1;$('obj').textContent='';if(H.est==='chao')H.v.set(0,0,0);H.vida=100;for(const o of PED)o.longe=1};
+const filme=()=>{if(!HIST.filme){mistura=1;mp.copy(cam.position);mq.copy(cam.quaternion);mf=cam.fov}HIST.filme=1;pula=0;document.body.classList.add('filme');H.semMarca=1;H.semDano=1;$('obj').textContent='';if(H.est==='chao'){const v=Math.hypot(H.v.x,H.v.z);H.v.multiplyScalar(v>2.4?2.4/v:1)}H.vida=100;for(const o of PED)o.longe=1};
 const jogo=()=>{if(HIST.filme){mistura=1;mp.copy(cam.position);mq.copy(cam.quaternion);mf=cam.fov}HIST.filme=0;pula=0;plano_=null;document.body.classList.remove('filme');$('leg').textContent='';$('quem').textContent='';H.semMarca=0;H.semDano=0;CAM.dd=null;CAM.ini=0;TEMPO.k=1;for(const n in AT)AT[n].fala=0;he.fala_=0};
 // plano: câmera de a até b em d segundos, olhando de o até p
 const pega=v=>typeof v==='function'?v():v;
-const plano=(a,b,o,p,d=6,f=42,sl=0)=>{plano_={a,b:b||a,o,p:p||o,d,f,t:0,sl}};
+// num corte, o herói que acabou de pousar já aparece de pé
+const plano=(a,b,o,p,d=6,f=42,sl=0)=>{if(H.est==='chao'&&!H.leva&&mistura<=0&&(Math.abs(H.arf)>.2||Math.abs(H.rol)>.2||(he.w.turbo||0)+(he.w.voa||0)+(he.w.plana||0)>.2)){he.corte();H.arf=H.rol=H.giro=H.tur=0}plano_={a,b:b||a,o,p:p||o,d,f,t:0,sl}};
 const perto=(o,l=1.05,an=.45,f=30,d=7,y=0)=>{const c=o===he?cabH():cabeca(o),r=(o===he?H.rumo:o.rumo)+an,r2=r+.10;plano(V(c.x+Math.sin(r)*l,c.y+.02+y,c.z+Math.cos(r)*l),V(c.x+Math.sin(r2)*l*.92,c.y+.02+y,c.z+Math.cos(r2)*l*.92),()=>(o===he?cabH(t1):cabeca(o,t1)),null,d,f)};
 const cabH=(v=V())=>he.B[4].getWorldPosition(v).add(t2.set(0,.07,0));
 // dois em quadro, por cima do ombro de quem ouve
@@ -40,8 +41,8 @@ const ombro=(o,de,lado=1,f=34,d=7)=>{const c=o===he?cabH():cabeca(o),e=de===he?c
 async function fala(o,nome,tx,d){for(const n in AT)AT[n].fala=0;he.fala_=0;if(o)o===he?he.fala_=1:o.fala=1;$('quem').textContent=nome;$('leg').textContent=tx;HIST.log.push(nome+': '+tx);toque=0;const fim=tempo+(d||Math.max(1.9,tx.length*.062+.9)),ini=tempo;await ate(()=>tempo>fim||pula||toque&&tempo>ini+.25);if(o)o===he?he.fala_=0:o.fala=0;$('leg').textContent='';$('quem').textContent='';await espera(.12)}
 async function escolha(L){$('quem').textContent='Davi';const c=$('esc');c.innerHTML='';let r=-1;L.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();r=i};c.append(b)});HIST.escolhe=i=>r=i;await ate(()=>r>=0||pula);c.innerHTML='';HIST.escolhe=null;$('quem').textContent='';return Math.max(0,r)}
 // ---- textos pequenos no canto: objetivo e rádio
-const meta=(tx,alvo=null)=>{$('obj').textContent=tx;HIST.alvo=alvo};
-const radio=(quem,tx,d)=>{$('rad').textContent=quem+': '+tx;rad=tempo+(d||tx.length*.07+2);HIST.log.push('(rádio) '+quem+': '+tx)};
+let ma_='';const meta=(tx,alvo=null)=>{const k=tx.replace(/[\d:]+/g,'');if(k&&k!==ma_)som.sinal();ma_=k;$('obj').textContent=tx;HIST.alvo=alvo};
+const radio=(quem,tx,d)=>{som.radio();$('rad').textContent=quem+': '+tx;rad=tempo+(d||tx.length*.07+2);HIST.log.push('(rádio) '+quem+': '+tx)};
 const cel=matchMedia('(pointer:coarse)').matches,TEC={voa:cel?'segure Voar':'segure Shift',golpe:cel?'toque em Golpe':'clique ou tecle F',mer:cel?'Mergulhar':'C'};
 // ---- lugares
 const P={};function lugares(){const p=PRACAS.map(p=>[p.x+p.w/2,p.z+p.l/2]).sort((a,b)=>Math.hypot(a[0]-250,a[1]-190)-Math.hypot(b[0]-250,b[1]-190))[0];P.c=V(p[0],.16,p[1]);P.lamp=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>V(P.c.x+i*9+.45,5.05,P.c.z+j*7));
@@ -53,9 +54,29 @@ const P={};function lugares(){const p=PRACAS.map(p=>[p.x+p.w/2,p.z+p.l/2]).sort(
  const ini=bom(26,60,120,215).map(beira);P.ini=ini.filter(livre)[0]||ini[0];
  const to=bom(52,140,90,220).sort((a,b)=>Math.abs(a.h-74)-Math.abs(b.h-74)).map(beira);P.torre=to.filter(livre)[0]||to[0];P.L=L}
 const esc=(t,r,f)=>{U.uApg.value.set(P.c.x,P.c.z,r,f);U.uVol.value=t};
-const poeH=(x,y,z,r,est='chao')=>{H.p.set(x,y,z);H.v.set(0,0,0);H.est=est;H.t=0;H.rumo=r;H.arf=H.giro=H.tor=H.mort=H.pouso=H.carga=H.gpos=H.dor=H.cor=0;H.sp=0;H.quieto=est==='chao'?2:0;CAM.yaw=r+Math.PI;CAM.pit=.12;CAM.ini=0;CAM.dd=null;CAM.solto=9};
+const poeH=(x,y,z,r,est='chao')=>{if(Math.hypot(H.p.x-x,H.p.y-y,H.p.z-z)>.5){he.corte();H.rv=null;H.tur=H.rol=H.vf=H.ac=H.pouso=H.mort=H.parf=H.carga=H.abx=0;if(est!=='voo')H.arf=H.giro=0;if(!H.leva)H.lv=0}H.p.set(x,y,z);H.v.set(0,0,0);H.est=est;H.t=0;H.rumo=r;H.arf=H.giro=H.tor=H.mort=H.pouso=H.carga=H.gpos=H.dor=H.cor=0;H.sp=0;H.quieto=est==='chao'?2:0;CAM.yaw=r+Math.PI;CAM.pit=.12;CAM.ini=0;CAM.dd=null;CAM.solto=9};
 const longe=p=>Math.hypot(H.p.x-p.x,H.p.z-p.z);
 const F_=(p,r,f,l,y)=>V(p.x+Math.sin(r)*f+Math.cos(r)*l,p.y+y,p.z+Math.cos(r)*f-Math.sin(r)*l);
+// ---- carregar alguém no colo: a pessoa sobe para os braços, as mãos dele seguram costas e joelhos, e ela o abraça
+const cX=V(),cY=V(),cZ=V(),cP=V(),cQ=new T.Quaternion(),cA=V(),cB=V();
+const mao=(o,a,x,y,z,k)=>{const h=o.B[a+2].getWorldPosition(cB);dobra(o.B[a],o.B[a+1],o.B[a+2],mix(h.x,x,k),mix(h.y,y,k),mix(h.z,z,k))};
+const carrega=o=>{H.leva=1;o.anda_=o.chega=null;o.preso=1;o.semPe=1;o.A={colo:1};o.tr=9;o.R0={medo:.5,fecha:.6};o.cg={t:o.novo?1:0,p:o.raiz.position.clone().sub(H.p),q:o.raiz.quaternion.clone(),b:0};
+ o.mov=(o,dt)=>{const c=o.cg;if(!c)return;c.t=Math.min(1,c.t+dt/.45);const k=suav(0,1,c.t);he.raiz.updateMatrixWorld(true);he.corpo.getWorldQuaternion(q1);cX.set(1,0,0).applyQuaternion(q1);cY.set(0,1,0).applyQuaternion(q1);cZ.set(0,0,1).applyQuaternion(q1);const w=he.B[2].getWorldPosition(t1);c.b=mix(c.b,cl(-H.v.y*.006,-.05,.05),1-Math.exp(-5*dt));
+  cQ.copy(q1).multiply(q2.setFromAxisAngle(EY,Math.PI/2));cP.copy(w).addScaledVector(cX,-.06).addScaledVector(cY,-1.06+c.b).addScaledVector(cZ,.34);o.raiz.quaternion.slerpQuaternions(c.q,cQ,k);o.raiz.position.copy(c.p).add(H.p).lerp(cP,k);o.raiz.updateMatrixWorld(true);
+  const j=suav(.35,1,c.t);if(j<=0)return;o.B[14].getWorldPosition(cA).add(o.B[18].getWorldPosition(cP)).multiplyScalar(.5).addScaledVector(cY,-.085).addScaledVector(cZ,.05);mao(he,6,cA.x,cA.y,cA.z,j);
+  o.B[2].getWorldPosition(cA).addScaledVector(cY,-.13).addScaledVector(cZ,.07).addScaledVector(cX,.03);mao(he,10,cA.x,cA.y,cA.z,j);
+  he.B[3].getWorldPosition(cA).addScaledVector(cY,.02).addScaledVector(cZ,-.09).addScaledVector(cX,.07);mao(o,6,cA.x,cA.y,cA.z,j);o.B[1].getWorldPosition(cA).addScaledVector(cY,.16).addScaledVector(cZ,.02).addScaledVector(cX,.16);mao(o,10,cA.x,cA.y,cA.z,j)};
+ ondaEm(H.p.clone().setY(H.p.y+1),2,.4);som.pano(1);som.vento(.5)};
+// põe a pessoa de pé na frente dele, sem pular; depois ela pode andar até [x,z] e virar para r
+const desce=(o,vai,r)=>{const leva=o.mov,p=o.raiz.position,p0=V(),d=V(),qa=new T.Quaternion(),qb=new T.Quaternion();let t=-.32,ru=0;H.abx=1.25;o.R0={sorri:.4,sobe:.4};som.pano(.8);
+ o.mov=(o,dt)=>{t=Math.min(1,t+dt/(t<0?1:.8));if(t<0){leva&&leva(o,dt);return}
+  if(H.leva){H.leva=0;o.cg=null;o.A={parado:1};o.tr=5;p0.copy(p).sub(H.p);qa.copy(o.raiz.quaternion);const f=V(Math.sin(H.rv??H.rumo),0,Math.cos(H.rv??H.rumo));d.copy(f).multiplyScalar(.56).addScaledVector(V(f.z,0,-f.x),-.16).add(H.p);ru=H.rumo+Math.PI*.72;d.y=chaoEm(d.x,d.z,H.p.y+.6).h;qb.setFromAxisAngle(EY,ru)}
+  const k=suav(0,1,t);p.copy(p0).add(H.p).lerp(d,k);p.y=mix(p0.y+H.p.y,d.y,suav(0,.55,t));o.raiz.quaternion.slerpQuaternions(qa,qb,suav(0,.95,t));
+  if(t<.75){o.raiz.updateMatrixWorld(true);he.raiz.updateMatrixWorld(true);const j=1-suav(.3,.75,t);o.B[1].getWorldPosition(cA);mao(he,10,cA.x,cA.y,cA.z,j);mao(he,6,cA.x,cA.y-.15,cA.z,j*.7)}
+  if(t>=1){o.mov=null;o.preso=0;o.semPe=0;o.rumo=o.rv=ru;o.tr=7;for(const f of o.pes)f.cx=null;if(vai){o.anda_=[vai[0],vai[1],1.5];o.chega=r??null}}};return ate(()=>t>=1)};
+// fim do voo com alguém: pés no chão, agacha e solta, com a câmera do jogo
+const pousaCom=async o=>{H.est='chao';H.v.set(0,0,0);H.p.y=chaoEm(H.p.x,H.p.z,H.p.y+.8).h;{const r=H.rumo,f=V(Math.sin(r),0,Math.cos(r)),l=V(f.z,0,-f.x),y=V(0,1.35,0),q=k=>H.p.clone().addScaledVector(f,2.9*k).addScaledVector(l,2.1*k).add(y);plano(q(1.12),q(.92),H.p.clone().addScaledVector(f,.25).setY(H.p.y+.98),null,3.2,40)}await espera(.30);await desce(o);await espera(.6)};
+const larga=(o,x,z,r,y)=>{H.leva=0;o.mov=null;o.tr=7;o.semPe=0;o.preso=1;o.raiz.rotation.set(0,0,0);poe(o,x,z,r,y)};
 // ---- queda da energia: ele se ajoelha, respira e volta, sem tela preta
 async function guarda(vence){for(;;){await ate(()=>vence()||H.vida<=0);if(vence())return;H.vida=1;for(const e of VESPAS){e.calma=1;e.dist+=14}TIROS.length=0;radio('Lívia','Davi, respira! Elas recuaram. Levanta!',5);HIST.caido=1;await espera(3);HIST.caido=0;H.vida=60;for(const e of VESPAS){e.calma=0;e.dist-=14;e.tt=2}}}
 // ================= FASES =================
@@ -118,8 +139,8 @@ async()=>{limpa();esc(-20,92,1);const o=await ator('caio'),b=P.torre,c=P.c,sx=Ma
  perto(he,1.5,.4,34,3);he.R1={sobe:1,boca:.5};await fala(he,'Davi','Não!',.8);he.R1=null;quadroF=null;jogo();H.est='voo';H.sp=30;H.t=1;CAM.pit=.05;for(let vez=0;;vez++){meta('Pegue o Caio no ar: voe até ele',()=>qp);TEMPO.k=.8;await ate(()=>qp.distanceTo(t1.copy(H.p).setY(H.p.y+.6))<3.4||qp.y<4);if(qp.y>=4)break;
   // quase no chão: a queda volta ao começo, sem tela preta
   radio('Davi','Não. De novo não. Eu consigo!',4);filme();qp.y=b.h-2;vy=0;poeH(he0.x,he0.y,he0.z,b.r+Math.PI,'voo');H.sp=34;await espera(.1);jogo();H.est='voo';H.t=1}
- ca=0;TEMPO.k=.35;ondaEm(H.p.clone().setY(H.p.y+1),3,.6);som.vento(.8);H.leva=1;o.A={colo:1};o.tr=10;H.v.multiplyScalar(.35);H.sp=Math.min(H.sp,10);CAM.treme+=.03;o.mov=o=>{he.raiz.updateMatrixWorld(true);he.corpo.getWorldQuaternion(q1);const w=he.B[2].getWorldPosition(t1);o.raiz.quaternion.copy(q1).multiply(q2.setFromAxisAngle(EY,Math.PI/2));t2.set(-.10,-.98,.40).applyQuaternion(q1);o.raiz.position.copy(w).add(t2);o.raiz.updateMatrixWorld(true)};o.R0={medo:.5,fecha:.6};
- await espera(.55);TEMPO.k=1;radio('Caio','Eu estou voando? Eu morri?',4);meta('Leve o Caio até a rua com cuidado: desça devagar',()=>P.c);await ate(()=>H.est==='chao'||H.p.y<1.2);H.est='chao'},
+ ca=0;TEMPO.k=.35;ondaEm(H.p.clone().setY(H.p.y+1),3,.6);som.vento(.8);carrega(o);H.v.multiplyScalar(.35);H.sp=Math.min(H.sp,10);CAM.treme+=.03;
+ await espera(.55);TEMPO.k=1;radio('Caio','Eu estou voando? Eu morri?',4);meta('Leve o Caio até a rua com cuidado: desça devagar',()=>P.c);await ate(()=>H.est==='chao'||H.p.y<1.2);filme();await pousaCom(o)},
 // 6. no chão com Caio: a Rainha acorda
 async()=>{limpa();esc(-20,92,1);const o=await ator('caio');await povoaPraca();const m=AT.marlene,t=AT.tiao,c=P.c;H.leva=0;H.lv=0;filme();const px=c.x,pz=c.z+10.4;poeH(px,.16,pz,-Math.PI/2);poe(o,px-1.55,pz,Math.PI/2);o.semPe=0;o.mov=null;o.tr=7;poe(m,px-2.3,pz+1.0,1.9);poe(t,px-3.1,pz-.7,1.3);o.R0={sobe:.6,boca:.1};m.olho=t.olho=()=>cabeca(o,t1);o.olho=()=>cabH(t1);som.clima(.25);
  plano(V(px-.4,1.55,pz-4.2),V(px-.7,1.5,pz-3.7),V(px-1.2,1.25,pz),null,7,40);await espera(.8);m.R0={sorri:.7};await fala(m,'Marlene','Caio! Menino, você quase me mata do coração!');ombro(o,he,1);await fala(o,'Caio','Ele me pegou no ar, tia. No ar!');perto(he,1.15,.35,32,8);he.R1={sorri:.6};await fala(he,'Davi','Da próxima vez, desce pela escada.');he.R1=null;
@@ -148,7 +169,7 @@ async function povoaPraca(){const m=await ator('marlene'),t=await ator('tiao'),c
 const CH='fantasma-historia2';export const salvo=()=>{try{const v=localStorage.getItem(CH);if(v!=null)return +v||0;const b=localStorage.getItem('fantasma-historia');if(b!=null)return +b>=NCF?+b+NC1-NCF:+b||0;const a=+localStorage.getItem('fantasma-cap1')||0;return a?a+NC1:0}catch{return 0}};
 export const NC2=NC1+FASES.length,NC3=NC2+9;const TODAS=()=>[...EVENTO,...FAZENDA,...FASES,...CAP3,...FINAL];HIST.preparaFinal=o=>preparaFinal(o);export const cadaQuadro=f=>{quadroF=f},corta=()=>{mistura=0};
 export const trocaHeroi=o=>{if(o===he)return;o.raiz.visible=he.raiz.visible;he.raiz.visible=false;o.solta();he=o;troca(o)};let troca=()=>0;
-export {guarda,zangao,semZangao,ate,espera,AT,ator,poe,cabeca,filme,jogo,plano,perto,cabH,ombro,fala,escolha,meta,radio,poeH,F_,cel,TEC,plat,tempo,he,cam,cena,solta,ondaEm};
+export {guarda,zangao,semZangao,ate,espera,AT,ator,poe,cabeca,filme,jogo,plano,perto,cabH,ombro,fala,escolha,meta,radio,poeH,F_,cel,TEC,plat,tempo,he,cam,cena,solta,ondaEm,carrega,desce,larga,pousaCom};
 export async function comeca(f=0){geracao++;const g=geracao;fila.length=0;quadroF=null;HIST.on=1;H.beira_=0;placa.visible=false;HIST.seg=0;HIST.tarde=0;HIST.fim=0;HIST.caido=0;H.leva=0;H.lv=0;H.vida=100;he.R1=null;TEMPO.k=1;for(const n in AT){AT[n].raiz.visible=false;AT[n].mov=null}plat.visible=false;limpaEvento();document.body.classList.add('hist');
  const FS=TODAS();try{for(let i=f;i<FS.length;i++){if((i===NCF||i===NC1||i===NC2||i===NC3)&&i>f){limpa();limpaEvento();U.uApg.value.w=0;U.uVol.value=-20}if(i>=NC3)await HIST.carregaFim();else if(i>=NC2||i>=NCF-1&&i<NC1)await HIST.carrega();if(g!==geracao)return;HIST.fase=i;HIST.log.push('== fase '+i);try{localStorage.setItem(CH,i)}catch{}await FS[i]();HIST.seg=1}try{localStorage.setItem(CH,0)}catch{}encerra();HIST.acabou=1;if(HIST.tarde){HIST.tarde=0;HIST.lugar(4,'poente')}}catch(e){if(!(e instanceof Parou)){console.error(e);if(g===geracao)encerra()}}}
 export function encerra(){geracao++;fila.length=0;quadroF=null;if(HIST.filme)jogo();limpa();placa.visible=false;plat.visible=false;for(const n in AT)AT[n].mov=null;EXTRA.length=0;H.beira_=0;H.leva=0;HIST.on=0;HIST.fase=-1;HIST.caido=0;H.leva=0;TEMPO.k=1;meta('');$('rad').textContent='';H.vida=100;U.uApg.value.w=0;U.uVol.value=-20;som.clima(0);limpaEvento();for(const n in AT)AT[n].raiz.visible=false;document.body.classList.remove('hist')}

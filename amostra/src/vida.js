@@ -1,3 +1,4 @@
+import {som} from './som.js';
 // carros, postes, objetos, pedestres, partículas
 import {T,LUG,BX,BZ,NX,NZ,PX,PZ,RUA,PASSEIO,POSTES,ALTP,U,cl,mix,suav,volta,hash,sorte,liga,geo,leve,pacote,foto,APG} from './base.js';
 import {SEMAF,LUZP,PRED,PRACAS,ACESO,PLACAS,GR} from './cidade.js';
@@ -65,7 +66,7 @@ function nasce(o,H){o.solta();const r=o.raiz,mi=o.novo?26:5;if(o.papel==='par')r
 export function anda(dt,cam,H,V){relo+=dt;let pg=null,pd=6;for(const o of PED){const r=o.raiz;let d=Math.hypot(r.position.x-H.x,r.position.z-H.z);if(!o.vivo||d>62){o.vivo=0;if(H.y>45){r.visible=false;continue}nasce(o,H);if(!o.vivo){r.visible=false;continue}d=Math.hypot(r.position.x-H.x,r.position.z-H.z)}
   const alt=H.y-r.position.y,voa=alt>3.5&&d<38,ch=alt<3&&d<7.5,ah=Math.atan2(H.x-r.position.x,H.z-r.position.z),sen=o.papel==='senta',cv=o.papel==='conversa'||o.papel==='par';if(d<pd&&alt<3){pd=d;pg=r.position}
   if((ch||voa&&V>8)&&!o.viu){o.viu=1;if(o.i%4||ch)o.pa=1.6+Math.random()*3}if(d>18&&!voa)o.viu=0;if(V>9&&alt<3&&d<6)o.pa=2.5;
-  if(susto&&susto.t!==o.sv&&relo-susto.t<.6){o.sv=susto.t;const D=Math.hypot(r.position.x-susto.x,r.position.z-susto.z);if(D<14){o.med=sen?1.6:2.6+Math.random();o.sus=0;const e=o.b&&!cv?rota(o.b,o.s,o.of):null;if(e)o.dir=(r.position.x-susto.x)*e[2]+(r.position.z-susto.z)*e[3]>0?1:-1}}
+  if(susto&&susto.t!==o.sv&&relo-susto.t<.6){o.sv=susto.t;const D=Math.hypot(r.position.x-susto.x,r.position.z-susto.z);if(D<14){o.med=sen?1.6:2.6+Math.random();if(susto.f>.5&&D<9)som.susto(r.position);o.sus=0;const e=o.b&&!cv?rota(o.b,o.s,o.of):null;if(e)o.dir=(r.position.x-susto.x)*e[2]+(r.position.z-susto.z)*e[3]>0?1:-1}}
   o.pa=Math.max(0,o.pa-dt);o.med=Math.max(0,o.med-dt);o.sus=(o.sus??9)+dt;const pulo=o.med>0&&o.sus<.7,foge=o.med>0&&!pulo&&!sen&&!cv,para=o.pa>0||pulo,A={};o.va=mix(o.va||0,LUG.dorme||sen||cv?0:foge?3.1:para?0:o.vel,1-Math.exp(-(pulo?14:5)*dt));let ru=o.rumo;
   if(sen)ru=o.banco[3];else if(cv)ru=pulo||o.med>0||o.pa>0&&voa?ah:o.r0;else{o.s+=o.dir*o.va*dt/PER;const e=rota(o.b,o.s,o.of);ru=para?ah:Math.atan2(e[2]*o.dir,e[3]*o.dir);r.position.set(e[0],.16,e[1])}
   o.rumo+=volta(ru-o.rumo,6.2832)*(1-Math.exp(-(pulo?9:para?3:6)*dt));r.rotation.y=o.rumo;
