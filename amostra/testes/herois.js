@@ -1,0 +1,18 @@
+// passeio livre à noite: troca de roupa e de herói. PARTE=troca|rubro|tita|menu   TOQUE=1 usa o dedo
+const P=process.env.PARTE||'troca',ok=(n,b)=>log(b?'OK  ':'ERRO',n),st=()=>J(()=>{const{RO,H,AC,TI,HIST}=__A;return[RO.i,RO.aberto,H.est,H.p.y.toFixed(1),AC.on,TI.on,__A.he_()===RO.L[RO.i],RO.L.filter(b=>b.raiz.visible).length].join(' ')});
+await J(async()=>{await __A.herois();document.getElementById('pnoi').click();for(let i=0;i<5;i++)__A.quadro(1/30);document.getElementById('ini').style.display='none'});await g.waitForTimeout(300);await passa(20);
+log('começo',await st());
+const veste=(i)=>J(i=>{window.ROBO=1;const b=document.querySelectorAll('#roda button')[i];b.click()},i);
+if(P==='troca'){
+ if(process.env.TOQUE){const c=await g.context().newCDPSession(g),t=(type,x,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]}),p=await J(()=>{const v=__A.H.p.clone();v.y+=1;v.project(__A.cam);return[(v.x*.5+.5)*innerWidth,(.5-v.y*.5)*innerHeight]});await t('touchStart',...p);await passa(17);await t('touchEnd')}else{await J(()=>document.exitPointerLock?.());await g.keyboard.press('t')}
+ await g.waitForTimeout(400);ok('a roda abre: '+await st(),(await st()).split(' ')[1]==='1');await foto('roda');await J(()=>document.querySelectorAll('#roda button')[1].click());await passa(12);await passa(50);ok('vestiu Escola: '+await st(),/^1 0 chao .* true 1$/.test(await st()));await foto('escola');
+ for(const[i,n]of[[2,'normal'],[3,'rubro'],[4,'tita'],[0,'traje']]){await veste(i);await passa(62);const s=await st();ok(n+': '+s,s.startsWith(i+' 0')&&/true 1$/.test(s));await foto(n)}
+ await veste(3);await passa(62);await J(()=>{__A.pausa(1);document.getElementById('sai').click()});await passa(5);ok('menu mostra o Nebulon: '+await st(),(await st()).startsWith('0 0'));await J(()=>document.getElementById('ini').style.display='');await foto('menu');
+ await J(()=>document.getElementById('pnoi').click());await g.waitForTimeout(300);await passa(10);ok('volta ao passeio como Rubro: '+await st(),(await st()).startsWith('3 0'));
+ await J(()=>{__A.pausa(1);document.getElementById('sai').click();__A.comeca(0)});await passa(10);ok('história com o Davi, sem teia: '+await st(),await J(()=>!__A.AC.on&&!__A.TI.on&&__A.H.civil===1))}
+if(P==='rubro'){await veste(3);await passa(62);
+ const r=await J(async()=>{const{H,E,CAM,AC}=__A;H.p.set(45,40,8);H.v.set(0,0,0);H.est='ar';CAM.yaw=-Math.PI/2;CAM.solto=-99;let m=0,mv=0,sol=0,n=0;E.y=1;for(let k=0;k<520;k++){const h=H.p.y;E.voa=(H.est==='teia'?H.t<1.1:H.v.y<-3||h<18)?1:0;__A.re.render=()=>{};passa(1);m=Math.max(m,h);mv=Math.max(mv,H.v.length());if(H.est==='chao')sol++;n++;if(k%60===0)await new Promise(r=>setTimeout(r,0))}return{teias:AC.nT,acro:AC.nA,m:m|0,v:(mv*3.6)|0,sol,p:H.p.toArray().map(v=>v|0)}});ok('balança entre os prédios '+JSON.stringify(r),r.teias>5&&r.v>60);
+ for(let i=0;i<4;i++){await J(()=>{const{H,E}=__A;for(let k=0;k<17;k++){E.voa=(H.est==='teia'?H.t<1.1:H.v.y<-3||H.p.y<18)?1:0;passa(1)}});await foto('balanca'+i)}}
+if(P==='tita'){await veste(4);await passa(62);await J(()=>{const{H,E,CAM}=__A;H.p.set(45,45,8);H.est='voo';H.v.set(0,0,0);CAM.yaw=-Math.PI/2;CAM.solto=0;zera()});await passa(120);await foto('robos');
+ const r=await J(async()=>{const{TI,E}=__A;for(let k=0;k<340;k++){E.mis=k%40<5?1:0;E.bom=k%90<4?1:0;E.esq=k%70<4?1:0;passa(1);if(k%40===0)await new Promise(r=>setTimeout(r,0))}zera();return{misseis:TI.nM,bombas:TI.nB,abatidos:TI.nE}});ok('armas '+JSON.stringify(r),r.misseis>8&&r.bombas>2&&r.abatidos>1);await J(()=>{__A.E.mis=1;passa(14);__A.E.mis=0});await foto('missil');
+ await J(()=>{const{H,E,CAM}=__A;E.y=1;E.voa=1;CAM.pit=0;passa(40)});await foto('voo');await J(()=>zera())}

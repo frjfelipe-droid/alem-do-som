@@ -1,0 +1,5 @@
+// olha para o sol em cada lugar dos capítulos: QUEM=campus,vale,dia,poente,deserto
+const D={campus:[1,'tarde',0,14],vale:[3,'manha',-80,41],sol:[3,'sol',-120,48],dia:[4,'dia',250,190],poente:[4,'poente',250,190],deserto:[5,'deserto',0,60]};
+await J(()=>{document.getElementById('ini').style.display='none';document.body.classList.add('jogo');__A.MENU.on=0});
+for(const n of(process.env.QUEM||'campus,vale').split(',')){const d=D[n];await J(async d=>{const A=__A;if(d[0]===3)await A.vale();if(d[0]>3)await A.fim();A.lugar(d[0],d[1]);const{H,CAM,U}=A;H.cam=null;H.est='voo';H.semAuto=0;H.p.set(d[2],(A.LUG.chao?.(d[2],d[3])||0)+26,d[3]);H.v.set(0,0,0);H.livre=H.pose=null;CAM.ini=0;const s=A.cena.children.find(o=>o.isDirectionalLight),v=s.position.clone().sub(s.target.position).normalize();window.SOL=v;CAM.yaw=Math.atan2(-v.x,-v.z)+.35;CAM.pit=-Math.min(.85,Math.asin(v.y));CAM.solto=-99},d);
+ for(let k=0;k<4;k++)await J(()=>{const A=__A;for(let i=0;i<4;i++){A.CAM.solto=-99;A.H.v.set(0,0,0);A.quadro(1/15)}});log(n,await J(()=>SOL.toArray().map(v=>v.toFixed(2)).join(' ')));await foto(n)}

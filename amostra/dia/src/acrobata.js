@@ -7,7 +7,7 @@ import {perto} from '../../src/cidade.js';
 import {dobra} from '../../src/gente.js';
 import {braco} from '../../src/molejo.js';
 import {corpoSolto,tranco,SO} from './solto.js';
-import {noRio,NIV} from './planta.js';
+import {noRio,NIV} from './lugar.js';
 const V=()=>new T.Vector3(),TAU=6.28319,GR=23,VMAX=49;
 export const AC={on:0,mi:0,tb:9,gk:0,fo:0,sn:0,SO,lado:1,L:0,A:V(),P:V(),N:V(),nT:0,nP:0,nA:0,pa:0,em:0,maior:0};// A: ponto colado na parede; P: pivô da balançada; L: tamanho da teia
 const a=V(),b=V(),u=V(),w=V(),n=V(),mao=V(),HIT={t:0,nx:0,nz:0,p:null,ox:0,oz:0},AR={A:{plana:1},tr:7,arf:0,rol:0,punho:1};

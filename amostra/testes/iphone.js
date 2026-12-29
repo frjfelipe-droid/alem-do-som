@@ -1,4 +1,4 @@
 // imita o iPhone aberto pela tela de início e deitado: o sistema diz 334 de altura num vidro de 393
 const med=()=>J(()=>{const b=s=>{const r=document.querySelector(s).getBoundingClientRect();return[Math.round(r.top),Math.round(r.bottom)]};return JSON.stringify({ih:innerHeight,tela:b('#tela'),voar:b('[data-b=v]'),jo:b('#jo'),fb:b('#fb'),men:b('#ini'),rt:[__A.rt().width,__A.rt().height],asp:+__A.cam.aspect.toFixed(3)})});
-log('menu',await med());await J(()=>{document.getElementById('pas').click();passa(8)});log('jogo',await med());await foto('deitado');
+log('menu',await med());await J(()=>{document.getElementById('pnoi').click();passa(8)});log('jogo',await med());await foto('deitado');
 await J(()=>{window.EMPE=1});await g.setViewportSize({width:393,height:852});await new Promise(r=>setTimeout(r,1500));log('em pé',await med());await foto('empe');await J(()=>{window.EMPE=0});await g.setViewportSize({width:852,height:393});await new Promise(r=>setTimeout(r,1500));log('deitou',await med());

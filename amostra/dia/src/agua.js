@@ -4,6 +4,7 @@ import {PX,PZ,LX,NIV,PRED,noRio} from './planta.js';
 import {LZ,CEU} from './luz.js';
 import {MAIS} from '../../src/base.js';
 import {fumo} from './fumo.js';
+import {TP} from './tempo.js';
 import {montaOnda,impacto,uOn,GON} from './onda.js';
 const R=Math.random;
 // ondas: soma de senos inteiros (fecha sem emenda); rg inclinação, b altura, a espuma fina
@@ -43,7 +44,7 @@ export function montaAgua(cena,re,leve){u.tO.value=ondas();u.tC.value=contorno()
   #endif
   vec4 f=nevoa(vWP);gl_FragColor=vec4(limpo(col,vec3(.05,.1,.12))*f.a+f.rgb,1.);}`;
  const mk=(f,d)=>new T.ShaderMaterial({defines:d||{},uniforms:{...U,...LZ,...u,...uOn,uF:{value:f}},vertexShader:d?.ONDA?GON+'varying vec3 vWP,vO;void main(){vWP=(modelMatrix*vec4(position,1.)).xyz;vO=bal(vWP.xz);vWP.y+=ondaY(vWP.xz);gl_Position=projectionMatrix*viewMatrix*vec4(vWP,1.);}':'varying vec3 vWP,vO;void main(){vO=vec3(0.);vWP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vWP,1.);}',fragmentShader:FS});
- ag=[];const g=new T.PlaneGeometry(PX-LX,PZ*6,6,24).rotateX(-Math.PI/2).translate(LX+(PX-LX)/2,NIV,PZ/2),m=mk(0,{LONGE:1});montaOnda(re,cena,leve,mk(0,{ONDA:1}));for(let i=-2;i<=2;i++){const o=new T.Mesh(g,m);o.userData.a=i;cena.add(o);ag.push(o)}
+ ag=[];const g=new T.PlaneGeometry(PX-LX,PZ*6,6,24).rotateX(-Math.PI/2).translate(LX+(PX-LX)/2,NIV,PZ/2),m=mk(0,{LONGE:1});montaOnda(re,cena,leve,mk(0,{ONDA:1}),{px:PX,lx:LX,niv:()=>NIV,rio:noRio,chuva:()=>TP.cai,un:{},perto:x=>{x-=PX*Math.floor(x/PX);return x>LX-22||x<8},parede:`bool parede(ivec2 p){float x=lugar(p).x;return x-${PX}.*floor(x/${PX}.)<${LX}.;}`});for(let i=-2;i<=2;i++){const o=new T.Mesh(g,m);o.userData.a=i;cena.add(o);ag.push(o)}
  fun=new T.Mesh(new T.RingGeometry(700,2150,48,6).rotateX(-Math.PI/2),mk(1));fun.position.y=NIV-7;cena.add(fun);
  // esteira: duas faixas de espuma que se abrem
  const n=NE*4;eg=new T.BufferGeometry();eg.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));eg.setAttribute('k',new T.BufferAttribute(new Float32Array(n*3),3));const I=[];for(let l=0;l<2;l++)for(let i=0;i<NE-1;i++){const o=l*NE*2+i*2;I.push(o,o+1,o+3,o,o+3,o+2)}eg.setIndex(I);

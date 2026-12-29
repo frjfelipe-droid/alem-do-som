@@ -3,11 +3,8 @@ import {T,U,GLF,cl,mix,suav,liga,baixa} from '../../src/base.js';
 import {boneco} from '../../src/gente.js';
 import {H,E,CAM} from '../../src/heroi.js';
 import {pecas,corpoLimpo,forte,PECA} from './pecas.js';
-import {vizinhos,chaoCidade,noRio,NIV} from './planta.js';
+import {vizinhos,chaoCidade,noRio,NIV,splash,estoura,ES} from './lugar.js';
 import {fumo} from './fumo.js';
-import {splash} from './agua.js';
-import {estoura} from './quebra.js';
-import {ES} from './espaco.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=Math.random,a=V(),b=V(),c=V(),d=V(),w=V(),q=new T.Quaternion(),q2=new T.Quaternion(),m4=new T.Matrix4(),um=V(1,1,1),cima=V(0,1,0),frente=V(0,0,1),$=i=>document.getElementById(i);
 const NM=8,NB=6,NR=5,NT=10,NP=40;// mísseis, bombas, robôs, tiros, pedaços
 export const TI={on:0,mis:NM,bom:NB,esc:1,cd:0,esq:0,lado:0,sx:0,sz:0,nx:1,guerra:0,ab:0,dm:0,emp:0,nE:0,nM:0,nB:0,M:[],B:[],R:[],T:[],P:[]};

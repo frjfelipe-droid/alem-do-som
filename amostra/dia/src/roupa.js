@@ -4,10 +4,9 @@ import {boneco,MECHAS} from '../../src/gente.js';
 import {distante} from '../../src/vida.js';
 import {vesteCorpo,limpaRoupa,CO} from './corpo.js';
 import {fumo} from './fumo.js';
-import {noRio} from './planta.js';
+import {noRio,ES} from './lugar.js';
 import {rubro} from './rubro.js';
 import {tita} from './tita.js';
-import {ES} from './espaco.js';
 const $=i=>document.getElementById(i),v=new T.Vector3(),NOMES=['fant','escola','davi','rubro','tita'];
 export const RO={i:0,L:[],aberto:0,desl:new T.Vector3(),fora:0,sai:null};let ev=()=>0,H,cam,tela,troca,comeca,pend=null,aceso=-1,dedo=null;
 // ---- uniforme: gola, barra das mangas e brasão pintados na camisa, medidos na própria malha
@@ -37,7 +36,7 @@ function mochila(o){const cp=o.corpo.children.find(m=>m.name==='roupa'),G=cp.geo
  const m=new T.SkinnedMesh(g,liga(new T.MeshStandardMaterial({side:T.DoubleSide}),{k:'mochila',vp:'attribute vec4 aM;varying vec4 vM;varying vec3 vQ;',v:'vM=aM;vQ=position;',fp:'varying vec4 vM;varying vec3 vQ;',cor:`{vec2 t=vQ.xy*900.;float px=max(fwidth(t.x),fwidth(t.y)),pe=1.-smoothstep(.5,1.6,px),tr=.5+.25*sin(t.x)*sin(t.y);vec3 c=mix(vec3(.030,.040,.052),vec3(.060,.075,.092),mix(.5,tr,pe)*.6+.4*rn(vQ.xy*40.));
   float z=0.,l=0.;if(vM.x<.5){float e=abs(vM.w+.30);z=smoothstep(.055,.03,e);l=smoothstep(.012,.0,abs(e-.075));}else if(vM.x<1.5){float e=abs(vM.z-.52);z=smoothstep(.06,.035,e)*step(vM.w,.2);l=smoothstep(.02,.0,abs(e-.10));c=mix(c,vec3(.33,.13,.025),step(abs(vM.y),.24)*step(abs(vM.z+.30),.17)*step(vM.w,-.2));}else{l=smoothstep(.06,.0,abs(abs(vM.y)-.74));c*=.8;}
   c=mix(c,vec3(.012),z);c=mix(c,vec3(.33,.16,.04),l*.7);diffuseColor.rgb=c;xAO=vM.x>1.5?.9:mix(.45,1.,smoothstep(.9,-.2,vM.w));}`,rug:'float roughnessFactor=.80;'}));m.name='mochila';m.bind(cp.skeleton,cp.bindMatrix);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;o.corpo.add(m)}
-export async function preparaRoupas(o){({H,cam,troca,comeca}=o);ev=o.ev||ev;tela=o.tela;MECHAS.add('davi').add('escola');const L=await Promise.all(NOMES.map((n,i)=>n==='rubro'?rubro():n==='tita'?tita():i?boneco(n):o.he));uniforme(L[1]);mochila(L[1]);L.forEach((b,i)=>{distante(b);if(i){b.raiz.visible=false;o.cena.add(b.raiz)}});RO.L=L;L.forEach(vesteCorpo);let g=0;try{g=+localStorage['nebulon-roupa']||0}catch{}if(o.teste)g=0;if(L[g]&&g)veste(g,1);
+export async function preparaRoupas(o){({H,cam,troca,comeca}=o);ev=o.ev||ev;tela=o.tela;MECHAS.add('davi').add('escola');const L=await Promise.all(NOMES.map((n,i)=>n==='rubro'?rubro():n==='tita'?tita():o.prontos?.[i]||(i?boneco(n):o.he)));uniforme(L[1]);mochila(L[1]);L.forEach((b,i)=>{distante(b);if(i){b.raiz.visible=false;o.cena.add(b.raiz)}});RO.L=L;L.forEach(vesteCorpo);let g=0;try{g=+localStorage['nebulon-roupa']||0}catch{}if(o.teste)g=0;if(L[g]&&g)veste(g,1);
  document.querySelectorAll('#roda button').forEach((b,i)=>b.addEventListener('click',()=>escolhe(i)));$('rodaF').addEventListener('pointerdown',e=>{if(!e.target.closest('button')&&e.pointerId!==dedo)fecha()})}
 export function veste(i,quieto){const a=RO.L[RO.i],b=RO.L[i];if(!b||a===b)return;for(const k of['w','t'])b[k]={...a[k]};for(const k of['fase','resp','baixa','incl','tor'])b[k]=a[k];b.pes.forEach((f,k)=>Object.assign(f,a.pes[k]));b.raiz.position.copy(a.raiz.position);b.raiz.quaternion.copy(a.raiz.quaternion);b.giro.quaternion.copy(a.giro.quaternion);b.corpo.quaternion.copy(a.corpo.quaternion);a.raiz.visible=false;b.raiz.visible=true;RO.i=i;try{localStorage['nebulon-roupa']=i}catch{}troca(b,i,quieto)}
 // ---- onde ele está na tela

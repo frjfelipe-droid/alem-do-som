@@ -18,7 +18,7 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),t1=V(),t2=V(),t3=V(),q1=new T.Quater
 const cl_=document.body.classList,rumoA=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
 let lugar,fant,davi,EXT=[],seguem=0,rastro=[],cenario=null;
 const OURO=[1,.62,.26];
-export async function preparaEvento(o){lugar=o.lugar;fant=he;davi=await ator('davi');await Promise.all([ator('livia'),ator('rui'),ator('marina'),...Array.from({length:9},(_,i)=>ator('x'+i,'est'+(i%3+1)))]);delete AT.davi;davi.raiz.visible=true;for(const n in AT)if(n[0]==='x')EXT.push(AT[n])}
+export async function preparaEvento(o){lugar=o.lugar;fant=he;HIST.davi=davi=await ator('davi');await Promise.all([ator('livia'),ator('rui'),ator('marina'),...Array.from({length:9},(_,i)=>ator('x'+i,'est'+(i%3+1)))]);delete AT.davi;davi.raiz.visible=true;for(const n in AT)if(n[0]==='x')EXT.push(AT[n])}
 // luz solta: índice, posição, cor, brilho no ar
 export const luz=(i,x,y,z,c,k=1,ar=0)=>{U.uPt.value[i].set(x,y,z,ar);U.uPc.value[i].setRGB(c[0]*k,c[1]*k,c[2]*k)};
 export const apaga=i=>luz(i,0,-99,0,[0,0,0],0,0);

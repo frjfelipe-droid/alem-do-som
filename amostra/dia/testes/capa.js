@@ -1,0 +1,2 @@
+// fotografa a capa da cidade de dia (dia/arte/capa.webp e capa_p.webp): herói num telhado, rio ao fundo
+await J(()=>{__A.CAPA.o.visible=true;const{H,E,CAM}=__A;poe(206,0,177,2.54,.10);H.est='voo';H.p.y=46;H.rumo=2.54-Math.PI;passa(40,()=>{H.v.set(0,0,0);H.p.y=46;CAM.yaw=2.0;CAM.pit=.12;CAM.solto=-99})});await J(()=>{const e=document.createElement('style');e.textContent='button,.hud,#info{display:none!important}';document.head.append(e)});await foto('capa');

@@ -1,0 +1,2 @@
+// borda rasgada da faixa do menu (jogo e cidade de dia)
+export const rasga=()=>{const p=[],r=(()=>{let s=7;return()=>(s=s*16807%2147483647)/2147483647})();for(let i=0;i<=220;i++)p.push(`${(98.3+r()*.7+(r()>.93?1:0)).toFixed(2)}% ${(i/2.2).toFixed(2)}%`);for(let i=220;i>=0;i--)p.push(`${(1.7-r()*.7-(r()>.93?1:0)).toFixed(2)}% ${(i/2.2).toFixed(2)}%`);document.getElementById('fxf').style.clipPath=`polygon(${p.join(',')})`};
