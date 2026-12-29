@@ -24,7 +24,7 @@ const deita=(x,y,z,r)=>{poeH(x,y,z,r,'livre');H.arf=-PI/2;H.pose={A:{parado:1},a
 // o trator tombado: gira em volta das rodas da direita
 const TR={x:170,z:5,a:0};const tomba=a=>{TR.a=a;const t=FA.trator,k=.92;t.rotation.set(0,0,-a,'YXZ');t.position.set(TR.x+k-k*Math.cos(a),FAZ.y+k*Math.sin(a),TR.z)};
 // deixar o som guiar: virar a câmera para o lado certo até ouvir com clareza
-async function ouvir(p,tx,som_){let k=0,t=0;HIST.ouve=p;meta('Escute: gire a visão devagar até o som ficar claro',null);const q=()=>{const r=Math.atan2(p.x-H.p.x,p.z-H.p.z)+PI;return Math.abs(volta(CAM.yaw-r,6.2832))};let u=tempo;await ate(()=>{const dt=tempo-u;u=tempo;const e=q(),c=suav(1.5,.12,e);t-=dt;if(t<0){t=mix(1.3,.45,c);som_(.15+.85*c*c);if(c>.25)ondaEm(F_(H.p,Math.atan2(p.x-H.p.x,p.z-H.p.z),3.2,0,1.4),.6+c*1.4,.10+.25*c)}k=cl(k+(e<.34?dt/1.5:-dt*.5),0,1);H.ouvindo=k;return k>=1});HIST.ouve=null;H.ouvindo=0;meta('');if(tx)radio(...tx)}
+export async function ouvir(p,tx,som_){let k=0,t=0;HIST.ouve=p;meta('Escute: gire a visão devagar até o som ficar claro',null);const q=()=>{const r=Math.atan2(p.x-H.p.x,p.z-H.p.z)+PI;return Math.abs(volta(CAM.yaw-r,6.2832))};let u=tempo;await ate(()=>{const dt=tempo-u;u=tempo;const e=q(),c=suav(1.5,.12,e);t-=dt;if(t<0){t=mix(1.3,.45,c);som_(.15+.85*c*c);if(c>.25)ondaEm(F_(H.p,Math.atan2(p.x-H.p.x,p.z-H.p.z),3.2,0,1.4),.6+c*1.4,.10+.25*c)}k=cl(k+(e<.34?dt/1.5:-dt*.5),0,1);H.ouvindo=k;return k>=1});HIST.ouve=null;H.ouvindo=0;meta('');if(tx)radio(...tx)}
 const fecha_=t=>{leg(t);return espera(3.4).then(()=>leg(''))};
 
 export const FAZENDA=[

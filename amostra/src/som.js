@@ -41,6 +41,10 @@ export const som={
  golpe(f,met){if(!c)return;if(toca('soco',.35+f*.5,1.08-f*.2)){if(met)toca('metal',.18+f*.32,.95);if(f>.75)toca('grave',.45*f,1.2);return}sopro(150,1,.5+f*.5,.22,'lowpass',45);sopro(1500,.8,.18+f*.2,.09,'bandpass',500);if(met)nota(520,.10,.35,'triangle',300)},
  tiro(g){if(c)toca('tiro',.32*g)||nota(980,.10*g,.22,'sawtooth',190)},
  explode(f){if(!c)return;if(toca('bum',.35+f*.45,1.12-f*.22)){toca('grave',.3+f*.4,.95-f*.1);if(f>.5)toca('pedra',.35*f,.8,.10);return}sopro(220,.8,.7+f*.4,1.1+f*.4,'lowpass',35);sopro(2400,.5,.25,.45,'highpass',900)},
+ // poderes: raio contínuo, pulso, escudo, tempo lento, sem energia
+ raio(k){if(!c)return;let l=this.ra;if(!l){if(!k)return;const g=c.createGain(),b=c.createBiquadFilter();g.gain.value=0;b.type='bandpass';b.frequency.value=900;b.Q.value=.8;b.connect(g);g.connect(fx);g.connect(eco);l=this.ra={g,o:[]};for(const[t,f,v]of[['sawtooth',110,.5],['sawtooth',166,.35],['square',331,.10]]){const o=c.createOscillator(),a=c.createGain();o.type=t;o.frequency.value=f;a.gain.value=v;o.connect(a).connect(b);o.start()}const s=c.createBufferSource(),h=c.createBiquadFilter(),q=c.createGain();s.buffer=ru;s.loop=true;h.type='highpass';h.frequency.value=2600;q.gain.value=.30;s.connect(h).connect(q).connect(g);s.start()}if(l.k===k)return;l.k=k;l.g.gain.setTargetAtTime(k*.13,c.currentTime,k?.03:.07);if(k){toca('ar',.30,1.5);nota(300,.06,.22,'sawtooth',1300)}},
+ pulso(f){if(!c)return;toca('grave',.35+.3*f,1.25);toca('ar',.3+.2*f,.8);nota(90,.16*f,.7,'sine',32);nota(1500,.05*f,.35,'triangle',210);sopro(3000,.7,.12*f,.4,'highpass',900)},
+ escudo(){if(c){nota(420,.05,.5,'sine',640);nota(630,.035,.6,'sine',960)}},instante(){if(c){nota(700,.08,1.2,'sine',90);sopro(1200,1,.12,1.1,'bandpass',160)}},carga(){if(c){nota(60,.12,.8,'sawtooth',520);sopro(300,1,.12,.8,'bandpass',4200)}},vazio(){if(c)nota(190,.05,.16,'triangle',120)},aprende(){if(c){[392,523,659,784,1047].forEach((f,i)=>nota(f,.055,1.6-i*.12,'sine',f,i*.10));toca('brilho',.3)}},
  zumbe(f){if(!c)return;nota(96*f**-.3,.055,2.6,'sawtooth',128);nota(99*f**-.3,.055,2.6,'sawtooth',120);toca('grave',.35,.8)},
  apaga(){if(c){toca('desl',.6,.8)||nota(150,.22,1.6,'triangle',28);toca('grave',.6,.75);nota(120,.10,1.4,'triangle',26)}},quebra(){if(!c)return;toca('vidro',.5,1.1);toca('brilho',.3,1.2)||[1800,2300,3100].forEach(f=>nota(f,.07,.7,'triangle',f*.6))},
  volta(){if(!c)return;[196,294,392,494,587].forEach((f,i)=>nota(f,.06,5.5-i*.4,'sine',f,i*.22));toca('brilho',.35);toca('liga',.22,.9)},
@@ -54,6 +58,7 @@ export const som={
  tchibum(f){if(c)toca('agua',.25+f*.5,1.1-f*.25)||sopro(900,.6,.25+f*.35,.5+f*.4,'lowpass',160)},revoada(){if(c)toca('asa',.35,1)&&toca('asa',.25,1.2,.25)||sopro(1100,1.2,.05,.3,'bandpass',500)},
  galinha(){if(c)toca('gali',.4)},late(n=2){if(c)for(let i=0;i<n;i++)toca('cao',.5,1,i*.36)||nota(420,.16,.13,'sawtooth',190,i*.32)},boi(){if(c)toca('vaca',.35)},
  rega(){if(c)toca('rega',.35)||sopro(3600,.5,.09,.5,'highpass',2600)},colhe(){if(c)toca('folha',.45,1.1)||sopro(1700,1,.16,.10,'bandpass',700)},motor(){if(!c)return;this.mo=c.currentTime+.8;const n=c.currentTime;if(!(this.pa>n-20))toca('partida',.4);this.pa=n},
+ buzina(){if(!c)return;nota(370,.10,.60,'sawtooth',366);nota(466,.10,.60,'sawtooth',461)},
  canta(f,g){if(!c)return;povoA=Math.min(1,povoA+.12);nota(f,g*.55,.5,'triangle',f*1.01);nota(f*2,g*.18,.4,'sine',f*2)},
  coracao(g){if(c)toca('cor',.75*g,1)||nota(62,.6*g,.14,'sine',44)},sussurro(g){if(c)sopro(1500,1.6,.16*g,.55,'bandpass',2300)},
  // aviso curto do rádio, toque nos botões e objetivo novo
@@ -74,7 +79,7 @@ export const som={
   povoA=Math.max(0,povoA-dt*.22);laco('povo',Math.max(povoA*.5,L.povo||0),{t:.5});laco('motor',this.mo>n?.42:0,{t:.25});
   if(L.fogo){const o=onde(L.fogo,cam,5);laco('fogo',.65*o.g,{pan:o.pan,t:.2})}else laco('fogo',0);
   // abelhas-robôs: as duas mais perto zumbem de onde estão; grandes soam graves
-  let a=null,b=null,da=1e9,db=1e9;for(const e of L.ab){if(e.morto)continue;const d=e.p.distanceTo(cam.position)/(1+(e.esc||1)*.35);if(d<da){b=a;db=da;a=e;da=d}else if(d<db){b=e;db=d}}
+  let a=null,b=null,da=1e9,db=1e9;for(const e of L.ab){if(e.morto||e.extra)continue;const d=e.p.distanceTo(cam.position)/(1+(e.esc||1)*.35);if(d<da){b=a;db=da;a=e;da=d}else if(d<db){b=e;db=d}}
   for(const[id,e]of[['abelha1',a],['abelha2',b]]){if(!e||da>90){laco(id,0,{k:'abelha'});continue}const o=onde(e.p,cam,6+4*(e.esc||1)),ve_=e.v?e.v.length():0;laco(id,.55*o.g*(L.filme?.55:1),{k:'abelha',pan:o.pan,f:cl((1.12-.16*Math.log2(Math.max(.6,e.esc||1)))*(1+cl(ve_,0,25)*.010),.45,1.5),t:.12})}
   // trilha: calma, tensa e ação tocam juntas no mesmo compasso; no vale calmo entra a viola
   sig+=(cl(tens,0,1.4)-sig)*(1-Math.exp(-dt*.9));silencio+=((L.mudo?1:0)-silencio)*(1-Math.exp(-dt*.8));const M=(1-.8*silencio)*(L.on?1:.55),vl=L.n===3&&sig<.42&&!L.mudo?1:0,o_={bus:mu,junto:1,t:1.4,eco:1};
