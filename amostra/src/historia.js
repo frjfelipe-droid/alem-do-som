@@ -12,6 +12,7 @@ import {CAP3} from './cap3.js';
 import {FAZENDA} from './fazenda.js';
 import {FINAL,preparaFinal} from './final.js';
 import {NOITE,ligaPula,ligaFant} from './sacrificio.js';
+import {encosta} from './abraco.js';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),t1=V(),t2=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),m4=new T.Matrix4(),EY=V(0,1,0);
 export const HIST={on:0,fase:-1,filme:0,alvo:null,log:[]};
 let cam,he,cena,solta,ondaEm,tempo=0,fila=[],pula=0,toque=0,plano_=null,mistura=0,mp=V(),mq=new T.Quaternion(),mf=60,quadroF=null,rad=0,geracao=0;
@@ -47,7 +48,7 @@ const perto=(o,l=1.05,an=.45,f=30,d=7,y=0)=>{const c=o===he?cabH():cabeca(o),r=(
 const cabH=(v=V())=>he.B[4].getWorldPosition(v).add(t2.set(0,.07,0));
 // dois em quadro, por cima do ombro de quem ouve
 const ombro=(o,de,lado=1,f=34,d=7)=>{const c=o===he?cabH():cabeca(o),e=de===he?cabH():cabeca(de),u=e.clone().sub(c).setY(0).normalize(),s=V(u.z,0,-u.x).multiplyScalar(.52*lado);const p=e.clone().addScaledVector(u,.75).add(s);p.y=e.y+.10;plano(p,p.clone().addScaledVector(u,-.16),()=>(o===he?cabH(t1):cabeca(o,t1)),null,d,f)};
-async function fala(o,nome,tx,d){for(const n in AT)AT[n].fala=0;he.fala_=0;if(o)o===he?he.fala_=1:o.fala=1;if(o)falou(o,tx);$('quem').textContent=nome;$('leg').textContent=tx;HIST.log.push(nome+': '+tx);toque=0;const fim=tempo+(d||Math.max(2.6,tx.length*.075+1.4)),ini=tempo;await ate(()=>tempo>fim||pula||toque&&tempo>ini+.25);if(o)o===he?he.fala_=0:o.fala=0;$('leg').textContent='';$('quem').textContent='';await espera(.12)}
+async function fala(o,nome,tx,d){for(const n in AT)AT[n].fala=0;he.fala_=0;if(o)o===he?he.fala_=1:o.fala=1;if(o)falou(o,tx);$('quem').textContent=nome;$('leg').textContent=tx;HIST.log.push(nome+': '+tx);toque=0;const fim=tempo+(d||Math.max(2.6,tx.length*.075+1.4)),ini=tempo;await ate(()=>tempo>fim||pula||toque&&tempo>ini+.25);if(o)o===he?he.fala_=0:o.fala=0;$('leg').textContent='';$('quem').textContent='';await espera(.35)}
 async function escolha(L){$('quem').textContent='Davi';const c=$('esc');c.innerHTML='';let r=-1;L.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();r=i};c.append(b)});HIST.escolhe=i=>r=i;await ate(()=>r>=0||pula);c.innerHTML='';HIST.escolhe=null;$('quem').textContent='';return Math.max(0,r)}
 // ---- textos pequenos no canto: objetivo e rádio
 let ma_='';const meta=(tx,alvo=null)=>{const k=tx.replace(/[\d:]+/g,'');if(k&&k!==ma_)som.sinal();ma_=k;$('obj').textContent=tx;HIST.alvo=alvo};
@@ -177,8 +178,12 @@ async()=>{limpa();semZangao();await povoaPraca();const o=await ator('caio'),m=AT
  H.rumo=.55;ombro(he,o,1,32,8);await fala(he,'Davi','Eu conheço esse símbolo. É do laboratório da universidade.');await fala(null,'Lívia, no telefone','Davi... o Zangão trabalhava lá. É o mesmo laboratório do acidente.');perto(he,1.05,.3,28,9);he.R1={brava:.55};await fala(he,'Davi','Então não foi acidente.');he.R1=null;await espera(.5);quadroF=null;esc(-20,10,0);placa.visible=false;
  // no alto da torre, ele já olha para o próximo bairro
  {const b=P.torre,z=zangao(b.x+Math.sin(b.r)*2.4,b.h+1.6,b.z+Math.cos(b.r)*2.4,b.r);z.R0={brava:.6,sorri:.1};const g=(f,l,y)=>F_({x:z.vp.x,y:z.vp.y,z:z.vp.z},b.r,f,l,y);plano(g(3.4,1.5,1.2),g(2.5,1.1,1.45),()=>cabeca(z,t1).add(V(0,-.08,0)),null,9,38);som.clima(.6);som.zumbe(.8);await espera(1);await fala(z,'Doutor Zangão','Um bairro acordou. Tudo bem. A colmeia tem outros cem.');semZangao()}
- $('leg').textContent='Fim do capítulo 3';plano(V(c.x+3,2,pz-6),V(c.x+10,26,pz-30),()=>t1.copy(H.p).setY(H.p.y+1),null,7,46);await espera(5.5)}
+ // de madrugada, no telhado: café, dezoito andares de escada e o que ela escuta
+ {const b=P.ini,l=await ator('livia'),r=b.r,s=Math.sin(r),k=Math.cos(r),y=b.h+.19,Q=(f,w,h)=>V(b.x+s*f+k*w,b.h+h,b.z+k*f-s*w);l.semPe=1;const va=V(),vb=V(),lp=Q(.12,.44,0),hq=Q(.12,-.20,0);poe(l,lp.x,lp.z,r,y);l.A={senta2:1};l.tr=30;l.R0={sorri:.4};poeH(hq.x,y,hq.z,r,'livre');he.R1={sorri:.2};H.livre=()=>{H.p.set(hq.x,y,hq.z);H.v.set(0,0,0);H.rumo=r;H.pose={A:{senta:1},arf:0,rol:0,tr:30}};corta();som.clima(.0);ve_(l,()=>cabH(va));
+ plano(Q(-3.4,1.7,2.0),Q(-2.6,1.2,1.75),Q(3,.1,1.0),null,12,46);await espera(3.2);await fala(l,'Lívia','A dona Marlene mandou café. Disse que herói também come.');plano(Q(1.75,-1.15,1.55),Q(1.5,-.95,1.5),()=>cabH(va).lerp(cabeca(l,vb),.35),null,12,36);await fala(he,'Davi','Como você subiu até aqui?');l.R0={sorri:.9,sobe:.3};plano(Q(1.55,1.45,1.55),Q(1.35,1.2,1.5),()=>cabeca(l,va).lerp(cabH(vb),.3),null,12,36);await fala(l,'Lívia','De escada. Dezoito andares. Alguém aqui não voa.');await espera(.8);await fala(l,'Lívia','Nebulon. O herói sem medo.');plano(Q(1.45,-.75,1.45),Q(1.25,-.62,1.42),()=>cabH(t1),null,14,32);he.R1={triste:.35,sobe:.4};await espera(.6);await fala(he,'Davi','Eu tive medo hoje. Quando o Caio caiu.');await fala(null,'Lívia','Eu sei. Eu estava no telefone. Você parou de respirar.');he.R1={sobe:.6,sorri:.2};await fala(he,'Davi','Você percebeu isso?');l.R0={sorri:.45,sobe:.35};plano(Q(1.55,-.42,1.36),Q(1.32,-.30,1.33),()=>cabeca(l,va),null,12,32);await espera(.6);await fala(l,'Lívia','Você escuta a cidade inteira. Eu escuto você.');encosta(l,1);l.olho=()=>t1.set(b.x+s*60,b.h-10,b.z+k*60);l.R0={sorri:.4,fecha:.35};he.R1={sorri:.4};plano(Q(-2.1,.3,1.5),Q(-3.4,.6,1.9),Q(4,.1,.9),null,12,46);await espera(6.0);l.mov=l.olho=null;l.semPe=0;l.raiz.visible=false;he.R1=null}
+ $('leg').textContent='Fim do capítulo 3';poeH(P.ini.x,P.ini.h+.62,P.ini.z,P.ini.r);H.beira_=1;plano(F_(H.p,P.ini.r,5,2.5,2.2),F_(H.p,P.ini.r,26,9,12),()=>t1.copy(H.p).setY(H.p.y+1),null,7,46);await espera(5.5);H.beira_=0}
 ];
+const ve_=(o,f)=>{o.olho=f};
 async function povoaPraca(){const m=await ator('marlene'),t=await ator('tiao'),c=P.c;if(!m.raiz.visible||longe(c)>60||HIST.fase!==NC1+1&&HIST.fase!==NC1+2){poe(m,c.x+.7,c.z+6.6,.2);poe(t,c.x-.35,c.z+6.7,-.1)}for(const a of[m,t]){a.semPe=0;a.mov=null;a.R0={medo:.8}}}
 // ---- comando das fases (o progresso fica salvo no aparelho)
 // quem jogou antes da Fazenda existir continua do mesmo ponto (as fases andaram NC1-NCF casas)
