@@ -2,7 +2,7 @@
 // e posição de cada som em volta da câmera. Enquanto o pacote não chega, os sons sintetizados fazem a vez.
 import {Vector3} from 'three';
 const cl=(x,a,b)=>Math.min(b,Math.max(a,x)),suav=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},R=Math.random;
-let c,fx,am,mu,mix_,lp,eco,ecoG,ru,ve,vf,ci,IDX=null,DADOS=null,tens=0,sig=0,D_=null,vivos=0,ecoK=-1,rio_=null,povoA=0,late0=0,silencio=0;
+let c,fx,am,mu,mix_,lp,eco,ecoG,ru,ve,vf,ci,IDX=null,DADOS=null,tens=0,sig=0,D_=null,vivos=0,ecoK=-1,rio_=null,povoA=0,late0=0,silencio=0,vE,vM,parado_=0;const VO=[1,1];
 const SB={},LA={},IMP=[],ULT={},v=new Vector3(),lado=new Vector3();
 // ---- saída: volume, lado e eco do som que está para tocar
 const saida=(g=1,ec=1)=>{const a=c.createGain();a.gain.value=g*(D_?D_.g:1);if(D_&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=D_.pan;a.connect(p);p.connect(fx);a.connect(eco)}else{a.connect(fx);if(ec)a.connect(eco)}return a};
@@ -24,8 +24,10 @@ const onde=(p,cam,ref=9)=>{v.copy(p).sub(cam.position);const d=v.length();lado.s
 const ECO={0:[.20,1],1:[.24,1],2:[.42,2],3:[.13,1],5:[.05,0]};
 const PE=new Map();
 export const som={
- liga(){if(c){c.state!=='running'&&c.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;c=new A();const m=c.createGain();m.gain.value=.8;lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=20000;lp.Q.value=.3;const co=c.createDynamicsCompressor();co.threshold.value=-15;co.ratio.value=5;co.knee.value=12;co.attack.value=.004;co.release.value=.22;m.connect(lp).connect(co).connect(c.destination);this.co=co;mix_=m;
-  const b=g=>{const a=c.createGain();a.gain.value=g;a.connect(m);return a};fx=b(.80);am=b(.75);mu=b(.62);eco=c.createConvolver();ecoG=b(.15);eco.connect(ecoG);IMP.push(impulso(.5,3,.30),impulso(1.7,2.6,.34),impulso(3.2,2,.22));eco.buffer=IMP[1];
+ volume(m,e){VO[0]=m;VO[1]=e;if(c){vM.gain.setTargetAtTime(m,c.currentTime,.05);vE.gain.setTargetAtTime(e,c.currentTime,.05)}},
+ pausa(v){parado_=v?1:0;if(c)v?c.suspend():c.resume()},
+ liga(){if(c){c.state!=='running'&&!parado_&&c.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;c=new A();const m=c.createGain();m.gain.value=.8;lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=20000;lp.Q.value=.3;const co=c.createDynamicsCompressor();co.threshold.value=-15;co.ratio.value=5;co.knee.value=12;co.attack.value=.004;co.release.value=.22;m.connect(lp).connect(co).connect(c.destination);this.co=co;mix_=m;
+  const b=(g,d=m)=>{const a=c.createGain();a.gain.value=g;a.connect(d);return a};vE=b(VO[1]);vM=b(VO[0]);fx=b(.80,vE);am=b(.75,vE);mu=b(.62,vM);eco=c.createConvolver();ecoG=b(.15,vE);eco.connect(ecoG);IMP.push(impulso(.5,3,.30),impulso(1.7,2.6,.34),impulso(3.2,2,.22));eco.buffer=IMP[1];
   ru=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=ru.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=R()*2-1;l=l*.72+w*.28;d[i]=l*1.6}
   const faz=(f,q,t)=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=ru;s.loop=true;b.type=t;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b).connect(g).connect(am);s.start();return[g,b]};[ve,vf]=faz(400,.7,'bandpass');[ci]=faz(170,.4,'lowpass');carrega()},
  // toca f() vindo do ponto p
