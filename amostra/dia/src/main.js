@@ -86,6 +86,6 @@ async function inicia(){const ba=$('ba');let pr=0;const an=()=>{if(pr)return;ba.
  let u=performance.now(),me=16,le=0;re.setAnimationLoop(()=>{const n=performance.now(),d=n-u;u=n;if(document.hidden||d>3000||parado)return;me=mix(me,d,.06);le=me>21?le+1:0;if(le>70){le=0;me=16;if(esc>.6){esc*=.86;tam()}}quadro(cl(d/1000,.004,.066));if(FPS)FPS(d)})}
 // ---- fim de tarde (1) ou dia (0): tudo já está pronto, a troca é na hora
 const HI=Q.has('dia')?0:1;let HA=HI;function hora(n){HA=n;const o=poeHora(n,sol);cena.environment=o.e;mF.uniforms.ex.value=n?.98:.92}
-const PONTO=[206,177,2.54-Math.PI];
+const PONTO=[192,197,2.54-Math.PI];
 $('hora').onclick=()=>hora(HA?0:1);addEventListener('keydown',e=>{if(jogo&&e.code==='KeyH'&&!e.repeat)hora(HA?0:1)});$('ceu').onclick=()=>chove(TP.alvo?0:1);addEventListener('keydown',e=>{if(jogo&&e.code==='KeyT'&&!e.repeat)chove(TP.alvo?0:1)});$('ex2').onclick=exp_;rasga();$('jogar').onclick=()=>{joga();if(TOCA)exp_()};$('men').onclick=pausa;$('como').onclick=()=>telaDe('t_sob');document.querySelector('.vol').onclick=()=>telaDe('men_');$('sai').onclick=()=>vai('./');$('noite').onclick=()=>vai('./?livre');const vira=()=>{if(rt&&(TELA.w!==innerWidth||TELA.h!==TELA.mede().h||W!==TELA.w||A!==TELA.h))tam()};for(const t of['resize','orientationchange','pageshow','fullscreenchange'])addEventListener(t,()=>{vira();for(const k of[120,450,1100])setTimeout(vira,k)});window.visualViewport?.addEventListener('resize',vira);
 inicia().catch(falha);

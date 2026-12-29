@@ -29,7 +29,7 @@ export function carregaHerois(o){if(o)O=o;return pr||=(async()=>{const{cena,cam,
  // desenha todos uma vez, para nada engasgar na troca
  const L=RO.L.map(b=>b.raiz.visible);for(const b of RO.L)b.raiz.visible=true;await re.compileAsync(cena,cam).catch(()=>0);O.quadro?.();RO.L.forEach((b,i)=>b.raiz.visible=L[i]);O.semRef(cena.children.slice(n0).filter(m=>m.isMesh||m.isInstancedMesh));HR.pronto=1})().catch(e=>{pr=null;throw e})}
 // entrou no passeio: volta com a roupa que estava usando. Missão escolhida no menu é sempre com o Nebulon
-export async function entraLivre(){HR.livre=1;const g=guardada(),mi=DLC.pedida;if(g<3||mi)comecaLivre();if(!HR.pronto&&SOC.n<2){try{await O.carrega()}catch(e){console.warn(e);if(g>2)comecaLivre();return}if(!HR.livre)return}if(HR.pronto&&g&&!(mi&&g>2))veste(g,1)}
+export async function entraLivre(){HR.livre=1;const g=guardada(),mi=DLC.pedida;if(g<3||mi)comecaLivre();if(O&&!HR.pronto&&SOC.n<2){try{await O.carrega()}catch(e){console.warn(e);if(g>2)comecaLivre();return}if(!HR.livre)return}if(HR.pronto&&g&&!(mi&&g>2))veste(g,1)}
 // história e menu: sempre o Nebulon de traje
 export function saiLivre(){HR.livre=HR.volta=0;if(!HR.pronto)return;fecha();RO.sai=null;RO.fora=0;RO.desl.set(0,0,0);if(RO.i){const g=RO.i;veste(0,1);try{localStorage['nebulon-roupa']=g}catch{}}}
 // ---- ganchos do quadro do jogo
