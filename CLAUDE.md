@@ -57,6 +57,8 @@ python3 testes/mont.py m.jpg 5 x_*.jpg
 
 O capítulo deu certo quando imprime `PROXIMO` (ou `FIM`, no 8). `ERRO rosto borrado` quer dizer que alguém na tela ficou fora de foco. O teste usa renderização por software: não mede a velocidade real.
 
+O jogo da amostra se chama **NEBULON** (nome escolhido pelo dono); o herói continua sendo O Fantasma.
+
 ## Amostra da cidade (pasta `amostra/`, link `/alem-do-som/amostra/`)
 
 Página separada, feita do zero, com o novo visual e movimento que o dono pediu (cidade à noite, sem teia nem cabo). Não mexe no jogo publicado. Se ele aprovar, o plano é refazer o jogo sobre ela: 4 capítulos mais longos, sem tela preta.
