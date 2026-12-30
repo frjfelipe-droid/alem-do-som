@@ -111,6 +111,8 @@ function construcoes({G,D,casa,celeiro,telhado,janela,porta,MG,f0}){const{BR,PED
  // banco embaixo da árvore e balanço de corda no galho
  D.em(125,alt(125,-17.6),-17.6,0);D.caixa(-.95,.95,.41,.46,-.2,.24,27,MAD,1);D.caixa(-.95,.95,.58,.92,-.26,-.21,27,MAD,1);for(const s of[-1,1])D.caixa(s*.82-.05,s*.82+.05,0,.92,-.24,.2,27,MAD);D.em(0,0,0);pau(125,-17.6,.55);
  bate(CASA.x+4.9,CASA.x+6.9,CASA.z+4.1,CASA.z+4.9,y0+.9)}
+// a coleira pintada parecia sangue no pescoço: fica da cor do pelo
+const semColeira=c=>c.traverse(o=>{for(const n of['color','aC','cor']){const k=o.geometry?.attributes[n];if(!k)continue;for(let i=0;i<k.count;i++)if(k.getX(i)>k.getY(i)*3.2&&k.getX(i)>k.getZ(i)*3.2&&k.getX(i)>.05)k.setXYZ(i,k.getX(i)*.62,k.getX(i)*.27,k.getX(i)*.09);k.needsUpdate=true}});
 export async function sitioA(){R_=await pacote('arte/fazenda.bin');VA.cam_=V();
  VA.BANCOS.push([125,-17.6,0,alt(125,-17.6),0],[CASA.x-3.2,CASA.z+4.45,0,FAZ.y+.2,0]);obra(construcoes);horta();buraco();panos();fardos();
  // móveis do quarto
@@ -123,7 +125,7 @@ export async function sitioA(){R_=await pacote('arte/fazenda.bin');VA.cam_=V();
  // placa da porteira
  {const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#5b3a20';g.fillRect(0,0,512,96);for(let i=0;i<60;i++){g.fillStyle=`rgba(20,10,4,${.05+Math.random()*.12})`;g.fillRect(0,Math.random()*96,512,1+Math.random()*2)}g.fillStyle='#efe2bd';g.font='600 54px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Sítio Boa Hora',256,52);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=liga(new T.MeshStandardMaterial({map:t,roughness:.8,side:T.DoubleSide}),{k:'fplaca'}),h=alt(158,26);for(const s of[1,-1]){const o=new T.Mesh(new T.PlaneGeometry(4.2,.78),m);o.position.set(158,h+3.5,25.8+s*.02);o.rotation.y=s>0?0:PI;o.castShadow=true;VA.g.add(o)}}
  // bichos
- [[172,-33],[186,-37],[197,-31],[179,-40]].forEach(([a,b])=>bicho('vaca',a,b));[[98,-32],[100.5,-33.5],[95.6,-31.6],[102,-30.4],[97,-29.6],[104,-34],[113.4,-8.6],[111,-6.4]].forEach(([a,b],i)=>bicho(i%3===1?'galinhab':'galinha',a,b));FA.cao=bicho('cachorro',110,-9,{segue:0});
+ [[172,-33],[186,-37],[197,-31],[179,-40]].forEach(([a,b])=>bicho('vaca',a,b));[[98,-32],[100.5,-33.5],[95.6,-31.6],[102,-30.4],[97,-29.6],[104,-34],[113.4,-8.6],[111,-6.4]].forEach(([a,b],i)=>bicho(i%3===1?'galinhab':'galinha',a,b));FA.cao=bicho('cachorro',110,-9,{segue:0});semColeira(FA.cao.c);
  acesas();VA.anima.push((dt,H,cam)=>{VA.cam_.copy(cam.position);if(VA.acesas)VA.acesas.visible=!!VA.noi&&!VA.mudo;const D=Math.hypot(cam.position.x-FAZ.x,cam.position.z-FAZ.z);mv.gi[1].z=(U.uT.value*(.9+1.4*VA.tem))%6.2832;if(D<240)passoBichos(dt,H);
   // o trator em movimento vira as rodas
   const t=FA.trator,p=t.position,L=FA.trP;if(L.length){const d=(p.x-L[0])*Math.sin(t.rotation.y)+(p.z-L[1])*Math.cos(t.rotation.y);if(Math.abs(d)<2){FA.mt.gi[1].x=(FA.mt.gi[1].x+d/.76)%6.2832;FA.mt.gi[2].x=(FA.mt.gi[2].x+d/.40)%6.2832}}L[0]=p.x;L[1]=p.z});
