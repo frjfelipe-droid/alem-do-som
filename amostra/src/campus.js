@@ -8,7 +8,7 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cor=(r,g,b)=>[r,g,b];
 export const MAQ=V(0,6.2,-30),LAGO={x:4,z0:18,z1:46};// centro da máquina e espelho d'água
 export const C={g:new T.Group(),sal:new T.Group(),maq:null,aneis:[],BANCOS:[]};
 const CAIXAS=[],bate=(x0,x1,z0,z1,h,y0)=>{const p={x0,x1,z0,z1,h,bx:1,ci:[],y0};CAIXAS.push([p,0,0]);return p};
-const RALO=[];// objetos redondos: árvores, postes
+const RALO=C.ralo=[];// objetos redondos: árvores, postes
 // ---- chão: o mesmo desenho em JS e no shader
 export const GRAM=`uniform vec4 uCra[2];float gramQ(vec2 p){float x=abs(p.x),z=p.y;float n=(rn(p*1.7)-.5)*.35;float c=min(x-11.,min(z-2.,66.-z)*1.);float f=1.;
  f=min(f,1.-step(x+n,11.)*step(2.,z)*step(z,66.));f=min(f,1.-step(x+n,32.)*step(.0,z)*step(z+n,12.));f=min(f,1.-step(abs(z-34.)+n,2.5)*step(x,34.));f=min(f,1.-step(30.6,x+n)*step(x,58.)*step(-3.,z)*step(z,66.));f=min(f,1.-step(x,20.5)*step(-46.5,z)*step(z,.5));

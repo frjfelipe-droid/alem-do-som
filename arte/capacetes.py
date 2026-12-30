@@ -88,7 +88,18 @@ def linhas():# Justiceiro: metal polido em planos, linhas de luz
         T.sulco(L,1.9,1.4,tipo=1,ch=.8);d=T.linha(L);T.t=np.where(d<1.05,4,T.t)
     e=[(15,-4),(20,5),(38,9),(55,7),(50,-6),(32,-9)];d=T.dentro(e);T.h+=1.2*np.exp(-((d-1)/1.6)**2);T.h-=5*(1-ss(-3.2,.2,d));T.t=np.where(d<-3.2,5,np.where(d<-2.2,1,np.where(d<-.3,3,T.t)))
     d=disco(T,151,-14,15,[(0,3),(8,3),(9,5.5),(13,5.5),(15,2)]);T.sulco([(146,-14),(156,-14)],1.,1.6);return T,[(0,-126),(26,-126),(56,-102),(100,-72),(150,-60),(200,-48),(298,-46)]
-MODOS=dict(cinza=cinza,rubro_v=rubro_v,vazio_v=vazio_v,linhas=linhas)
+def sentinela_v():# sentinela: casco liso e comprido, fenda de cima a baixo que vira a boca do calor
+    R=volume([(134,3,40,34,38),(130,24,64,8,38),(118,48,94,-24,36),(98,67,120,-46,34),(70,79,142,-59,32),(40,85,156,-64,32),(10,86,165,-62,33),(-20,82,170,-55,34),(-50,72,170,-44,38),(-80,56,166,-28,44),(-104,40,158,-10,50),(-124,28,148,10,56),(-138,18,136,30,60)],e=2.2);R=lados(R,[8.,40.,74.]);T=Tela(R);s,y=T.s,T.y
+    T.h+=5*np.exp(-(T.linha([(9,30),(30,24),(62,34),(92,26)])/6.5)**2)-5*np.exp(-(T.linha([(16,2),(44,8),(74,18)])/8)**2)
+    T.h+=3.4*(1-ss(-2.2,0,T.dentro([(0,120),(15,112),(17,40),(24,18),(21,-24),(11,-62),(14,-96),(0,-100)])))
+    e=[(0,78),(1.7,70),(2.2,22),(9.5,8),(11,-16),(6,-36),(2.2,-52),(1.6,-84),(0,-88)];d=T.dentro(e);T.h+=1.8*np.exp(-((d-2)/2.2)**2);T.h-=7*(1-ss(-2.6,.2,d));T.t=np.where(d<-1.5,5,np.where(d<-.2,1,T.t))
+    for k in range(4):# respiros em leque ao lado da fenda
+        L=[(27+k*3,-16-k*15),(58-k*2,-2-k*15)];q=T.linha(L);T.h-=4.5*(1-ss(1.2,3.2,q));T.t=np.where(q<1.1,4,np.where(q<1.9,1,T.t))
+    for L in([(17,40),(44,52),(70,92),(66,130)],[(24,18),(60,22),(96,44),(128,40)],[(21,-24),(26,-70),(14,-96)],[(68,-64),(84,-20),(112,4),(128,10)],[(44,-100),(60,-66),(84,-20)],[(170,30),(196,60),(298,64)],[(172,-24),(204,-14),(298,-16)]):T.sulco(L,.8,2.2)
+    T.chapa([(96,44),(128,40),(124,66),(98,96),(76,100)],2.6,2.4);T.t=np.where(T.dentro([(84,-20),(112,4),(150,-20),(118,-44),(80,-66),(62,-68)])<0,np.where(T.t==2,3,T.t),T.t)
+    d=disco(T,150,8,26,[(0,2),(7,2),(8,6),(13,6),(14,9),(20,10),(26,3)]);T.t=np.where(d<26,3,T.t);T.t=np.where(np.abs(d-10.5)<1.1,4,T.t)
+    return T,[(0,-130),(20,-128),(56,-104),(100,-76),(150,-60),(200,-50),(298,-48)]
+MODOS=dict(cinza=cinza,rubro_v=rubro_v,vazio_v=vazio_v,linhas=linhas,sentinela_v=sentinela_v)
 def capacete(nome,alvo=17000):
     import bpy,bmesh,cv2
     T,bx=MODOS[nome]();bx=np.array(bx,float);Rh=zoom(maximum_filter(cabeca_(192),3,mode='nearest'),NT/192,order=1)[:NT,:NT];Rh=np.pad(Rh,((0,NT-Rh.shape[0]),(0,NT-Rh.shape[1])),mode='edge')

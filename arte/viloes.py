@@ -327,6 +327,44 @@ def sombra():
         P=[sup(tor,y,rd(f*s)%(2*pi),.028) for y,f in zip(np.linspace(1.452,1.20,16),np.linspace(30,17,16))];fita([p for p,_ in P],[n for _,n in P],.030,.005,1,ptor,esp=False)
 def vazio():# agente da Helixus: terno e capacete preto liso
     capacete('vazio_v');placa(tor,[(1.455,-3),(1.455,3),(1.425,2.4),(1.28,5),(1.28,-5),(1.425,-2.4)],.013,2,ptor,esp=False,bis=.003,passo=.010,graus=False)
+# ================= sentinela: corpo de quatro metros em lâminas de metal temperado, reator no peito. No jogo a escala é 2,22
+def senti():
+    capacete('sentinela_v');mp=lambda t:math.sin(pi*min(1,max(0,t)));faixa=lambda S,u0,w,f0,f1,inc,h_,pw,mat=0,lo=.006,esp=True,bis=.004,n=5:placa(S,[(u0+inc*t,f0+(f1-f0)*t) for t in np.linspace(0,1,n)]+[(u0-w+inc*t,f0+(f1-f0)*t) for t in np.linspace(1,0,n)],h_,mat,pw,esp=esp,bis=bis,passo=.024,graus=False,lomba=lambda x,y:lo*mp(x))
+    # tronco: lâminas em V, sobrepostas como costelas; o peito fica aberto no reator
+    for k,y in enumerate(np.arange(1.448,1.02,-.050)):
+        pe=1.20<y<1.42;q=1-.28*k/9;faixa(tor,y,.044,(21 if 1.24<y<1.40 else 13) if pe else 2.5,92*q+6,.050*q,.034+(.012 if pe else 0)-.0012*k,ptor,lo=.012 if pe else .006)
+        if y<1.44:faixa(tor,y,.044,171,103,.040,.030,ptor)
+    # reator: aro de seis lados, pás e núcleo aceso
+    p,n=sup(tor,1.318,0,.030);torno([(.066,-.03),(.066,.010),(.058,.016),(.050,.008),(.050,-.004)],p,n,4,ptor,esp=False,n=6);torno([(.046,-.004),(.030,-.001),(.012,.004),(0,.005)],p,n,3,ptor,esp=False,n=18)
+    for a in range(6):
+        w=a*pi/3+pi/6;d=np.array([math.cos(w),math.sin(w),0]);caixa(p+d*.036+n*.004,d,nz(np.cross(n,d)),n,(.034,.007,.012),4,ptor,esp=False,bis=.0015)
+    # espinha
+    for k in range(9):
+        y=1.445-k*.050;p,n=sup(tor,y,pi,.026);caixa(p,[1,0,0],[0,1,0],n,(.046-.002*k,.040,.030),0,ptor,esp=False,bis=.007,af=(.7,.75))
+        if k<8:p,n=sup(tor,y-.025,pi,.026);caixa(p,[1,0,0],[0,1,0],n,(.020,.012,.020),3,ptor,esp=False,bis=.002)
+    for a in(24,62,100,140,168):
+        s=math.sin(rd(a));c=math.cos(rd(a));tubo([[s*.052,1.545,.022+c*.050],[s*.070,1.50,.022+c*.066],[s*.084,1.455,.018+c*.074]],.0095,5,[(3,.5),(2,.5)],8,170,esp=True)
+    # quadril
+    faixa(tor,1.012,.056,-64,64,0,.026,rig(0),esp=False,n=9);faixa(tor,1.010,.050,70,176,0,.026,rig(0));placa(tor,[(.955,-16),(.955,16),(.90,9),(.862,0),(.90,-9)],.030,0,rig(0),esp=False,bis=.006,passo=.016,graus=False)
+    # ombro em três telhas
+    om=Esf((.196,1.398,.010),(.090,.084,.092),-10)
+    for a,al in((38,.020),(6,.013),(-26,.006)):placa(om,[(a-16,-88),(a-22,0),(a-16,88),(a+20,92),(min(a+28,80),0),(a+20,-92)],al,0,OMB if a>0 else[(6,.8),(5,.2)],bis=.005,passo=.020)
+    # braços e pernas: lâminas inclinadas, metade de fora e metade de dentro
+    def membro_(S,us,w,inc,h_,pw,cor=(-86,88)):
+        for i,u in enumerate(us):
+            hh=h_(u) if callable(h_) else h_;P=pw(u) if callable(pw) else pw;faixa(S,u+w,w*.90,cor[0],cor[1],inc,hh,P,lo=.007,n=7);faixa(S,u+w+inc,w*.90,cor[1]+4,cor[0]+356,-inc,hh-.003,P,lo=.004,n=7)
+    membro_(bra,(.36,.52,.68,.84),.14,.07,.018,rig(6));membro_(ant,(.02,.17,.32,.47,.62,.77),.135,.08,lambda u:.028-.012*u,rig(7))
+    membro_(cox,(.10,.215,.33,.445,.56,.675,.79),.103,.055,.022,lambda u:rig(13));membro_(can,(.12,.24,.36,.48,.60,.72,.84),.108,-.05,lambda u:.022-.008*u,rig(14))
+    torno([(.030,-.056),(.040,-.048),(.040,.048),(.030,.056)],J[7],[1,0,0],4,[(7,.5),(6,.5)],n=12)
+    for u,c in((.02,4),(.96,4)):anel(ant,u,.012,.012,c,7,28)
+    placa(can,[(-.10,52),(-.15,90),(-.10,128),(.10,138),(.24,90),(.10,42)],.034,0,[(14,.75),(13,.25)],bis=.007,passo=.016,lomba=lambda x,y:.012*mp(y));placa(can,[(.00,78),(-.05,90),(.00,102),(.12,96),(.15,90),(.12,84)],.050,3,[(14,.75),(13,.25)],bis=.002,passo=.010)
+    for t,l in((.090,-.030),(.096,-.011),(.096,.008),(.090,.026)):
+        a=esfera_mao(t-.02,l,.018);tubo([a,a+A_*.04+N_*.004,a+A_*.080-N_*.010],lambda t:.0095*(1-t*.45),0,rig(8),8,esp=True)
+    caixa(esfera_mao(.040,-.002,.026),L_,A_,N_,(.040,.034,.010),0,rig(8),bis=.006)
+    # bota de chapa
+    an=J[16]-J[15];x=nz(np.cross([0,1,0],an));z=nz(np.array([an[0],0,an[2]]));c=J[15]*[1,0,1];caixa(c+z*.062+[0,.014,0],x,z,[0,1,0],(.056,.146,.016),5,rig(15),bis=.005)
+    for k,(d,h_,l) in enumerate(((-.010,.070,.052),(.052,.058,.046),(.108,.046,.044))):caixa(c+z*d+[0,h_*.72,0],x,z,[0,1,0],(.056-.003*k,l*.78,h_*.62),0,rig(15),bis=.010,af=(.72,.80))
+    caixa(c+z*.172+[0,.032,0],x,z,[0,1,0],(.052,.040,.024),0,[(15,.3),(16,.7)],bis=.010,af=(.8,.7))
 if __name__=='__main__':
     for n in sys.argv[1:]:
         for l in(h.VP,h.VN,h.VS,h.VW,h.VA,h.IX):l.clear()
