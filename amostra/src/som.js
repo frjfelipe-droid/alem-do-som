@@ -64,7 +64,7 @@ export const som={
  canta(f,g){if(!c)return;povoA=Math.min(1,povoA+.12);nota(f,g*.55,.5,'triangle',f*1.01);nota(f*2,g*.18,.4,'sine',f*2)},
  coracao(g){if(c)toca('cor',.75*g,1)||nota(62,.6*g,.14,'sine',44)},sussurro(g){if(c)sopro(1500,1.6,.16*g,.55,'bandpass',2300)},
  // aviso curto do rádio, toque nos botões e objetivo novo
- radio(){if(c)toca('radio',.16,1)},toque(){if(c)toca('toque',.30)},sinal(){if(c)toca('sinal',.14)},susto(p){if(c&&c.currentTime-late0>1.6){late0=c.currentTime;this.em(p,()=>toca('susto',.5,.9+R()*.35),7)}},
+ radio(){if(c)toca('radio',.16,1)},toque(){if(c)toca('toque',.30)},sinal(){if(c)toca('sinal',.14)},alerta(){if(!c)return;nota(880,.10,.09,'square',880);nota(1174,.10,.12,'square',1174,.10)},pedra(g=1,k=0){if(!c)return;nota(1320+k*110,.09*g,.35,'sine',1326+k*110);nota(1980+k*165,.05*g,.45,'sine',1986+k*165,.05)},susto(p){if(c&&c.currentTime-late0>1.6){late0=c.currentTime;this.em(p,()=>toca('susto',.5,.9+R()*.35),7)}},
  // passos: soa quando o tornozelo desce até o chão
  pes(o,y,g,piso,vel,dt){let e=PE.get(o);if(!e)PE.set(o,e=[{t:0},{t:0}]);[15,19].forEach((b,i)=>{const h=o.B[b].matrixWorld.elements[13]-y,f=e[i];f.t+=dt;f.mi=Math.min(f.mi??h,h);f.mi+=(h-f.mi)*dt*.5;if(h>f.mi+.055)f.ar=1;else if(f.ar&&h<f.mi+.03&&f.t>.16){f.ar=0;f.t=0;const k=cl(.10+vel*.045,.12,.55)*g*(.8+R()*.4);
    toca('p_'+piso[0],k*(piso[1]||1),(piso[2]||1)*(vel>7?.94:1),0,piso[3]||0)||sopro(vel>5?420:700,.9,k*.4,.09,'bandpass',180);if(piso[4])toca('agua',k*.12*piso[4],1.7);if(vel>3&&R()<.5)toca('pano',k*.18,1.1)}})},

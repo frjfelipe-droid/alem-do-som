@@ -18,5 +18,5 @@ s=s[:a]+"    JG=[jj('upperleg01.L')]+[jj(n) for n in('spine04','spine02','neck01
 r("for n,(im,q) in tex.items():","for n,(im,q) in tex.items():\n        if nome!='fant':im=im if n=='pele' and nome in PRINC else cv2.resize(im,(im.shape[1]//2,im.shape[0]//2),interpolation=3)\n        ")
 # cabeça = pescoço e cabeça (ossos 3 e 4): é ela que tem as expressões e a pele em tamanho inteiro
 r("WG[q[0]][:,2].min()>.02","WG[q[0]][:,3:5].sum(1).min()>.02")
-PRINC={'davi','escola','livia','marina','augusto','helena','zangao','rui','marlene','tiao','caio','zefa','nilo','crianca'}
+PRINC={'davi','escola','livia','marina','augusto','helena','zangao','rui','marlene','tiao','caio','zefa','nilo','crianca','anna'}
 exec(compile(s,'gente_amostra','exec'))

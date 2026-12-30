@@ -9,7 +9,7 @@ export async function movimentos(u){const{h,b}=await pacote(u);for(const k in h.
    let best=9;for(let t=0;t<c.n;t++){q0.fromArray(f,t*NB*4).multiply(q1.fromArray(f,(t*NB+13)*4));v0.set(0,-1,0).applyQuaternion(q0);if(-v0.z<best){best=-v0.z;m.f0=t/c.n}}}}}
 const cache={};
 async function tex(b,[o,n],srgb){const im=await createImageBitmap(new Blob([new Uint8Array(b,o,n)],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),t=new T.Texture(im);t.flipY=false;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t}
-const TRAJE=j=>({k:'traje',u:{jO:{value:v(j[6])},jC:{value:v(j[7])},jP:{value:v(j[8])}},vp:'attribute float aO;varying float vAO;varying vec3 vR,vRN;',v:'vAO=aO;vR=position;vRN=normal;',fp:`uniform highp sampler2DArray uCor,uNor,uOrm;uniform vec3 jO,jC,jP;varying float vAO;varying vec3 vR,vRN;
+const TRAJE=j=>({k:'traje',u:{jO:{value:v(j[6])},jC:{value:v(j[7])},jP:{value:v(j[8])}},vp:'attribute float aO;varying float vAO;varying vec3 vR,vRN;',v:'vAO=aO;vR=position;vRN=normal;',fp:`uniform highp sampler2DArray uCor,uNor,uOrm;uniform vec3 jO,jC,jP,uTg0;uniform vec4 uTr0,uTr;uniform float uTy;varying float vAO;varying vec3 vR,vRN;
  vec4 tri(vec3 p,float l){vec3 w=pow(abs(vRN),vec3(4.));w/=w.x+w.y+w.z;return vec4(texture(uCor,vec3(p.zy,l)).rgb*w.x+texture(uCor,vec3(p.xz,l)).rgb*w.y+texture(uCor,vec3(p.xy,l)).rgb*w.z,(texture(uOrm,vec3(p.zy,l)).g*w.x+texture(uOrm,vec3(p.xz,l)).g*w.y+texture(uOrm,vec3(p.xy,l)).g*w.z));}
  float gA,gL,gMt;vec3 gC;float ln(float d,float w){float f=fwidth(d);return 1.-smoothstep(w,w+max(f,.0015),abs(d));}`,
  cor:`{vec3 p=vR,n=normalize(vRN+vec3(0.,1e-4,0.));float ax=abs(p.x),fr=smoothstep(-.15,.15,n.z),lat=smoothstep(.55,.8,abs(n.x));vec3 a=vec3(ax,p.yz);float br=step(jO.x+.012,ax)*step(.86,p.y);vec3 e1=normalize(jC-jO),e2=normalize(jP-jC);float t1=dot(a-jO,e1)/length(jC-jO),t2=dot(a-jC,e2)/length(jP-jC);float tr=1.-br,co=step(p.y,.955)*tr;
@@ -34,6 +34,7 @@ const TRAJE=j=>({k:'traje',u:{jO:{value:v(j[6])},jC:{value:v(j[7])},jP:{value:v(
   // malha em colmeia
   vec2 hp=(abs(n.z)>.62?p.xy:p.zy)*vec2(1.,1.)*230.;vec2 s_=vec2(1.,1.7320508),h1=mod(hp,s_)-s_*.5,h2=mod(hp-s_*.5,s_)-s_*.5,hh=dot(h1,h1)<dot(h2,h2)?h1:h2;hh=abs(hh);float hx=.5-max(hh.x,dot(hh,s_*.5)),hl=smoothstep(1.1,.35,fwidth(hp.x)+fwidth(hp.y)),he_=smoothstep(.02,.12,hx);
   vec3 km=vec3(.020,.031,.056)*(.55+.45*gm/.10)*mix(1.,mix(.45,1.15,he_),hl),kc=mix(vec3(.036,.046,.066),vec3(.026,.034,.050),step(.5,bota+luva))*(.45+.55*gc/.16);
+  float tv=smoothstep(uTy+.02,uTy-.02,p.y);vec4 tr_=mix(uTr0,uTr,tv);vec3 tgl=mix(uTg0,uTg,tv);km=mix(km,tr_.rgb*(.55+.45*gm/.10)*mix(1.,mix(.45,1.15,he_),hl),tr_.a);kc=mix(kc,(kc*.42+tr_.rgb*.62)*(.45+.55*gc/.16),tr_.a);
   float g_=1.-smoothstep(.0008,.0030,su),jun=smoothstep(.0045,.0,abs(pl-.0015))*(1.-bota);
   gC=mix(km,kc,in_);gC*=1.-.80*max(g_*in_,jun*.9);gC*=mix(1.,1.18,bi*in_);gA=mix(.62,mix(.30,.40,gc*3.),in_);gA=mix(gA,.75,max(g_,jun));
   float sola=step(p.y,.024)*bota;gC=mix(gC,vec3(.012)*(.6+.8*step(.5,fract(p.z*60.))),sola);gA=mix(gA,.85,sola);
@@ -42,7 +43,7 @@ const TRAJE=j=>({k:'traje',u:{jO:{value:v(j[6])},jC:{value:v(j[7])},jP:{value:v(
   float L=0.;L=max(L,ln(ax-(.0125+max(0.,p.y-1.262)*.60),.0021)*step(0.,p.z-.012)*step(1.245,p.y)*step(p.y,1.418)*tr);
   L=max(L,ln(ax,.0026)*step(p.z,-.0)*step(1.05,p.y)*step(p.y,1.43));L=max(L,ln(p.z+.004,.0021)*step(.11,ax)*step(p.y,.90)*step(.62,p.y)*tr*step(0.,n.x*sign(p.x)));L=max(L,ln(p.z+.004,.0021)*step(p.y,.42)*step(.18,p.y)*tr*step(.3,n.x*sign(p.x)));
   L=max(L,ln(p.z-mix(jO.z,jC.z,t1),.0021)*step(.42,t1)*step(t1,1.)*step(0.,n.y)*br);float ra=length(vec2(p.x,p.y-1.318));float em=(ln(ra-.0265,.0024)+step(ra,.0105))*step(.05,p.z);float ani=smoothstep(.034,.031,ra)*step(.05,p.z);gC=mix(gC,vec3(.014),ani);L=mix(L,em,ani);L=max(L,ln(p.y-.172,.0019)*tr);L=max(L,br*ln((t2-.875)*.2,.0019));
-  gL=clamp(L,0.,1.);xAO=mix(.35,1.,vAO)*(1.-.55*max(g_*in_,jun));diffuseColor.rgb=gC*mix(1.,.1,gL);xE+=mix(vec3(.05,.60,1.5),vec3(1.5,.78,.20),uOur)*uViv*gL*(1.5+.4*sin(uT*2.2-p.y*6.)+uPul*4.5);float h=mix(gm*1.6*.0011+he_*hl*.00045,gc*.0005+bi*.0022,in_)-g_*in_*.0016-jun*.0010;xN=vec3(h,0.,0.);gMt=met;}`,met:'float metalnessFactor=gMt;',
+  gL=clamp(L,0.,1.);xAO=mix(.35,1.,vAO)*(1.-.55*max(g_*in_,jun));diffuseColor.rgb=gC*mix(1.,.1,gL);xE+=mix(tgl,vec3(1.5,.78,.20),uOur)*uViv*gL*(1.5+.4*sin(uT*2.2-p.y*6.)+uPul*4.5);float h=mix(gm*1.6*.0011+he_*hl*.00045,gc*.0005+bi*.0022,in_)-g_*in_*.0016-jun*.0010;xN=vec3(h,0.,0.);gMt=met;}`,met:'float metalnessFactor=gMt;',
  rug:'float roughnessFactor=gA;',nor:`{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(xN.x)*r1+dFdy(xN.x)*r2);normal=normalize(abs(d)*normal-g*1.0);}`,
  fim:'outgoingLight+=vec3(.05,.12,.18)*pow(clamp(1.-dot(normal,normalize(vViewPosition)),0.,1.),3.)*(.25+.75*max(normal.y,0.));'});
 // o mesmo traje fundido em bronze (estátua): placas e sulcos viram relevo
