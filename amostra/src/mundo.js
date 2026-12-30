@@ -12,6 +12,7 @@ import {OC,liso} from './oculto.js';
 import {som} from './som.js';
 import {vilao,pinta} from './viloes.js';
 import {preparaSentinelas} from './sentinelas.js';
+import {IC} from './painel.js';
 import {passoCinema,limpaCinema,preparaCinema} from './cinema.js';
 import {peAnel,redemoinho,ruina,passoRuinas,limpaRuinas,vitrineRuina} from './portal.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),a=V(),b=V(),c=V(),d=V(),q=new T.Quaternion(),q2=new T.Quaternion(),m4=new T.Matrix4(),eu=new T.Euler(),PI=Math.PI,R=(a=1,b)=>b==null?Math.random()*a:a+Math.random()*(b-a),$=i=>document.getElementById(i),ex=(k,dt)=>1-Math.exp(-k*dt),EX=V(1,0,0);
@@ -23,7 +24,7 @@ export const zera=()=>{D=zero();salva();vesteCor()};
 export const COR={azul:{n:'azul',c:[.25,1.5,4.2],g:[.05,.60,1.5]},ver:{n:'vermelho',c:[4.4,.42,.22],g:[1.9,.10,.05]},rox:{n:'roxo',c:[1.9,.45,4.6],g:[.70,.14,1.9]},our:{n:'dourado',c:[4.6,2.5,.42],g:[1.9,1.05,.20]}};
 export const PRECO=50;
 export const W={on:0,falta:null,meta100:100,meta20:20,chefe:null};
-let placar_=0;export function placar(){const m=$('mun');if(!m)return;m.hidden=!W.on;if(!W.on)return;const f=W.falta,t=f&&!D[f]?`<i class="g ${f}"></i>${Math.min(D.m[f],PRECO)}/${PRECO} `:W.on===1?`<i class="g azul"></i>${Math.min(D.total,100)}/100 `:f?`<i class="g ${f}"></i>${D.m[f]}/${PRECO} `:`<i class="g azul"></i>${D.total} `;const h=t+`· ${D.gente}${W.on===1?'/20':''} salvas · ${D.portais}${W.on===1?'/5':''} portais`;if(h!==placar_){placar_=h;m.innerHTML=h}}
+let placar_=0;export function placar(){const m=$('mun');if(!m)return;m.hidden=!W.on;if(!W.on)return;const f=W.falta,um=W.on===1,I=(k,c,t)=>`<span class="${c}"><svg viewBox="0 0 32 32">${IC[k]}</svg>${t}</span>`,h=(f&&!D[f]?I('gema','c_'+f,`${Math.min(D.m[f],PRECO)}/${PRECO}`):um?I('gema','c_azul',`${Math.min(D.total,100)}/100`):'')+I('gente','',D.gente+(um?'/20':'')+' <em>salvas</em>')+I('portal','c_rox',D.portais+(um?'/5':'')+' <em>portais</em>');if(h!==placar_){placar_=h;m.innerHTML=h}}
 export const salvou=(n=1)=>{D.gente+=n;salva();placar();som.aprende?.()};
 // ---- pedras que caem dos meteoros: cristais lapidados que voam para ele
 const NG=72;let GM=null;const G_=[];
@@ -92,6 +93,7 @@ function passoD(e,dt){{const o=e.at||e.o;if(o)o.grita=!e.morto&&!e.calma&&(e.mod
 export async function emboscada(p,n,o={}){for(let i=0;i<n;i++){const w=i/n*2*PI+R(.5),r=o.raio||7;d.set(p.x+Math.sin(w)*r,0,p.z+Math.cos(w)*r);if(LUG.n===7)OC.at?.prende?.(d);const x=d.x,z=d.z;let h=chao(x,z,LUG.n===7?p.y+1:1e9);if(LUG.n!==7&&h>p.y+9)h=chao(x,z,p.y+2);await ninja(x,h,z,o)}GRU.t=1.6}
 // ================= portal de matéria escura: disco que engole a luz, aro de pedras arrancadas do chão
 const PT=[];const novoPortal=()=>{const g=new T.Group(),ro=matRocha('I'),an=new T.InstancedMesh(gRocha(.30,2,3),ro,18),u={uT:U.uT,k:{value:1},ab:{value:0}},X={uQ:{value:1},uC:{value:V(3.6,.34,.10)}},di=redemoinho(u),pe=peAnel(X);di.renderOrder=4;an.frustumCulled=false;g.add(di,an,pe);cena.add(g);g.visible=false;const p={g,di,an,ro,u,X,pe,k:0,alvo:0,t:0};ro.X.uC.value.set(3.4,.40,.12);PT.push(p);return p};
+export const PORTAS=()=>PT.filter(o=>o.g.visible&&o.alvo).map(o=>({p:o.p,cor:'#c08bff'}));
 export function abrePortal(p,rumo=0,o_={}){const o=PT.find(o=>!o.g.visible)||novoPortal();const h=chao(p.x,p.z,p.y+1);o.no=p.y-h<7&&LUG.n!==7;if(o.no)p.y=h+4.25;o.g.position.copy(p);o.g.rotation.set(0,rumo,0);o.g.visible=true;o.k=0;o.alvo=1;o.fecha=0;o.t=0;o.p=p.clone();o.e=null;o.ru=o.no&&!o_.limpo?ruina(cena,V(p.x,h,p.z),rumo):null;return o}
 export const fechaPortal=o=>{o.fecha=.001};
 function passoPortais(dt){let lu=0;for(const o of PT){if(!o.g.visible||!o.p)continue;o.t+=dt;if(o.fecha){o.fecha+=dt;o.k=mix(o.k,o.fecha<1.1?1.12+.05*Math.sin(o.t*40):0,ex(o.fecha<1.1?5:9,dt));for(let i=0;i<4;i++){const w=R(6.28),r=R(4,9);a.set(Math.sin(w)*r,Math.cos(w)*r,R(-3,3)).applyQuaternion(o.g.quaternion).add(o.p);b.copy(o.p).sub(a).multiplyScalar(3);solta(a.x,a.y,a.z,b.x,b.y,b.z,.06,1,.3,0,8)}if(o.fecha>1.5){o.g.visible=false;if(o.ru)o.ru.q=.35;cacos(o.p,2.2);ondaEm(o.p,22,1.6);som.explode(1.3);som.pulso(1);CAM.treme+=.14;TEMPO.le=.4;espalha(o.p,o.gemas||14);quebraPerto(o.p,14,5);for(let i=0;i<26;i++){const w=R(6.28);solta(o.p.x,o.p.y,o.p.z,Math.sin(w)*R(6,16),R(-4,8),Math.cos(w)*R(6,16),.08,1,R(.5,1),0,8)}D.portais++;salva();placar();o.fim?.();continue}}
