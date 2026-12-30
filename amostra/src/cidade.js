@@ -1,5 +1,5 @@
 // cidade infinita: um pedaço de 672 x 660 m que se repete sem emenda em volta do herói
-import {T,BX,BZ,NX,NZ,PX,PZ,RUA,PASSEIO,POSTES,ALTP,U,cl,mix,volta,hash,sorte,liga,LUG,derrama,geo,foto,pacote,GLF,NEBL} from './base.js';
+import {ILH,T,BX,BZ,NX,NZ,PX,PZ,RUA,PASSEIO,POSTES,ALTP,U,cl,mix,volta,hash,sorte,liga,LUG,derrama,geo,foto,pacote,GLF,NEBL} from './base.js';
 const NCOR=['ffb056','58ffa8','ff5a7a','8fd0ff','ff8a3a','7fe6ff','ff6a4a','ffd08a','ff4f9a','a8ff7a','ffe08a','c08aff','ff9ac0','ff5050','ffe6b0','6aa8ff'].map(h=>[0,2,4].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2));
 export const PRED=[];const GR=Array.from({length:NX*NZ},()=>[]);
 const TER=4.2,AND=3,PAR=.62;export {PAR};
@@ -80,7 +80,7 @@ function predio2(x0,z0,cx,cz,y0,fl,e,s,B){const R=sorte(s),x1=x0+cx*3,z1=z0+cz*3
  muros.topo(x0+.3,z0+.3,x1-.3,z1-.3,H,[15,15,15,0],cor(.6,.6,.65));muros.fino=1;for(const[a,b,c,d]of[[x0,z0,x1,z0+.32],[x0,z1-.32,x1,z1],[x0,z0+.32,x0+.32,z1-.32],[x1-.32,z0+.32,x1,z1-.32]])muros.topo(a,b,c,d,H+PAR,[14,14,14,0],cor(.8,.8,.82));muros.fino=0;
  const D=DET[B.q],x=(x0+x1)/2,z=(z0+z1)/2;D.caixa(x-5,x+5,H,H+3.4,z-3.5,z+3.5,14,cor(1,1,1));for(let i=-1;i<2;i++)D.cil(x+i*3,H+3.4,H+4,z,1.1,14,cor(.7,.7,.7),12);D.viga(V(x,H+3.4,z),V(x,H+22,z),.12,14,cor(.6,.6,.6));ACESO.push({x,y:H+22,z,r:-1});const o={x0,x1,z0,z1,h:H,e,s,B,ci:[[x,z,5,3.5]],y0};PRED.push(o);GR[B.b].push(o)}
 export function perto(x,z){if(LUG.n)return LUG.perto(x,z);// prédios das quadras em volta (coordenadas do mundo) + deslocamento
- const ix=Math.floor(x/BX),iz=Math.floor(z/BZ),r=[];for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++){const a=((i%NX)+NX)%NX,b=((j%NZ)+NZ)%NZ,ox=(i-a)*BX,oz=(j-b)*BZ;for(const p of GR[a+b*NX])r.push([p,ox,oz])}return r}
+ const ix=Math.floor(x/BX),iz=Math.floor(z/BZ),r=[];for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++){if(i<ILH.i0||i>=ILH.i1||j<ILH.j0||j>=ILH.j1)continue;const a=((i%NX)+NX)%NX,b=((j%NZ)+NZ)%NZ,ox=(i-a)*BX,oz=(j-b)*BZ;for(const p of GR[a+b*NX])r.push([p,ox,oz])}if(x<ILH.x0+20||x>ILH.x1-20||z<ILH.z0+20||z>ILH.z1-20)for(const p of ILH.gar)if(Math.abs(p.x0+5-x)<24&&Math.abs(p.z0+5-z)<24)r.push([p,0,0]);return r}
 // ---- material da cidade: PBR em camadas + interior dos quartos
 const CORF=`flat varying vec4 vInf;varying vec3 vTin;varying vec2 vCe;uniform highp sampler2DArray uCor,uNor,uOrm;
 float gVid;vec2 gNr;

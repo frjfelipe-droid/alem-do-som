@@ -1,5 +1,5 @@
 // o que precisa ser desenhado: recorte pela visão da câmera, pelos prédios da rua e pela sombra; pedaços e faixas de distância
-import {T,LUG,BX,BZ,NX,NZ,RUA} from './base.js';
+import {ILH,T,LUG,BX,BZ,NX,NZ,RUA} from './base.js';
 export const VER={on:1,x:0,y:0,z:0,hx:0,hy:0,hz:0,sx:0,sz:0,longe:[]};// longe: versões simples, que o espelho do chão não precisa mostrar
 const P=new Float32Array(24),m4=new T.Matrix4(),fr=new T.Frustum(),f3=new T.Vector3();
 export function olha(cam,H,LD){cam.updateMatrixWorld();fr.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));fr.planes.forEach((p,i)=>{P[i*4]=p.normal.x;P[i*4+1]=p.normal.y;P[i*4+2]=p.normal.z;P[i*4+3]=p.constant});VER.x=cam.position.x;VER.y=cam.position.y;VER.z=cam.position.z;VER.hx=H.x;VER.hy=H.y;VER.hz=H.z;VER.sx=-LD.x/Math.max(.2,LD.y);VER.sz=-LD.z/Math.max(.2,LD.y)}
@@ -7,7 +7,7 @@ export function olha(cam,H,LD){cam.updateMatrixWorld();fr.setFromProjectionMatri
 export const ve=(x,y,z,r)=>{for(let i=0;i<24;i+=4)if(P[i]*x+P[i+1]*y+P[i+2]*z+P[i+3]<-r)return false;return true};
 // na rua: a linha da câmera até o ponto atravessa um prédio? (todo prédio passa de 16 m; as praças são abertas)
 const corta=(ax,az,dx,dz,x0,x1,z0,z1)=>{let a=0,b=1;if(Math.abs(dx)<1e-6){if(ax<x0||ax>x1)return false}else{let p=(x0-ax)/dx,q=(x1-ax)/dx;if(p>q){const t=p;p=q;q=t}if(p>a)a=p;if(q<b)b=q;if(a>b)return false}if(Math.abs(dz)<1e-6)return az>=z0&&az<=z1;let p=(z0-az)/dz,q=(z1-az)/dz;if(p>q){const t=p;p=q;q=t}if(p>a)a=p;if(q<b)b=q;return a<=b};
-export const tapa=(x,z,r)=>{if(LUG.n||VER.y>14)return false;const ax=VER.x,az=VER.z,dx=x-ax,dz=z-az,i0=Math.floor(Math.min(ax,x)/BX),i1=Math.floor(Math.max(ax,x)/BX),j0=Math.floor(Math.min(az,z)/BZ),j1=Math.floor(Math.max(az,z)/BZ);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){if((((i%NX)+NX)%NX+(((j%NZ)+NZ)%NZ)*NX)%11===6)continue;const X=i*BX+RUA+.5+r,X1=i*BX+BX-RUA-.5-r,Z=j*BZ+RUA,Z1=j*BZ+BZ-RUA;if(corta(ax,az,dx,dz,X,X1,Z+r,Z+21-r)||corta(ax,az,dx,dz,X,X1,Z1-21+r,Z1-r))return true}return false};
+export const tapa=(x,z,r)=>{if(LUG.n||VER.y>14)return false;const ax=VER.x,az=VER.z,dx=x-ax,dz=z-az,i0=Math.floor(Math.min(ax,x)/BX),i1=Math.floor(Math.max(ax,x)/BX),j0=Math.floor(Math.min(az,z)/BZ),j1=Math.floor(Math.max(az,z)/BZ);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){if(i<ILH.i0||i>=ILH.i1||j<ILH.j0||j>=ILH.j1||(((i%NX)+NX)%NX+(((j%NZ)+NZ)%NZ)*NX)%11===6)continue;const X=i*BX+RUA+.5+r,X1=i*BX+BX-RUA-.5-r,Z=j*BZ+RUA,Z1=j*BZ+BZ-RUA;if(corta(ax,az,dx,dz,X,X1,Z+r,Z+21-r)||corta(ax,az,dx,dz,X,X1,Z1-21+r,Z1-r))return true}return false};
 // vale a pena desenhar? r raio, h altura do objeto; som: quem faz sombra continua se a sombra aparece na tela
 export const vale=(x,y,z,r,h,som)=>{if(!VER.on)return true;if((ve(x,y,z,r)||VER.y<60&&ve(x,y-h-.2,z,r))&&!tapa(x,z,r))return true;if(!som||Math.abs(x-VER.hx)>36||Math.abs(z-VER.hz)>36)return false;const k=h*.5;return ve(x+VER.sx*k,y-h*.5,z+VER.sz*k,r+k*Math.hypot(VER.sx,VER.sz))};
 // ---- lote: cópias paradas de um objeto. Guarda todas e, a cada quadro, passa só as que aparecem; de longe usa a malha simples

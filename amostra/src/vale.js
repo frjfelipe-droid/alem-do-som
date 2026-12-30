@@ -1,6 +1,6 @@
 // capítulo 3, o vale: relevo, rio, vila, plantações, bichos, moinho, represa e o tempo que muda (manhã, tempestade, sol de volta)
 import {uOn,impacto} from '../dia/src/onda.js';
-import {T,U,GLF,cl,mix,suav,hash,sorte,liga,pacote} from './base.js';
+import {ILH,T,U,GLF,cl,mix,suav,hash,sorte,liga,pacote} from './base.js';
 import {PERTO_} from './vida.js';
 import {vigia,indiceLonge,meio} from './ver.js';
 import {som} from './som.js';
@@ -73,7 +73,7 @@ const matChao=liga(new T.MeshStandardMaterial({color:0xffffff}),{k:'vchao',apg:1
 // ---- água: corre rio abaixo, mostra o fundo no raso e faz espuma na margem
 const uRk={value:1},aguaU={...UV,tW:uOn.tW,uJ:uOn.uJ,uRk,uSen:{value:1}};
 // ondas simuladas: quem passa, mergulha ou nada mexe a água de verdade, e a onda volta no barranco
-export const ondaVale=()=>({niv:()=>VA.niv,rio:(x,z)=>z>REP.z&&alt(x,z)<VA.niv,perto:(x,z)=>z>REP.z-4&&Math.abs(x-rio(z))<55,chuva:()=>VA.tem>.3?VA.tem*.7:0,un:{uAlt,uNiv},parede:`uniform highp sampler2D uAlt;uniform float uNiv;bool parede(ivec2 p){return texture2D(uAlt,(lugar(p)/${CEL}.+${(N-1)/2}.+.5)/${N}.).r>uNiv-.02;}`});
+export const ondaVale=m=>({niv:()=>LUG.n?VA.niv:m.niv(),rio:(x,z)=>!LUG.n?m.rio(x,z):z>REP.z&&alt(x,z)<VA.niv,perto:(x,z)=>!LUG.n?m.perto(x,z):z>REP.z-4&&Math.abs(x-rio(z))<55,chuva:()=>LUG.n&&VA.tem>.3?VA.tem*.7:0,un:{uAlt,uNiv,uDia:U.uDia},parede:`uniform highp sampler2D uAlt;uniform float uNiv,uDia;bool parede(ivec2 p){if(uDia<.5||abs(uDia-4.)<.4){vec2 q=lugar(p);return q.x>${ILH.x0-ILH.E}.&&q.x<${ILH.x1+ILH.E}.&&q.y>${ILH.z0-ILH.E}.&&q.y<${ILH.z1+ILH.E}.;}return texture2D(uAlt,(lugar(p)/${CEL}.+${(N-1)/2}.+.5)/${N}.).r>uNiv-.02;}`});
 const agua=(u,k)=>liga(new T.MeshStandardMaterial({color:0xffffff}),{k,u,fp:'uniform highp sampler2DArray uCor;uniform sampler2D uRef;uniform float uRefK,uRk,uSen;uniform vec2 uRes;uniform sampler2D tW;uniform vec4 uJ;vec2 gW;float gFu,gEs;'+VF+ALTF,cor:`{vec2 p=vWP.xz;float h=vWP.y-altF(p),d=length(p-uHer.xz),o=exp(-d*.55)*step(abs(uHer.y-.7-vWP.y),2.4),fl=uT*(1.1+1.6*uTem)*uSen;vec2 q=vec2(p.x,p.y-fl);
  vec3 oj=vec3(0.);{vec2 a=(p-uJ.xy)/uJ.z+.5,e=min(a,1.-a)*uJ.z;float b=uJ.w*uRk*smoothstep(.5,6.,min(e.x,e.y));if(b>0.){vec2 t=vec2(.25/uJ.z,0.);vec4 m=texture2D(tW,a);oj=vec3(texture2D(tW,a-t.xy).r-texture2D(tW,a+t.xy).r,texture2D(tW,a-t.yx).r-texture2D(tW,a+t.yx).r,0.)*7.7*b;oj.xy*=min(1.,3.2/max(length(oj.xy),.01));oj.z=m.b*b;o*=1.-b;}}
  vec2 w=(vec2(rn(q*vec2(1.5,.7)),rn(q*vec2(1.2,.8)+9.))-.5)*.55+(vec2(rn(q*vec2(4.6,2.3)+uT*.4),rn(q*vec2(4.2,2.6)-uT*.3+4.))-.5)*.35;w*=1.+uTem*1.3;w+=(p-uHer.xz)/max(d,.2)*sin(d*7.-uT*10.)*o*1.2;

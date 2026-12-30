@@ -2,7 +2,7 @@
 import {SOC} from './socorro.js';
 import * as T from 'three';
 export {T};
-export const BX=84,BZ=66,NX=8,NZ=10,PX=BX*NX,PZ=BZ*NZ,RUA=10,PASSEIO=4;// quarteirões; RUA = meia largura até a fachada
+export const BX=84,BZ=66,NX=8,NZ=10,PX=BX*NX,PZ=BZ*NZ,RUA=10,PASSEIO=4,ILH={i0:-4,i1:8,j0:-5,j1:10,x0:-4*84,x1:8*84,z0:-5*66,z1:10*66,E:24,gar:[]},naIlha=(x,z,m=0)=>x>=ILH.x0-m&&x<=ILH.x1+m&&z>=ILH.z0-m&&z<=ILH.z1+m,noMar=(x,z)=>!LUG.n&&!naIlha(x,z,ILH.E);/* ILH: a ilha da cidade, em quarteirões e em metros; E = largura do cais além da última rua */// quarteirões; RUA = meia largura até a fachada
 export const cl=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,suav=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},volta=(d,p)=>d-p*Math.round(d/p);
 export const hash=(a,b=0,c=0)=>{let h=(a*374761393+b*668265263+c*2147483647)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;h=Math.imul(h,2246822519);return((h^(h>>>13))>>>0)/4294967296};
 export const sorte=s=>{let n=0;return(a=0,b=1)=>a+(b-a)*hash(s,++n,7)};
@@ -55,8 +55,9 @@ const vec3 CPOSTE=vec3(1.,.665,.36);
 vec3 limpo(vec3 c,vec3 d){uvec3 q=floatBitsToUint(c)&uvec3(0x7f800000u);return q.x==0x7f800000u||q.y==0x7f800000u||q.z==0x7f800000u?d:c;}
 float hs(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(vec3(i,1.)),hs(vec3(i+vec2(1,0),1.)),f.x),mix(hs(vec3(i+vec2(0,1),1.)),hs(vec3(i+1.,1.)),f.x),f.y);}
-vec4 luzEm(vec3 p){if(uDia>.5)return vec4(0.);float y=pow(clamp(p.y/30.,0.,1.),.625);vec4 l=texture(uLuz,vec3(p.x/${BX}.,p.z/${BZ}.,y*.95+.025));return l*(1.-smoothstep(20.,30.,p.y))*ap(p);}
-vec3 corEm(vec3 p){if(uDia>.5)return vec3(0.);vec3 c=texture2D(uCo,p.xz/vec2(${PX}.,${PZ}.)).rgb;return c*c*4.*exp(-p.y*p.y*.022)*ap(p);}
+float ilM(vec3 p,float m){vec2 q=max(vec2(${ILH.x0}.,${ILH.z0}.)-p.xz,p.xz-vec2(${ILH.x1}.,${ILH.z1}.));return 1.-smoothstep(m*.5,m,max(q.x,q.y));}
+vec4 luzEm(vec3 p){if(uDia>.5)return vec4(0.);float y=pow(clamp(p.y/30.,0.,1.),.625);vec4 l=texture(uLuz,vec3(p.x/${BX}.,p.z/${BZ}.,y*.95+.025));return l*(1.-smoothstep(20.,30.,p.y))*ap(p)*ilM(p,34.);}
+vec3 corEm(vec3 p){if(uDia>.5)return vec3(0.);vec3 c=texture2D(uCo,p.xz/vec2(${PX}.,${PZ}.)).rgb;return c*c*4.*exp(-p.y*p.y*.022)*ap(p)*ilM(p,14.);}
 // neblina com volume: soma a luz que atravessa o ar entre a câmera e o ponto
 // brilho de uma luz solta no ar, somado ao longo do olhar
 vec3 halo(vec4 q,vec3 c,vec3 v,float D){if(q.w<.0001)return vec3(0.);vec3 o=cameraPosition-q.xyz;float b=dot(o,v),h=sqrt(max(dot(o,o)-b*b,.05));return c*q.w*(atan((D+b)/h)-atan(b/h))/h;}

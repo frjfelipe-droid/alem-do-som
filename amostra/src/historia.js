@@ -1,5 +1,5 @@
 // capítulo 1: motor de filme (planos, falas na faixa preta, escolhas) e as missões
-import {TELA,T,U,LUG,BX,BZ,cl,mix,suav,volta} from './base.js';
+import {ILH,TELA,T,U,LUG,BX,BZ,cl,mix,suav,volta} from './base.js';
 import {H,E,CAM,chaoEm} from './heroi.js';
 import {GR,PRACAS} from './cidade.js';
 import {boneco,PAI,dobra} from './gente.js';
@@ -62,7 +62,7 @@ const cel=matchMedia('(pointer:coarse)').matches,TEC={voa:cel?'toque em Voar':'a
 H.dica=()=>radio('Desvie',cel?'a abelha acendeu: toque em Pular':'a abelha acendeu: aperte Espaço',2.6);
 // ---- lugares
 const P={};function lugares(){const p=PRACAS.map(p=>[p.x+p.w/2,p.z+p.l/2]).sort((a,b)=>Math.hypot(a[0]-250,a[1]-190)-Math.hypot(b[0]-250,b[1]-190))[0];P.c=V(p[0],.16,p[1]);P.lamp=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>V(P.c.x+i*9+.45,5.05,P.c.z+j*7));
- const L=[];for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const a=Math.floor(P.c.x/BX)+i,b=Math.floor(P.c.z/BZ)+j,A=(a%8+8)%8,B=(b%10+10)%10;for(const g of GR[A+B*8]){if(g.y0||g.bx||!g.B)continue;const ox=(a-A)*BX,oz=(b-B)*BZ;L.push({x0:g.x0+ox,x1:g.x1+ox,z0:g.z0+oz,z1:g.z1+oz,h:g.h,ci:g.ci||[],d:Math.hypot((g.x0+g.x1)/2+ox-P.c.x,(g.z0+g.z1)/2+oz-P.c.z)})}}
+ const L=[];for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const a=Math.floor(P.c.x/BX)+i,b=Math.floor(P.c.z/BZ)+j;if(a<ILH.i0||a>=ILH.i1||b<ILH.j0||b>=ILH.j1)continue;const A=(a%8+8)%8,B=(b%10+10)%10;for(const g of GR[A+B*8]){if(g.y0||g.bx||!g.B)continue;const ox=(a-A)*BX,oz=(b-B)*BZ;L.push({x0:g.x0+ox,x1:g.x1+ox,z0:g.z0+oz,z1:g.z1+oz,h:g.h,ci:g.ci||[],d:Math.hypot((g.x0+g.x1)/2+ox-P.c.x,(g.z0+g.z1)/2+oz-P.c.z)})}}
  const bom=(h0,h1,d0,d1)=>L.filter(g=>g.h>h0&&g.h<h1&&g.d>d0&&g.d<d1&&g.x1-g.x0>10&&g.z1-g.z0>10);
  // beira do telhado virada para a praça
  const beira=g=>{const cx=(g.x0+g.x1)/2,cz=(g.z0+g.z1)/2,dx=P.c.x-cx,dz=P.c.z-cz;const X=Math.abs(dx)/(g.x1-g.x0)>Math.abs(dz)/(g.z1-g.z0);const x=X?(dx>0?g.x1-.20:g.x0+.20):cx,z=X?cz:(dz>0?g.z1-.20:g.z0+.20);return{x,z,h:g.h,r:X?(dx>0?Math.PI/2:-Math.PI/2):(dz>0?0:Math.PI),g}};
