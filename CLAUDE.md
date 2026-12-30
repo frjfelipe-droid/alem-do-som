@@ -143,6 +143,9 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - **Sol na lente e desfoque do Rubro** (`src/lente.js`): valem nas duas páginas; no jogo, desligados em cena de filme (`temSol`, `acaba` em `main.js`).
 - **Ondas no rio da história**: `onda.js` recebe o lugar em `montaOnda(...,lugar)`; no vale, `ondaVale` em `vale.js` (a onda bate no barranco).
 - Testes novos: `testes/herois.js` (`PARTE=troca|rubro|tita`), `testes/sol.js` (`QUEM=campus,vale,sol,dia,poente,deserto`), `testes/rio.js` (`QUEM=voo,queda,andar HORA=manha|sol|chuva`), `testes/menu_dia.cjs LxA prefixo [toque]` (`PARTE=ida|noite|inicio`, cliques de verdade). Nos testes, o passeio à noite é o botão `#pnoi`.
+- **Conta inválida nos ossos**: tempo de pose negativo (`H.dor` acima de 0,42) estragava os ossos por um quadro e o vento da roupa (`CO.u`) para sempre: roupa e cabelo sumiam até recarregar. `gente.js` limita o tempo e `corpo.js` se recupera. `testes/capitulo.cjs` avisa `RUIM` se osso, vento, herói ou câmera ficarem inválidos: testar fases **em sequência** (`4 6`), não só isoladas. `testes/roca.js` fotografa a roça.
+- **Qualidade automática** (`ritmo.js`, nas duas páginas): baixa um degrau, confere se adiantou e sobe de novo quando sobra folga; se baixar não adiantou (economia de bateria, 30 quadros), devolve a imagem. Teste: `node testes/ritmo.mjs`. O modo leve do `socorro.js` também não é mais para sempre: tenta subir depois de 1 dia (dobra a cada queda, `nebulon-quando` e `nebulon-quedas`). Ajustes mostra "Imagem agora" (pontos, modo e degrau): pedir isso ao dono quando a imagem estiver ruim.
+- **Árvores de longe do vale** (`vale_plantas.js`): retratos de 8 vistas com cor, relevo e sombra da copa, borda macia (`alphaToCoverage`).
 - Testado por emulação (teclado, toque, em pé e deitado). Não testado em celular de verdade: velocidade e aquecimento.
 
 ## Situação

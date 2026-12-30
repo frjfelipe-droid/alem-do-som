@@ -5,13 +5,18 @@ const le=k=>{try{return localStorage.getItem(k)}catch{return null}},poe=(k,v)=>{
 const fraco=()=>{// palpite para aparelhos com pouca memória: iPhone de tela menor ou de 2 pontos, Android até 4 GB
  if(TESTE&&!Q.has('palpite'))return 0;if(navigator.deviceMemory&&navigator.deviceMemory<=4)return 1;const m=Math.min(screen.width,screen.height);return/iPhone|iPod/.test(navigator.userAgent)&&(devicePixelRatio<=2||m<=375)?1:0};
 export const SOC={n:0,sem:0,parte:'b',foi:0};
+// versão nova: esquece uma vez o que foi rebaixado antes (o jogo pode ter ficado leve por um motivo já corrigido)
+const VQ='3';if(le('nebulon-vq')!==VQ&&poe('nebulon-vq',VQ)){poe(KN,null);poe(KS,null);poe(KV,null)}
+// o rebaixamento não é para sempre: depois de um dia sobe um degrau e tenta de novo; a cada nova queda a espera dobra (até 32 dias)
+const KQ='nebulon-quando',KZ='nebulon-quedas';{const q=+le(KQ)||0,k=Math.min(5,Math.max(0,(+le(KZ)||1)-1));if(+le(KN)&&q&&Date.now()-q>864e5*2**k){const n=+le(KN)-1;poe(KN,n||null);poe(KS,null);poe(KQ,Date.now())}}
 SOC.n=Math.min(2,Q.has('leve')?+Q.get('leve')||0:Math.max(+le(KN)||0,fraco()));SOC.sem=Q.has('sem')||le(KS)==='1'?1:0;
 const desce=p=>{// o que mudar depois de uma queda na parte p; falso se já está no mínimo
+ poe(KQ,Date.now());poe(KZ,(+le(KZ)||0)+1);
  if(p==='a'&&!SOC.n&&!SOC.sem){SOC.sem=1;return poe(KS,1)?'ok':'url'}if(SOC.n>1)return false;SOC.n++;return poe(KN,SOC.n)?'ok':'url'};
 if(!TESTE){const v=le(KV);if(v)desce(v)}
 let viva=1;const marca=()=>{if(viva&&!TESTE)poe(KV,document.hidden?null:SOC.parte)};marca();document.addEventListener('visibilitychange',marca);addEventListener('pagehide',()=>{poe(KV,null)});addEventListener('pageshow',marca);
 export const parte=p=>{SOC.parte=p;marca()};// b abrindo, a preparando os lugares, j no menu ou no jogo
-export const cheio=()=>{poe(KN,null);poe(KS,null)};
+export const cheio=()=>{for(const k of[KN,KS,KQ,KZ])poe(k,null)};
 const abre=url=>{viva=0;poe(KV,null);const u=new URL(location.href);u.searchParams.set('v',Date.now().toString(36));if(url){u.searchParams.set('leve',SOC.n);if(SOC.sem)u.searchParams.set('sem',1)}else{u.searchParams.delete('leve');u.searchParams.delete('sem')}location.replace(u)};
 export function aviso(t,botao=1){const e=document.getElementById('erro');document.getElementById('ini').classList.remove('fora');document.body.classList.remove('pronto','jogo');for(const n of document.querySelectorAll('#ini nav'))n.hidden=true;e.textContent=t;if(botao){const b=document.createElement('button');b.textContent='Tentar de novo';b.style.display='block';b.onclick=()=>abre(Q.has('leve')&&le(KN)!==String(SOC.n));e.append(b)}}
 export function caiu(){if(SOC.foi)return;SOC.foi=1;viva=0;poe(KV,null);

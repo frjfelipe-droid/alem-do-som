@@ -111,7 +111,7 @@ export function anima(o,dt){const hs=Math.hypot(H.v.x,H.v.z),A={},g=o.giro;let r
  if(H.est==='golpe'){for(const k in A)delete A[k];const f=H.ga?suav(9,3.5,H.ga.p.distanceTo(H.p)):0;A.voa=1-f;A.arma=f;tr=16;arf=-Math.asin(cl(H.v.y/Math.max(V,1),-1,1))*(1-f*.5)}
  if(H.est==='bate'){for(const k in A)delete A[k];A[H.gk]=1;tempo={[H.gk]:H.bt/GOLPES[H.gk].d};tr=H.bt<.12?26:40;arf=rol=0}
  else if(H.gpos>0&&H.est!=='golpe'){const g=GOLPES[H.gk],t=1-H.gpos/g.d,f=suav(0,.12,H.gpos)*suav(0,.08,t+.03);for(const e in A)A[e]*=1-f;A[H.gk]=f;tr=30;arf*=1-f;rol*=1-f;tempo={...(tempo||{}),[H.gk]:t}}
- else if(H.dor>0){for(const e in A)delete A[e];A.apanha=1;tempo={apanha:1-H.dor/.42};tr=30;arf=-.18*suav(0,.3,H.dor)}
+ else if(H.dor>0){for(const e in A)delete A[e];A.apanha=1;tempo={apanha:Math.max(0,1-H.dor/.42)};tr=30;arf=-.18*suav(0,.3,H.dor)}
  if(H.leva&&(H.est==='voo'||H.est==='ar')){// com alguém no colo: corpo quase em pé, pernas soltas, curvas mansas
   const f=cl(hs/18,0,1);for(const e in A)delete A[e];A.plana=1-.35*f;A.busca=H.p.y-(H.piso||0)<3?.6:0;A.voa=0;tr=6;arf=f*.34-(H.est==='ar'?.06:0);rol=-H.tur*.16;tempo=null}
  if(H.leva&&H.est==='chao'){arf=-.05;rol=0}if(H.abx>0&&H.est==='chao'){const k=suav(0,.45,H.abx)*suav(1.25,.95,H.abx)*.55;for(const e in A)A[e]*=1-k;A.agacha=k;tr=9}

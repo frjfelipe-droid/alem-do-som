@@ -13,7 +13,7 @@ const CA='fantasma-ajustes';export const AJ={mus:4,efe:4,cam:3,leve:0};try{Objec
 export const sens=()=>[0,.5,.75,1,1.35,1.75][AJ.cam]||1;
 let O,neve,te=0,confirma=0;
 const aplica=()=>{som.volume(AJ.mus/4,AJ.efe/4);O.leve(AJ.leve)};
-const pinta=()=>{for(const l of document.querySelectorAll('[data-aj]')){const k=l.dataset.aj;l.querySelector('i').innerHTML=[1,2,3,4,5].map(n=>`<b class="${n<=AJ[k]?'c':''}"></b>`).join('');l.querySelector('i').setAttribute('aria-label',AJ[k]+' de 5')}$('qual').textContent=AJ.leve?'Leve':'Automática'};
+const pinta=()=>{for(const l of document.querySelectorAll('[data-aj]')){const k=l.dataset.aj;l.querySelector('i').innerHTML=[1,2,3,4,5].map(n=>`<b class="${n<=AJ[k]?'c':''}"></b>`).join('');l.querySelector('i').setAttribute('aria-label',AJ[k]+' de 5')}$('qual').textContent=AJ.leve?'Leve':'Automática';$('img_').textContent='Imagem agora: '+O.imagem()};
 const muda=()=>{aplica();pinta();try{localStorage.setItem(CA,JSON.stringify(AJ))}catch{}};
 // ---- cena de fundo
 function fazNeve(){const n=420,p=new Float32Array(n*3),s=new Float32Array(n);for(let i=0;i<n;i++){p[i*3]=Math.random();p[i*3+1]=Math.random();p[i*3+2]=Math.random();s[i]=Math.random()}
@@ -37,7 +37,7 @@ export function lista(){const s=salvo()>0,p=MENU.pausa;$('volta').hidden=!p;$('s
 export const abreMenu=()=>{tela('men_');$('ini').classList.remove('fora')};
 export function pausa(v){MENU.pausa=v?1:0;cb.toggle('pausa',!!v);som.pausa(v);if(v){document.exitPointerLock?.();abreMenu()}else{document.activeElement?.blur?.();$('ini').classList.add('fora')}}
 export function montaMenu(o){O=o;o.cena.add(fazNeve());o.semRef.push(neve);$('vai').addEventListener('click',e=>{if(salvo()>0&&!confirma&&!window.ROBO){confirma=1;lista();return}confirma=0;o.entra(0)});
- $('con').onclick=()=>o.entra(salvo());$('pas').onclick=()=>tela('t_pas');$('pnoi').onclick=()=>o.entra(-1);$('pdia').onclick=()=>o.dia();$('volta').onclick=()=>pausa(0);$('sai').onclick=()=>{pausa(0);o.sai()};$('aju').onclick=()=>tela('t_aju');$('sob').onclick=()=>tela('t_sob');$('dlc').onclick=()=>tela('t_dlc');for(const b of document.querySelectorAll('.vol'))b.onclick=()=>tela('men_');
+ $('con').onclick=()=>o.entra(salvo());$('pas').onclick=()=>tela('t_pas');$('pnoi').onclick=()=>o.entra(-1);$('pdia').onclick=()=>o.dia();$('volta').onclick=()=>pausa(0);$('sai').onclick=()=>{pausa(0);o.sai()};$('aju').onclick=()=>{pinta();tela('t_aju')};$('sob').onclick=()=>tela('t_sob');$('dlc').onclick=()=>tela('t_dlc');for(const b of document.querySelectorAll('.vol'))b.onclick=()=>tela('men_');
  for(const l of document.querySelectorAll('[data-aj]'))l.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const k=l.dataset.aj;AJ[k]=cl(AJ[k]+(i?1:-1),k==='cam'?1:0,5);muda()});$('qual').onclick=()=>{AJ.leve=AJ.leve?0:1;if(!AJ.leve)cheio();muda()};
  addEventListener('keydown',e=>{if($('ini').classList.contains('fora')){if(e.code==='KeyP'&&!e.repeat&&cb.contains('jogo'))pausa(1);return}if(!cb.contains('pronto'))return;const L=[...document.querySelectorAll('#fx nav:not([hidden]) button:not([hidden])')],i=L.indexOf(document.activeElement);
   if(e.code==='ArrowDown'||e.code==='ArrowUp'){L[(i+(e.code==='ArrowDown'?1:i<0?0:-1)+L.length)%L.length].focus();e.preventDefault()}else if(e.code==='Escape'){if($('men_').hidden)tela('men_');else if(MENU.pausa)pausa(0)}});

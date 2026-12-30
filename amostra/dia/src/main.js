@@ -1,5 +1,6 @@
 // NEBULON, cidade de dia: peça de teste à parte. Usa o mesmo herói do jogo numa cidade nova, com sol, rio e prédio que quebra
 import {LE,T,U,LUG,TELA,cl,mix,suav,camadas,luzes,baixa,carga} from '../../src/base.js';
+import {ritmo} from '../../src/ritmo.js';
 import {rasga} from '../../src/faixa.js';
 import {LENTE,ANDA,VLENTE} from '../../src/lente.js';
 import {som} from '../../src/som.js';
@@ -83,7 +84,7 @@ async function inicia(){const ba=$('ba');let pr=0;const an=()=>{if(pr)return;ba.
  LUG.n=9;LUG.dia=1;U.uDia.value=6;H.vmax=399/3.6;H.teto=1e6;LUG.perto=(x,z)=>ES.on?[]:vizinhos(x,z);LUG.chao=(x,z)=>{if(ES.on)return chaoEspaco(x,z,H.p.y);if(H.p.y>330)return 0;const c=chaoCidade(x,z);if(c>NIV+.01||H.p.y>12)return c;const b=convesDe(x,z,H.p.y);if(!b)return c;if(H.p.y<b.d&&Math.abs(x-H.p.x)<.1&&Math.abs(z-H.p.z)<.1){H.p.y=b.d;if(H.v.y<0)H.v.y=0}return b.d};LUG.agua=null;LUG.filme.value=6.5;H.p.set(PONTO[0],0,PONTO[1]);H.rumo=PONTO[2];CAM.yaw=Math.PI-.6;CAM.pit=.10;toques();ba.style.width='90%';await respira();quadro(.016);{const v=RO.L.map(b=>b.raiz.visible);for(const b of RO.L)b.raiz.visible=true;await re.compileAsync(cena,cam).catch(()=>0);quadro(.016);RO.L.forEach((b,i)=>b.raiz.visible=v[i])}quadro(.016);
  // um rombo longe da vista, para nada engasgar no primeiro choque
  ba.style.width='100%';window.__A={TI,ON,truque,fio_,empurra,impacto,he_:()=>he,AC,usaGlb,vz:vizinhos,ES,hora,montaGrama,densa,TP,CO,BI,chove,barcosEm,suja,molha,H,E,CAM,U,T,cam,cena,re,he,MOV,QB,RO,veste,calor,PRED,PED,CID,TX,quadro,RU,CAPA,rt:()=>rt};window.__A.pausa=pausa;window.__A.joga=joga;cb.add('pronto');if(Q.has('jogo')){history.replaceState(null,'',location.pathname);joga()}if(TESTE)return;
- let u=performance.now(),me=16,le=0;re.setAnimationLoop(()=>{const n=performance.now(),d=n-u;u=n;if(document.hidden||d>3000||parado)return;me=mix(me,d,.06);le=me>21?le+1:0;if(le>70){le=0;me=16;if(esc>.6){esc*=.86;tam()}}quadro(cl(d/1000,.004,.066));if(FPS)FPS(d)})}
+ let u=performance.now();const RT_=ritmo((e,n)=>{esc=e;nivel=n;tam()});re.setAnimationLoop(()=>{const n=performance.now(),d=n-u;u=n;if(document.hidden||d>3000||parado)return;if(!AJ.leve)RT_.quadro(d);quadro(cl(d/1000,.004,.066));if(FPS)FPS(d)})}
 // ---- fim de tarde (1) ou dia (0): tudo já está pronto, a troca é na hora
 const HI=Q.has('dia')?0:1;let HA=HI;function hora(n){HA=n;const o=poeHora(n,sol);cena.environment=o.e;mF.uniforms.ex.value=n?.98:.92}
 const PONTO=[192,197,2.54-Math.PI];

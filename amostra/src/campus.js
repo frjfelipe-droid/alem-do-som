@@ -51,7 +51,7 @@ export const matCeuDia=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,un
  vec2 p=v.xz/max(y+.10,.04);float f=fb(p*.85+uT*.004),g=fb(p*2.3-uT*.003+f),nu=smoothstep(.46,.80,f*.72+g*.36)*smoothstep(.015,.16,y),e=smoothstep(.75,.45,f*.72+g*.36);vec3 cn=mix(uZe*.9+uHz*.35,uSoC*.80+uHz*.5,e*(.35+.65*s2))+uSoC*e*s8*1.4;c=mix(c,cn*(1.-uNoi*.55),nu*.85);
  c+=uSoC*smoothstep(.99930,.99962,dot(v,uSol))*(uNoi>.5?2.5:9.)*(1.-nu*.6);
  // morros e prédios ao longe
- float a=atan(v.x,v.z)*28.,i=floor(a),h=hs(vec3(i,2.,5.)),al=.018+.05*h*h*(.4+.6*rn(vec2(a*.13,4.)))*step(.22,h),mo=.014+.030*rn(vec2(a*.10+3.,1.))+.010*rn(vec2(a*.5,8.));vec3 far=mix(uHz,uZe,.45)*.62+uSoC*s8*.12;if(v.y<mo)c=mix(far*.85,uHz,.25);if(v.y<al&&fract(a)>.04+.2*h){c=mix(far*.72,uHz,.12);vec2 w=vec2(fract(a)*9.,v.y*420.);float li=step(.72-.28*uNoi,hs(vec3(floor(w)+i*17.,6.)))*step(.3,fract(w.x))*step(.35,fract(w.y));c+=vec3(1.,.66,.34)*li*(.10+.55*uNoi);}
+ float a=atan(v.x,v.z)*28.,i=floor(a),h=hs(vec3(i,2.,5.)),al=.018+.05*h*h*(.4+.6*rn(vec2(a*.13,4.)))*step(.22,h),mo=.014+.030*rn(vec2(a*.10+3.,1.))+.010*rn(vec2(a*.5,8.));vec3 far=mix(uHz,uZe,.45)*.62+uSoC*s8*.12;if(v.y<mo)c=mix(far*.85,uHz,.25);if(v.y<al&&fract(a)>.04+.2*h){c=mix(far*.72,uHz,.12);vec2 w=vec2(fract(a)*9.,v.y*420.);float li=step(.72-.28*uNoi,hs(vec3(floor(w)+i*17.,6.)))*step(.3,fract(w.x))*step(.35,fract(w.y));li=mix(li,.02+.03*uNoi,smoothstep(.3,1.,fwidth(v.y)*420.));c+=vec3(1.,.66,.34)*li*(.10+.55*uNoi);}
  if(v.y<0.)c=mix(uHz*.55,vec3(.05,.06,.03),.6);c+=halo(uPt[0],uPc[0],v,300.)+halo(uPt[1],uPc[1],v,300.);gl_FragColor=vec4(min(c,vec3(12.)),1.);}`});
 // ---- prédios de tijolo com galeria coberta
 function bloco(G,D,x0,z0,cx,cz,fl,L,tin,se,gal){const x1=x0+cx*3,z1=z0+cz*3,TE=4.2,H=TE+fl*3,pe=cor(1.02,.96,.86);
