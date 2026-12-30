@@ -156,6 +156,7 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - **Baixar modo história** (`src/guarda.js`, pedido do dono): na primeira visita o jogo mostra o botão e baixa tudo de uma vez (`porta`), guarda no aparelho (Cache, `nebulon-arquivos`) e nas próximas abre sem baixar. `comum/lista.py` faz `arquivos.json` (versão e tamanho) na montagem: só o que mudou é baixado de novo. Todo `fetch` de `arte/` e `dia/arte/` passa por `pega`; imagem usa `figura(u)`, nunca `TextureLoader` com o endereço direto. Com `?teste` a porta fica desligada; `?teste&baixa` liga. Teste: `testes/baixar.cjs LxA prefixo`.
 - **Só o botão Menu na tela** (pedido do dono): Tela cheia fica em Ajustes; dia, tarde e chuva ficam na pausa da cidade de dia. Nada pode ficar por cima de nada: `testes/sobrepoe.js` mostra tudo no pior caso em vários tamanhos.
 - **Som por lugar** (pedido do dono): dentro (salão, casa, laboratório: `dentroDe` em `main.js`) só o que tem lá; fora da universidade, vento, pássaros e carros bem baixinho, sem música; no espaço só `universo` (grave contínuo) e mais nada. Trocar de lugar corta o que ainda soava (`corta`). No espaço também não há risco de vento nem pontinhos: pareciam neve.
+- **Testes sem `?teste`** (`testes/menu_dia.cjs`, `testes/socorro.cjs`) encontram a porta de baixar e tocam em `#bai` sozinhos; a abertura inteira leva de 2 a 5 minutos na máquina de teste (sem placa de vídeo): dar prazo.
 - Testado por emulação (teclado, toque, em pé e deitado). Não testado em celular de verdade: velocidade e aquecimento.
 
 ## Situação
