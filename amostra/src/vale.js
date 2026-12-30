@@ -1,6 +1,6 @@
 // capítulo 3, o vale: relevo, rio, vila, plantações, bichos, moinho, represa e o tempo que muda (manhã, tempestade, sol de volta)
 import {uOn,impacto} from '../dia/src/onda.js';
-import {ILH,T,U,GLF,cl,mix,suav,hash,sorte,liga,pacote} from './base.js';
+import {ILH,LUG,T,U,GLF,cl,mix,suav,hash,sorte,liga,pacote} from './base.js';
 import {PERTO_} from './vida.js';
 import {vigia,indiceLonge,meio} from './ver.js';
 import {som} from './som.js';
