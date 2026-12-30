@@ -1,0 +1,3 @@
+// confere quantos quadros o jogo desenha em cada tela: node cadencia.mjs
+import fs from 'fs';const s=fs.readFileSync(new URL('../src/maquina.js',import.meta.url),'utf8');const a=s.indexOf('export function cadencia');const {cadencia}=await import('data:text/javascript,'+encodeURIComponent(s.slice(a,s.indexOf('// teclado e trackpad'))));let r=0;
+for(const[hz,quer]of[[30,30],[60,60],[75,75],[90,90],[120,60],[144,72],[240,60]])for(const tr of[0,1]){const c=cadencia();let n=0,t=0;for(let i=0;i<hz*12;i++){t+=1000/hz;const x=t+(Math.random()-.5)*1.2;if(c.vai(tr?Math.round(x):x)&&i>=hz*2)n++}const f=n/10,ok=Math.abs(f-quer)<=quer*.04;console.log(ok?'ok':'FALHOU',hz,'Hz ->',f.toFixed(1));if(!ok)r=1}process.exit(r);
