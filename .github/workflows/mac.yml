@@ -1,0 +1,35 @@
+# monta o NEBULON.pkg num Mac de verdade, instala, abre e fotografa. Roda só quando algo de amostra/mac muda ou à mão.
+name: Programa do Mac
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['amostra/mac/**', '.github/workflows/mac.yml']
+permissions: {contents: read}
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install ziglang pillow && export PATH=/tmp/v/bin:$PATH
+          mkdir -p /tmp/n && cd /tmp/n && npm i --silent three@0.170 esbuild@0.24 @dimforge/rapier3d-compat@0.14 && cd -
+          export MODS=/tmp/n/node_modules; bash amostra/montar.sh; bash amostra/dia/montar.sh
+          printf '#!/bin/bash\nshift; codesign --force --deep -s - "$@"\n' > /tmp/assina; chmod +x /tmp/assina
+          ZIG="python3 -m ziglang" ASSINA=/tmp/assina bash amostra/mac/montar.sh amostra/site /tmp/s
+      - name: Conferir e instalar
+        run: |
+          pkgutil --payload-files /tmp/s/NEBULON.pkg | head -5; pkgutil --expand /tmp/s/NEBULON.pkg /tmp/x; lsbom /tmp/x/jogo.pkg/Bom | head -12; lsbom /tmp/x/jogo.pkg/Bom | wc -l
+          installer -pkginfo -pkg /tmp/s/NEBULON.pkg; sudo installer -verbose -pkg /tmp/s/NEBULON.pkg -target /
+          ls -la /Applications/NEBULON.app/Contents /Applications/NEBULON.app/Contents/MacOS; pkgutil --pkg-info br.nebulon.jogo
+          codesign --verify --deep --strict --verbose=2 /Applications/NEBULON.app; lipo -info /Applications/NEBULON.app/Contents/MacOS/NEBULON
+      - name: Abrir
+        run: |
+          open /Applications/NEBULON.app; sleep 25; pgrep -lf NEBULON.app; curl -s -o /dev/null -w "jogo %{http_code}\n" http://localhost:48713/
+          for i in 1 2 3 4 5 6; do screencapture -x /tmp/t$i.png && sips -Z 1000 -s format jpeg /tmp/t$i.png --out /tmp/t$i.jpg >/dev/null; [ $i = 3 ] && osascript -e 'tell application "System Events" to key code 36' || true; sleep 25; done; pgrep -lf NEBULON.app
+          log show --last 4m --predicate 'process == "NEBULON"' --style compact | grep -i "error\|fault\|exception" | head -20 || true; ls ~/Library/Logs/DiagnosticReports | head
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: fotos, path: '/tmp/t*.jpg', retention-days: 3}
