@@ -3,7 +3,10 @@ import {botas,gola,mechas,matMecha,maos} from './veste.js';
 import {nasceCorpo,molejo} from './molejo.js';
 import {T,U,cl,mix,suav,liga,pacote,GLF} from './base.js';
 export const PAI=[-1,0,1,2,3,2,5,6,7,2,9,10,11,0,13,14,15,0,17,18,19,4,4],NB=21;
-export const MOV={};const q0=new T.Quaternion(),q1=new T.Quaternion(),v0=new T.Vector3();
+export const MOV={};
+// golpes montados à mão: cada osso no seu tempo, em quadros (quadril antes, mão e pé por último, como chicote)
+const ATO_=[.9,.6,.2,.1,-.2,.1,0,-.45,-.9,.1,0,-.45,-.9,.5,-.1,-.4,-.5,.5,-.1,-.4,-.5],ATR={};for(let i=1;i<6;i++)ATR['g'+i]=ATR['g'+i+'e']=1;for(let i=1;i<12;i++)if(i!==4&&i!==5&&i!==7)ATR['f'+i]=ATR['f'+i+'e']=1;
+const q0=new T.Quaternion(),q1=new T.Quaternion(),v0=new T.Vector3();
 export async function movimentos(u){const{h,b}=await pacote(u);for(const k in h.c){const c=h.c[k],q=new Int16Array(b,c.q,c.n*NB*4),f=new Float32Array(q.length);for(let i=0;i<q.length;i++)f[i]=q[i]/32767;const m=MOV[k]={n:c.n,l:c.l,v:c.v,q:f,p:new Float32Array(b,c.p,c.n*3),d:c.n*h.dt,f0:0};
   if(c.v){// fase: quadro em que a coxa esquerda está mais à frente
    let best=9;for(let t=0;t<c.n;t++){q0.fromArray(f,t*NB*4).multiply(q1.fromArray(f,(t*NB+13)*4));v0.set(0,-1,0).applyQuaternion(q0);if(-v0.z<best){best=-v0.z;m.f0=t/c.n}}}}}
@@ -99,12 +102,12 @@ export async function boneco(nome){const{h,G,Tx,pel}=await modelo(nome),J=h.j.ma
   // empurrõezinhos por cima do movimento gravado: {osso:[x,y,z]}
   mais(L){for(const k in L){const a=L[k];B[k].quaternion.multiply(q0.setFromEuler(eu.set(a[0],a[1],a[2],'XYZ')))}},
   // cobre alguns ossos com a pose de um clipe (carregar alguém, por exemplo)
-  sobre(k,L,f){const q=MOV[k].q;for(const b of L)B[b].quaternion.slerp(q0.fromArray(q,b*4),f)},
+  sobre(k,L,f,t=0){const m=MOV[k],i=(Math.floor(t/m.d*m.n)%m.n)*NB;for(const b of L)B[b].quaternion.slerp(q0.fromArray(m.q,(i+b)*4),f)},
   // alvos: {clipe:peso}; ritmo: ciclos por segundo; troca: velocidade da transição
   anima(dt,A,ritmo,troca=9,tempo){this.fase=((this.fase+dt*ritmo)%1+1)%1;this.resp+=dt;const w=this.w;for(const k in A)if(!(k in w)){w[k]=0;this.t[k]=0}let s=0;const k_=1-Math.exp(-troca*dt);for(const k in w){w[k]+=((A[k]||0)-w[k])*k_;if(w[k]<.004&&!A[k]){delete w[k];continue}s+=w[k];const c=MOV[k];if(!c.v)this.t[k]=c.l?(this.t[k]+dt)%c.d:Math.min(this.t[k]+dt,c.d)}
-   const ac=this.ac;ac.fill(0);let px=0,py=0,pz=0,pri=true;for(const k in w){const c=MOV[k],a=w[k]/s,f=(tempo&&tempo[k]!=null?Math.min(Math.max(tempo[k],0)||0,.9999)*(c.n-1):c.v?((this.fase+c.f0)%1)*c.n:this.t[k]/c.d*(c.l?c.n:c.n-1)),i0=Math.min(c.n-1,Math.floor(f)),i1=c.l?(i0+1)%c.n:Math.min(c.n-1,i0+1),t=f-i0;
-    for(let b=0;b<NB;b++){const x=(i0*NB+b)*4,y=(i1*NB+b)*4,z=b*4;let q=[0,0,0,0],d=c.q[x]*c.q[y]+c.q[x+1]*c.q[y+1]+c.q[x+2]*c.q[y+2]+c.q[x+3]*c.q[y+3],sg=d<0?-1:1;for(let e=0;e<4;e++)q[e]=c.q[x+e]*(1-t)+c.q[y+e]*t*sg;const l=Math.hypot(...q);d=ac[z]*q[0]+ac[z+1]*q[1]+ac[z+2]*q[2]+ac[z+3]*q[3];const m=(d<0?-1:1)*a/l;for(let e=0;e<4;e++)ac[z+e]+=q[e]*m}
-    px+=mix(c.p[i0*3],c.p[i1*3],t)*a;py+=mix(c.p[i0*3+1],c.p[i1*3+1],t)*a;pz+=mix(c.p[i0*3+2],c.p[i1*3+2],t)*a}
+   const ac=this.ac;ac.fill(0);let px=0,py=0,pz=0,pri=true;for(const k in w){const c=MOV[k],a=w[k]/s,f=(tempo&&tempo[k]!=null?Math.min(Math.max(tempo[k],0)||0,.9999)*(c.n-1):c.v?((this.fase+c.f0)%1)*c.n:this.t[k]/c.d*(c.l?c.n:c.n-1)),i0=Math.min(c.n-1,Math.floor(f)),i1=c.l?(i0+1)%c.n:Math.min(c.n-1,i0+1),t_=f-i0;
+    const lg=ATR[k]&&tempo&&tempo[k]!=null;for(let b=0;b<NB;b++){let I0=i0,I1=i1,t=t_;if(lg){const g=cl(f+ATO_[b],0,c.n-1.001);I0=Math.floor(g);I1=I0+1;t=g-I0}const x=(I0*NB+b)*4,y=(I1*NB+b)*4,z=b*4;let q=[0,0,0,0],d=c.q[x]*c.q[y]+c.q[x+1]*c.q[y+1]+c.q[x+2]*c.q[y+2]+c.q[x+3]*c.q[y+3],sg=d<0?-1:1;for(let e=0;e<4;e++)q[e]=c.q[x+e]*(1-t)+c.q[y+e]*t*sg;const l=Math.hypot(...q);d=ac[z]*q[0]+ac[z+1]*q[1]+ac[z+2]*q[2]+ac[z+3]*q[3];const m=(d<0?-1:1)*a/l;for(let e=0;e<4;e++)ac[z+e]+=q[e]*m}
+    px+=mix(c.p[i0*3],c.p[i1*3],t_)*a;py+=mix(c.p[i0*3+1],c.p[i1*3+1],t_)*a;pz+=mix(c.p[i0*3+2],c.p[i1*3+2],t_)*a}
    for(let b=0;b<NB;b++)B[b].quaternion.set(ac[b*4],ac[b*4+1],ac[b*4+2],ac[b*4+3]).normalize();B[0].position.set(px,py,pz);
    const r=Math.sin(this.resp*1.7)*.012;giraX(B[2],-r);giraX(B[6],r*.6);giraX(B[10],r*.6);if(this.incl||this.tor){giraZ(B[1],-this.incl*.35);giraZ(B[2],-this.incl*.3);q0.setFromAxisAngle(EY,this.tor);B[2].quaternion.multiply(q0)}
    if(this.ox||this.oy){for(const b of[3,4]){q0.setFromEuler(eu.set(this.oy*.5,this.ox*.5,0,'YXZ'));B[b].quaternion.multiply(q0)}}molejo(this,dt,s||1)}};o.inv=sk.boneInverses;nasceCorpo(o);

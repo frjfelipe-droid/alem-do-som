@@ -35,6 +35,8 @@ export const GOLPES={g1:{d:.48,c:.18,al:.92,n:1},g2:{d:.57,c:.25,al:.95,n:1},g3:
 // l: para onde o inimigo voa [frente, cima, lado]
 const VESP_=()=>!!H.ga;const LF=[[13,5,9],[8,-24,0],[20,3,0],[7,-26,0],[4,19,0],[3,22,3],[22,6,0],[10,4,14],[24,2,0],[9,15,0],[9,3,-15],[26,1,0]];for(let i=1;i<13;i++)GOLPES['f'+i]={d:i<2?.90:.93,c:i===1?.43:.45,al:[1.12,.92,.98,1.05,1.0,.78,1.10,.94,.90,.74,.72,1.0][i-1],n:2,f:1,l:LF[i-1]};
 // todo golpe tem também a versão espelhada (terminada em e)
+// da sessão de boxe gravada (duelo no chão): duração, instante do impacto e distância entre os dois
+for(const[k,d,c]of[['b1',.42,.30],['b2',.45,.18],['b3',.39,.24],['b4',.39,.21],['b5',.48,.27],['b7',.36,.15],['b8',.42,.18]])GOLPES[k]={d,c,al:.30,n:1,l:[10,k==='b5'?9:4,0]};
 for(const k of Object.keys(GOLPES))GOLPES[k+'e']={...GOLPES[k],l:GOLPES[k].l&&[GOLPES[k].l[0],GOLPES[k].l[1],-GOLPES[k].l[2]]};
 // sorteio sem repetir: só volta a usar um golpe depois de usar todos
 const saco=(L,evita)=>{let S=[],u='';return()=>{if(!S.length)S=L.slice().sort(()=>Math.random()-.5);let i=S.findIndex(k=>k.replace('e','')!==u);if(i<0)i=0;const k=S.splice(i,1)[0];u=k.replace('e','');return k}};
