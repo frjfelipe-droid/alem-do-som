@@ -1,9 +1,10 @@
 # peças moldadas dos vilões, desenho próprio a partir das referências do dono.
-# uso: python3 arte/viloes.py [veu1 veu2 brasa arcano justo maquina]   ou  BASE=helix python3 arte/viloes.py masc   ou  BASE=capanga ... sombra
+# uso: python3 arte/viloes.py [veu1 veu2 brasa arcano justo maquina]   ou  BASE=helix python3 arte/viloes.py masc   ou  BASE=capanga ... sombra vazio
 # materiais: 0 placa escura, 1 pano, 2 pano de cor, 3 luz, 4 metal da borda, 5 couro/borracha, 6 máscara clara, 7 vazio preto
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import herois as h
 from herois import *
+from capacetes import capacete
 CB_=[(4,1)];pi=math.pi
 def grade(G,mat,peso,borda=.5,fora=None,esp=False,corta=None):# malha de linhas e colunas, normais para fora
     G=np.array(G,float);n=nz(np.cross(np.gradient(G,axis=0),np.gradient(G,axis=1)));c=G.mean((0,1)) if fora is None else np.array(fora,float);n=n*np.sign((n*(G-c)).sum(-1).mean()+1e-9);a,d=G.shape[:2];i=np.array([x*d+y for x in range(a-1) for y in range(d-1) if not(corta and corta(x,y))]);junta(G.reshape(-1,3),n.reshape(-1,3),np.concatenate([np.stack([i,i+1,i+d],1),np.stack([i+1,i+d+1,i+d],1)]),mat,peso,borda,semente(),esp);return G
@@ -190,6 +191,27 @@ def veu2():
     placa(can,[(.28,52),(.26,90),(.28,128),(.74,122),(.80,90),(.74,58)],.014,0,rig(14),bis=.004,passo=.016)
     for u in(.30,.40,.50):anel(cox,u,.008,.011,5,13,40)
     for u in(.34,.62,.86):anel(can,u,.009,.012,5,14,32)
+def rubra():# ninja de elite: armadura do Véu e capacete de lâminas
+    capacete('rubro_v');gola(1,.9)
+    for s in(1,):
+        placa(tor,[(1.405,5),(1.410,40),(1.360,62),(1.270,56),(1.245,24),(1.250,5)],.022,0,ptor,bis=.004,passo=.016,graus=False,lomba=lambda x,y:.012*math.sin(pi*min(1,max(0,x))))
+        for a,c in((1.232,1.160),(1.152,1.082)):placa(tor,[(a,4),(a,40),(c,38),(c,4)],.018,0,ptor,bis=.003,passo=.016,graus=False)
+        placa(tor,[(1.24,46),(1.235,88),(1.09,92),(1.085,44)],.014,5,ptor,bis=.003,passo=.018,graus=False)
+    for y in(1.20,1.12):P=[sup(tor,y,rd(f),.022) for f in np.linspace(38,100,14)];fita([p for p,_ in P],[n for _,n in P],.012,.004,5,ptor)
+    placa(tor,[(1.42,128),(1.43,180),(1.42,232),(1.10,226),(1.09,180),(1.10,134)],.018,0,ptor,esp=False,bis=.004,passo=.02,graus=False)
+    for f in(34,):P=[sup(tor,y,rd(f),.026) for y in np.linspace(1.462,1.36,10)];fita([p for p,_ in P],[n for _,n in P],.019,.006,5,ptor)
+    om=Esf((.188,1.398,.012),(.078,.066,.082),-12)
+    for a,al in((14,.014),(-14,.007),(-40,.0)):placa(om,[(a-14,-88),(a-19,0),(a-14,88),(a+24,92),(min(a+34,78),0),(a+24,-92)],al,0,OMB if a>0 else[(6,.8),(5,.2)],bis=.004,passo=.017)
+    cinto(.995,.026,.010,5);
+    p,n=sup(tor,.995,0,.02);caixa(p,[1,0,0],[0,1,0],n,(.040,.024,.007),0,rig(0),esp=False,bis=.004)
+    p,n=sup(tor,.965,pi,.016);caixa(p+n*.018,[1,0,0],[0,1,0],n,(.056,.050,.022),5,rig(0),esp=False,bis=.010);caixa(p+n*.030+[0,.026,0],[1,0,0],[0,1,0],n,(.058,.026,.014),0,rig(0),esp=False,bis=.005)
+    saia([(14,70),(-70,-14),(112,248)],1,.80,.035,None)
+    placa(ant,[(.14,-80),(.10,0),(.14,80),(.84,70),(.90,0),(.84,-70)],.016,0,rig(7),bis=.004,passo=.016);placa(ant,[(-.06,-46),(-.09,0),(-.06,46),(.06,46),(.09,0),(.06,-46)],.022,0,[(7,.7),(6,.3)],bis=.006,passo=.014)
+    for u in(.24,.74):anel(ant,u,.010,.010,5,7,30)
+    placa(can,[(-.10,54),(-.12,90),(-.10,126),(.06,138),(.17,112),(.20,90),(.17,68),(.06,42)],.022,0,[(14,.75),(13,.25)],bis=.006,passo=.015,lomba=lambda x,y:.012*math.sin(pi*min(1,max(0,y))))
+    placa(can,[(.28,52),(.26,90),(.28,128),(.74,122),(.80,90),(.74,58)],.014,0,rig(14),bis=.004,passo=.016)
+    for u in(.30,.40,.50):anel(cox,u,.008,.011,5,13,40)
+    for u in(.34,.62,.86):anel(can,u,.009,.012,5,14,32)
 # ================= chefe Brasa: elmo com chifres, ombreiras largas, corda e brasa correndo nas placas
 def brasa():
     fo=lambda u,f:.010*math.exp(-((math.degrees(u)-95)/45)**2)+.006*math.exp(-((math.degrees(u)+40)/20)**2)*math.cos(f)
@@ -238,7 +260,7 @@ def arcano():
     placa(cox,[(.18,-34),(.14,10),(.22,50),(.58,36),(.72,4),(.58,-26)],.018,0,rig(13),bis=.004,passo=.018)
 # ================= Justiceiro: placas cinza, máscara de quinas, cabelo à mostra
 def justo():
-    facetada(dict(a=(0,46,158),b=(32,52,150),c=(62,44,112),e=(0,24,164),c0=(0,-110,170),c1=(28,-112,163),k1=(28,-82,162),l=(72,-82,84)),folga=.0062)
+    capacete('linhas')
     placa(tor,[(1.425,3),(1.435,36),(1.400,60),(1.300,66),(1.250,46),(1.228,10),(1.232,3)],.020,0,ptor,bis=.006,passo=.016,graus=False,lomba=lambda x,y:.018*math.sin(pi*min(1,max(0,x))))
     for k in range(3):placa(tor,[(1.218-.062*k,3),(1.222-.062*k,24-2*k),(1.164-.062*k,24-2*k),(1.160-.062*k,3)],.020,0,ptor,bis=.004,passo=.014,graus=False,lomba=lambda x,y:.007*math.sin(pi*min(1,max(0,x)))*math.sin(pi*min(1,max(0,y))))
     placa(tor,[(1.21,34),(1.19,62),(1.06,54),(1.03,26),(1.10,30)],.014,0,ptor,bis=.004,passo=.016,graus=False);placa(tor,[(1.42,112),(1.43,180),(1.42,248),(1.14,224),(1.10,180),(1.14,136)],.018,0,ptor,esp=False,bis=.005,passo=.02,graus=False)
@@ -276,7 +298,7 @@ def maquina():
     an=J[16]-J[15];x=nz(np.cross([0,1,0],an));z=nz(np.array([an[0],0,an[2]]));c=J[15]*[1,0,1];caixa(c+z*.062+[0,.014,0],x,z,[0,1,0],(.052,.140,.014),5,rig(15),bis=.005);caixa(c+z*.060+[0,.052,0],x,z,[0,1,0],(.050,.090,.030),6,rig(15),bis=.012,af=(.7,.7));caixa(c+z*.165+[0,.034,0],x,z,[0,1,0],(.050,.045,.020),6,[(15,.3),(16,.7)],bis=.010,af=(.8,.7))
 # ================= máscara de aço do Helixus (BASE=helix) e o homem sem rosto (BASE=capanga)
 def masc():
-    facetada()
+    capacete('cinza')
     placa(tor,[(1.455,-3.2),(1.455,3.2),(1.425,2.4),(1.22,6.5),(1.17,0),(1.22,-6.5),(1.425,-2.4)],.010,2,ptor,esp=False,bis=.003,passo=.010,graus=False);placa(tor,[(1.468,-5),(1.468,5),(1.435,3.4),(1.435,-3.4)],.017,2,ptor,esp=False,bis=.004,passo=.009,graus=False)
 def sombra():
     cab=Cab((9,8));U=np.radians(np.linspace(-82,234,60));F=np.radians(np.linspace(-87,87,40));
@@ -303,6 +325,8 @@ def sombra():
     I=G[len(k)-1:]-nz((G[len(k)-1:]-[0,0,.012])*[1,0,1])*.006;n=-nz((I-[0,0,.012])*[1,0,1]);a_,d=I.shape[:2];i=np.array([x*d+y for x in range(a_-1) for y in range(d-1)]);junta(I.reshape(-1,3),n.reshape(-1,3),np.concatenate([np.stack([i,i+1,i+d],1),np.stack([i+1,i+d+1,i+d],1)]),1,pes2,.5,semente())
     for s in(1,-1):# lapelas e abas
         P=[sup(tor,y,rd(f*s)%(2*pi),.028) for y,f in zip(np.linspace(1.452,1.20,16),np.linspace(30,17,16))];fita([p for p,_ in P],[n for _,n in P],.030,.005,1,ptor,esp=False)
+def vazio():# agente da Helixus: terno e capacete preto liso
+    capacete('vazio_v');placa(tor,[(1.455,-3),(1.455,3),(1.425,2.4),(1.28,5),(1.28,-5),(1.425,-2.4)],.013,2,ptor,esp=False,bis=.003,passo=.010,graus=False)
 if __name__=='__main__':
     for n in sys.argv[1:]:
         for l in(h.VP,h.VN,h.VS,h.VW,h.VA,h.IX):l.clear()

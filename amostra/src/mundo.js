@@ -50,7 +50,7 @@ function passoMet(e,dt){const M=e.M;M.m.X.uB.value=e.brilho;if(e.morto){cacos(e.
  else{M.m.X.uQ.value=mix(M.m.X.uQ.value,1.0+.2*Math.sin(e.t*2),ex(1.2,dt));if(R()<dt*5)solta(e.p.x+R(-.4,.4),e.p.y+.6*e.s,e.p.z+R(-.4,.4),R(-.2,.2),R(.6,1.2),R(-.2,.2),.35,.22,2.4,1.4,0)}if(LUG.n===0&&EXTRA.length<40)EXTRA.push([e.p.x,e.p.y,e.p.z,1,.42,.10,(e.queda?1.5:.55)*e.s])}
 // ================= ninjas do Véu Negro
 const GRU={t:1.5};const NX={};
-const TIPO={veu:k=>k%2?'veu2':'veu1',maquina:()=>'maquina',sombra:()=>'sombra',brasa:()=>'brasa',justo:()=>'justo',helix:()=>'masc'};
+const TIPO={veu:k=>['veu1','veu2','rubra'][k%3],maquina:()=>'maquina',sombra:k=>k%2?'vazio':'sombra',brasa:()=>'brasa',justo:()=>'justo',helix:()=>'masc'};
 export async function ninja(x,y,z,o={}){const kd=o.kd||W.cla||'veu',nx=o.k??((NX[kd]=(NX[kd]??-1)+1)%6),at=await vilao(`nin_${kd}${nx}`,TIPO[kd](nx));const p=V(x,y+1.02,z);poe(at,x,z,0,y);at.semPe=0;at.preso=1;at.A={guarda:1};at.R0={brava:1};at.olho=()=>d.copy(H.p).setY(H.p.y+1.4);at.tr=11;at.raiz.scale.setScalar(.97);
  const e=chamaExtra({tipo:'ninja',g:at.raiz,p,at,hp:4,r:.62,dist:R(6,10),esq:Math.random()<.5?-1:1,bt:R(1.2,3.4),peso:1.4,passo:passoN,vb:V(),nd:0,rl:0,leva(){},...o});at.raiz.visible=true;fumo(p,22);som.em(p,()=>som.vento(.7),24);return e}
 const fumo=(p,n=16)=>{for(let i=0;i<n;i++)solta(p.x+R(-.4,.4),p.y+R(-.9,.8),p.z+R(-.4,.4),R(-1.6,1.6),R(-.4,1.6),R(-1.6,1.6),R(.3,.6),.32,R(.4,.9),1.8,0)};
