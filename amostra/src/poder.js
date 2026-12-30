@@ -63,7 +63,7 @@ export function passoPoder(dt,dt0,ligado){if(!feixe)return;t+=dt;PD.on=ligado;co
  if(esc){if(seg<.32)som.escudo();for(const o of TIROS){b.copy(o.p).sub(casca.position);if(b.length()<1.9&&b.dot(o.v)<0){let m=null,l=90;for(const e of VESPAS)if(!e.morto){const q=e.p.distanceTo(o.p);if(q<l){l=q;m=e}}if(m)o.v.copy(m.p).sub(o.p).normalize().multiplyScalar(34);else o.v.reflect(b.normalize());o.meu=1;o.t=1;casca.material.uniforms.p.value.copy(b).normalize();casca.material.uniforms.b.value=1;som.em(o.p,()=>som.golpe(.35,1));fais(o.p,6,4)}}}
  for(const o of TIROS)if(o.meu)for(const e of VESPAS)if(!e.morto&&o.p.distanceTo(e.p)<e.r+.6){queima(e,1.5,b.copy(o.v).normalize(),1);fais(o.p,9,5);o.t=9;break}
  // ---- raio
- const quer=k('raio')&&E.raio&&!esc&&H.est!=='golpe'&&H.est!=='bate'&&PD.com<=0&&(rk>.05?PD.n>0:PD.n>8);rk=mix(rk,quer?1:0,1-Math.exp(-(quer?17:12)*dt0));H.olhar=rk>.03?rk:0;H.paira=quer&&(H.est==='ar'||H.est==='voo')?1:0;
+ PD.forca=Math.max(0,(PD.forca||0)-dt0);const quer=k('raio')&&(E.raio||PD.forca>0)&&!esc&&H.est!=='golpe'&&H.est!=='bate'&&PD.com<=0&&(rk>.05?PD.n>0:PD.n>8);rk=mix(rk,quer?1:0,1-Math.exp(-(quer?17:12)*dt0));H.olhar=rk>.03?rk:0;H.paira=quer&&(H.est==='ar'||H.est==='voo')?1:0;
  if(E.raio&&k('raio')&&!quer&&PD.n<=8&&!mostra){som.vazio();mostra=1}if(!E.raio)mostra=0;
  som.raio(quer?1:0);
  if(rk>.03){const h=he();if(quer){PD.n=Math.max(0,PD.n-(PD.raio>1?20:23)*dt);uso=0}cam.getWorldDirection(cd);
