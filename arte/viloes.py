@@ -1,0 +1,251 @@
+# peças moldadas dos vilões, desenho próprio a partir das referências do dono.
+# uso: python3 arte/viloes.py [veu1 veu2 brasa arcano justo maquina]   ou  BASE=helix python3 arte/viloes.py masc   ou  BASE=capanga ... sombra
+# materiais: 0 placa escura, 1 pano, 2 pano de cor, 3 luz, 4 metal da borda, 5 couro/borracha, 6 máscara clara, 7 vazio preto
+import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import herois as h
+from herois import *
+CB_=[(4,1)];pi=math.pi
+def grade(G,mat,peso,borda=.5,fora=None,esp=False,corta=None):# malha de linhas e colunas, normais para fora
+    G=np.array(G,float);n=nz(np.cross(np.gradient(G,axis=0),np.gradient(G,axis=1)));c=G.mean((0,1)) if fora is None else np.array(fora,float);n=n*np.sign((n*(G-c)).sum(-1).mean()+1e-9);a,d=G.shape[:2];i=np.array([x*d+y for x in range(a-1) for y in range(d-1) if not(corta and corta(x,y))]);junta(G.reshape(-1,3),n.reshape(-1,3),np.concatenate([np.stack([i,i+1,i+d],1),np.stack([i+1,i+d+1,i+d],1)]),mat,peso,borda,semente(),esp);return G
+def tubo(pts,r,mat,peso,n=10,torc=0,esp=False,k=2):# corda ou chifre: r pode afinar; torc faz as voltas da corda
+    P=np.array(pts,float);P=np.array([np.interp(np.linspace(0,1,len(P)*6),np.linspace(0,1,len(P)),P[:,i]) for i in range(3)]).T
+    from scipy.ndimage import gaussian_filter1d as g
+    Q=g(P,2.2,axis=0,mode='nearest');Q[0],Q[-1]=P[0],P[-1];t=nz(np.gradient(Q,axis=0));x=nz(np.cross(t,[.13,.21,.97]));y=np.cross(t,x);s=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))]);R=r(s/s[-1]) if callable(r) else np.full(len(Q),r);a=np.arange(n+1)/n*2*pi;rows=[]
+    for i in range(len(Q)):
+        m=1+(.20*np.abs(np.cos(k*a/2+s[i]*torc)) if torc else 0);rows.append(Q[i]+(np.cos(a)*R[i]*m)[:,None]*x[i]+(np.sin(a)*R[i]*m)[:,None]*y[i])
+    G=np.array(rows);nn=nz(G-Q[:,None]);a_,d=G.shape[:2];i=np.array([u*d+v for u in range(a_-1) for v in range(d-1)]);junta(G.reshape(-1,3),nn.reshape(-1,3),np.concatenate([np.stack([i,i+1,i+d],1),np.stack([i+1,i+d+1,i+d],1)]),mat,peso,.6,semente(),esp);return Q
+def capuz(mat=1,ab=50,alto=.030,pico=.02,fundo=.0):# capuz aberto no rosto, com dobras e borda grossa
+    f0=lambda u,f:0
+    cab=Cab((7,6));U=np.linspace(-84,236,54);F=np.linspace(-88,88,45)
+    def al(u,f):
+        a,b=math.radians(u),math.radians(f);fr=max(0,1-abs(u-20)/50);nu=math.exp(-((u-150)/45)**2)
+        aba=math.exp(-((u-36)/20)**2);return .021+alto*math.exp(-((u-75)/60)**2)*math.cos(b)**2+pico*nu*math.cos(b)**3+fundo*fr*math.cos(b)+aba*.026*math.cos(b)**.7+.012*abs(math.sin(b))**3*(1 if u<120 else max(0,1-(u-120)/50))+.016*math.exp(-((u-92)/16)**2)*math.exp(-(b/.35)**2)+.0035*math.sin(b*9+u*.06)*(1-math.cos(b)**4)+.0025*math.sin(u*.16+b*3)
+    G=[[cab.P(math.radians(u),math.radians(f),al(u,f)) for f in F] for u in U]
+    def corta(x,y):
+        u,f=(U[x]+U[x+1])/2,(F[y]+F[y+1])/2;t=(u+84)/(24+84);return u<24 and abs(f)<ab*(.62+.38*math.sin(min(1,max(0,t))*pi*.75))
+    grade(G,mat,CB_,corta=corta);G2=[[cab.P(math.radians(u),math.radians(f),al(u,f)-.007) for f in F] for u in U];G2=np.array(G2)
+    # forro escuro por dentro
+    n=nz(CC-G2);a,d=G2.shape[:2];i=np.array([x*d+y for x in range(a-1) for y in range(d-1) if not corta(x,y)]);junta(G2.reshape(-1,3),n.reshape(-1,3),np.concatenate([np.stack([i,i+1,i+d],1),np.stack([i+1,i+d+1,i+d],1)]),7,CB_,.5,semente())
+    P=[];
+    for u in np.linspace(-84,24,20):
+        t=(u+84)/108;f=ab*(.62+.38*math.sin(t*pi*.75));P.append((u,f+2))
+    L=[(u,f) for u,f in P]+[(27,f) for f in np.linspace(P[-1][1],-P[-1][1],14)[1:-1]]+[(u,-f) for u,f in P[::-1]]
+    tubo([cab.P(math.radians(u),math.radians(f),al(u,f)-.002) for u,f in L],.0075,mat,CB_,8)
+    return cab
+def gola(mat=1,larg=1.0,baixo=1.345,dobras=1):# pano em volta do pescoço caindo nos ombros
+    an=np.linspace(0,2*pi,73);G=[]
+    for k,(y,m) in enumerate(((baixo,.0),(baixo+.045,.0),(1.425,.25),(1.455,.7),(1.482,1),(1.512,1),(1.534,1),(1.526,1))):
+        row=[]
+        for a in an:
+            q=tor.P(min(y,1.465),a,.013+.006*larg+.005*dobras*math.sin(a*7+k*1.7));r=[.098,.094,.094,.080][min(3,max(0,k-4))];c=np.array([math.sin(a)*r,y+.006*math.sin(a*5+k*2)+.004*max(0,math.cos(a))*(k>4),.022+math.cos(a)*(r*.98)]);p=q*(1-m)+c*m
+            if k<2:p=p+np.array([0,-.030*max(0,math.cos(a))**2*(1-k),0])
+            row.append(p)
+        G.append(row)
+    grade(G,mat,lambda p:[(2,1-np.clip((p[:,1]-1.43)/.08,0,.7)),(3,np.clip((p[:,1]-1.43)/.08,0,.7))],fora=[0,1.40,.02])
+def cinto(y=.985,w=.026,e=.007,mat=5,h_=.012):
+    P,N=[],[]
+    for f in np.linspace(0,2*pi,60,endpoint=False):
+        p,n=sup(tor,y,f,h_);n[1]=0;P.append(p);N.append(n)
+    fita(P,N,w,e,mat,[(0,.75),(1,.25)],fecha=True,esp=False)
+def anel(T,u,h_,w,mat,os_,n=36,e=.005):
+    P,N=[],[]
+    for f in np.linspace(0,2*pi,n,endpoint=False):
+        p,q=sup(T,u,f,h_);P.append(p);N.append(q)
+    fita(P,N,w,e,mat,rig(os_),esp=True,fecha=True)
+class Saia:# cone em volta do quadril: u=0 na cintura, 1 na barra
+    def __init__(s,y0=1.0,y1=.62,ab=.10,pe=0):s.a,s.b,s.ab=y0,y1,ab
+    def o(s,u):return np.array([0,s.a+(s.b-s.a)*u,.012])
+    def r(s,u,f):return tor.r(max(.90,s.a+(s.b-s.a)*min(u,.2)),f)+s.ab*u
+    def P(s,u,f,h_):return s.o(u)+np.array([np.sin(f),0,np.cos(f)])*(s.r(u,f)+h_)
+def pperna(p):# o pano da saia segue o quadril em cima e as coxas embaixo
+    t=np.clip((.93-p[:,1])/.34,0,1)*.62;d=np.clip(p[:,0]/.10*.5+.5,0,1);return[(0,1-t),(13,t*d),(17,t*(1-d))]
+def saia(cortes,mat=1,y1=.62,ab=.10,borda=4,h_=.016,comp=1):# abas: (ângulo inicial, final)
+    S=Saia(1.0,y1,ab)
+    for f0,f1 in cortes:
+        U=np.linspace(0,1,14);F=np.linspace(rd(f0),rd(f1),max(6,int(abs(f1-f0)/6)));m=(f0+f1)/2;w=abs(f1-f0)/2
+        pt=lambda u,f:S.P(u*comp*(1-.10*abs((math.degrees(f)-m)/w)**2),f,h_+.006*math.sin(f*11+u*2)*u)
+        G=np.array([[pt(u,f) for f in F] for u in U]);grade(G,mat,pperna,fora=[0,.85,.01]);n=nz(np.array([0,.85,.01])-G);a,d=G.shape[:2];i=np.array([x*d+y for x in range(a-1) for y in range(d-1)]);junta((G-nz(G-[0,.85,.01])*.004).reshape(-1,3),n.reshape(-1,3),np.concatenate([np.stack([i,i+1,i+d],1),np.stack([i+1,i+d+1,i+d],1)]),mat,pperna,.5,semente())
+        if borda is not None:
+            L=np.concatenate([G[:,0],G[-1,1:-1],G[::-1,-1]]);N=nz(L-np.array([0,.85,.01])*[1,0,1]-[0,1,0]*L);fita(L,N,.0065,.004,borda,pperna,esp=False)
+def olhos(cab,mat=3,y=1.624,x=.034,w=11,hh=3.4,inc=6,al=.012):# fendas dos olhos
+    placa(cab,[(6+inc*.2,24-w),(3.2,24),(6+inc,24+w),(6+hh+inc*.7,24+w*.5),(6+hh,24-w*.6)],al,mat,CB_,bis=.0008,passo=.005)
+# rosto esculpido: a casca segue a cabeça e o relevo empurra para a frente (metros, a partir da linha dos olhos)
+def rosto(alt=.012,mat=6,u1=62,f1=80,larg=1,sobr=.007,inc=.34,orb=.011,nariz=.016,maca=.006,fundo=.007,boca=0,queixo=.007,fino=.12,ex=None,suave=(8,7),n=(78,72),extra=None,u0=-84,borda=1):
+    cab=Cab(suave);ye=J[21][1];ex=ex or J[21][0]+.002;U=np.radians(np.linspace(u0,u1,n[0]));F=np.radians(np.linspace(-f1,f1,n[1]))
+    P=np.array([[cab.P(u,f,alt) for f in F] for u in U]);X,Y=P[...,0].copy(),P[...,1]-ye;A=np.abs(X);g=lambda a,m,q:np.exp(-((a-m)/q)**2);st=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+    linha=.0135+inc*(A-.018);D=np.zeros_like(X)
+    D+=sobr*g(Y,linha,.0075)*st(.004,.014,A)*(1-st(.044,.066,A))                      # sobrancelha
+    D-=orb*g(Y,linha-.0155,.0100)*g(A,ex,.0165)                                       # órbita
+    D-=orb*.45*g(Y,.010,.012)*g(A,0,.010)                                             # raiz do nariz
+    yn=np.clip((.014-Y)/.052,0,1);D+=nariz*(.25+.75*yn)*np.exp(-(A/(.0068+.0058*yn))**2)*st(.024,.006,Y)*st(-.0465,-.0375,Y)
+    D+=nariz*.32*g(A,.0125,.0050)*g(Y,-.0335,.0060)                                   # asas do nariz
+    D+=maca*g(A,.047,.017)*g(Y,-.024,.012)-fundo*g(A,.045,.014)*g(Y,-.058,.020)       # maçã e bochecha funda
+    D+=queixo*g(A,0,.020)*g(Y,-.098,.014)-queixo*.55*g(A,0,.026)*g(Y,-.081,.0060)
+    if boca:D+=boca*(.0062*g(A,0,.027)*g(Y,-.0640,.010)+.0040*g(A,0,.017)*g(Y,-.0575,.0040)+.0052*g(A,0,.018)*g(Y,-.0685,.0048)-.0062*g(A,0,.022)*g(Y,-.0628-6*A*A,.0017)-.0024*g(A,0,.0035)*g(Y,-.0510,.005)-.003*g(A,.0245,.004)*g(Y,-.0635,.005))
+    if extra:D+=extra(A,Y,g,st)
+    fr=st(.02,.07,P[...,2]-CC[2]);P[...,2]+=D*fr;P[...,0]*=1-fino*st(-.050,-.112,Y);P[...,0]*=larg
+    from scipy.ndimage import gaussian_filter as gf
+    cav=np.clip(.74+(D-gf(D,2.6))*140,.06,1);nn=nz(np.cross(np.gradient(P,axis=0),np.gradient(P,axis=1)));nn=nn*np.sign((nn*(P-CC)).sum(-1,keepdims=True));a,d=P.shape[:2];i=np.array([x*d+y for x in range(a-1) for y in range(d-1)])
+    junta(P.reshape(-1,3),nn.reshape(-1,3),np.concatenate([np.stack([i,i+1,i+d],1),np.stack([i+1,i+d+1,i+d],1)]),mat,CB_,cav.reshape(-1),semente())
+    # borda dobrada para dentro: a máscara tem espessura
+    if borda:
+        L=np.concatenate([P[-1],P[::-1,-1][1:],P[0,::-1][1:],P[1:,0][:-1]]);tubo(L[::3],.0022,mat,CB_,6)
+    return cab
+OMB=[(6,.55),(5,.25),(2,.2)]
+# ================= Véu Negro 1: capuz, faixa no rosto, cordas cruzadas
+def veu1():
+    cab=capuz(1,50,.030,.040);U=np.radians(np.linspace(-82,-3,26));F=np.radians(np.linspace(-70,70,34));casca(cab,U,F,lambda u,f:.011+.0016*math.sin(u*26+f*2)+.010*math.exp(-(math.degrees(f)/13)**2-((math.degrees(u)+8)/11)**2),1,CB_)
+    U=np.radians(np.linspace(12,44,14));casca(cab,U,F,lambda u,f:.0085+.0012*math.sin(u*40+f*3),1,CB_);gola(1)
+    for s in(1,-1):
+        L=[(1.445,34*s),(1.38,24*s),(1.30,8*s),(1.20,-14*s),(1.10,-40*s),(1.02,-62*s)];tubo([tor.P(y,rd(f)%(2*pi),.020) for y,f in L],.0095,4,ptor,10,150)
+    for s,y in((1,1.055),(-1,1.03)):
+        p,n=sup(tor,y,rd(26 if s>0 else 40),.03);torno([(0,-.030),(.022,-.022),(.031,0),(.022,.022),(0,.030)],p,n,0,ptor,esp=False,n=18);torno([(.033,-.003),(.033,.003)],p,[0,1,0],2,ptor,esp=False,n=18)
+    cinto(1.0,.036,.008,2);p,n=sup(tor,1.0,rd(-70)%(2*pi),.02)
+    for k in(0,1):tubo([p,p+[-.02-.02*k,-.06,.01],p+[-.035-.03*k,-.17,.0],p+[-.03-.05*k,-.27,-.015]],lambda t:.016*(1-.3*t),2,pperna,8)
+    om=Esf((.184,1.392,.010),(.062,.054,.066),-14);placa(om,[(18,-40),(12,0),(18,40),(34,44),(28,0),(34,-44)],.012,2,OMB,bis=.001,passo=.008)
+    for u in(.18,.34,.50,.66,.82):anel(ant,u,.006,.0125,5 if u not in(.34,) else 2,7,28,.003)
+    placa(ant,[(.22,-60),(.18,0),(.22,60),(.80,50),(.86,0),(.80,-50)],.013,0,rig(7),bis=.003,passo=.015)
+    for u in(.52,.64,.76,.88):anel(can,u,.006,.018,5 if u!=.52 else 2,14,30,.004)
+# ================= Véu Negro 2: máscara clara, capuz e placas
+def veu2():
+    cab=capuz(1,60,.030,.046);sm=lambda A,Y,g,st:-.0050*g(Y,-.0660+13*A*A,.0022)*st(.040,.030,A)+.0065*g(A,.036,.011)*g(Y,-.041,.009)+.0030*g(Y,-.0590+13*A*A,.0040)*st(.040,.030,A)
+    rosto(.012,larg=.96,sobr=.0085,inc=.52,orb=.010,nariz=.011,maca=.008,fundo=.004,queixo=.010,fino=.30,extra=sm);gola(1,1.6)
+    for s in(1,):
+        placa(tor,[(1.405,5),(1.410,40),(1.360,62),(1.270,56),(1.245,24),(1.250,5)],.022,0,ptor,bis=.004,passo=.016,graus=False,lomba=lambda x,y:.012*math.sin(pi*min(1,max(0,x))))
+        for a,c in((1.232,1.160),(1.152,1.082)):placa(tor,[(a,4),(a,40),(c,38),(c,4)],.018,0,ptor,bis=.003,passo=.016,graus=False)
+        placa(tor,[(1.24,46),(1.235,88),(1.09,92),(1.085,44)],.014,5,ptor,bis=.003,passo=.018,graus=False)
+    for y in(1.20,1.12):P=[sup(tor,y,rd(f),.022) for f in np.linspace(38,100,14)];fita([p for p,_ in P],[n for _,n in P],.012,.004,5,ptor)
+    placa(tor,[(1.42,128),(1.43,180),(1.42,232),(1.10,226),(1.09,180),(1.10,134)],.018,0,ptor,esp=False,bis=.004,passo=.02,graus=False)
+    for f in(34,):P=[sup(tor,y,rd(f),.026) for y in np.linspace(1.462,1.36,10)];fita([p for p,_ in P],[n for _,n in P],.019,.006,5,ptor)
+    om=Esf((.188,1.398,.012),(.078,.066,.082),-12)
+    for a,al in((14,.014),(-14,.007),(-40,.0)):placa(om,[(a-14,-88),(a-19,0),(a-14,88),(a+24,92),(min(a+34,78),0),(a+24,-92)],al,0,OMB if a>0 else[(6,.8),(5,.2)],bis=.004,passo=.017)
+    cinto(.995,.026,.010,5);
+    p,n=sup(tor,.995,0,.02);caixa(p,[1,0,0],[0,1,0],n,(.040,.024,.007),0,rig(0),esp=False,bis=.004)
+    p,n=sup(tor,.965,pi,.016);caixa(p+n*.018,[1,0,0],[0,1,0],n,(.056,.050,.022),5,rig(0),esp=False,bis=.010);caixa(p+n*.030+[0,.026,0],[1,0,0],[0,1,0],n,(.058,.026,.014),0,rig(0),esp=False,bis=.005)
+    saia([(14,70),(-70,-14),(112,248)],1,.80,.035,None)
+    placa(ant,[(.14,-80),(.10,0),(.14,80),(.84,70),(.90,0),(.84,-70)],.016,0,rig(7),bis=.004,passo=.016);placa(ant,[(-.06,-46),(-.09,0),(-.06,46),(.06,46),(.09,0),(.06,-46)],.022,0,[(7,.7),(6,.3)],bis=.006,passo=.014)
+    for u in(.24,.74):anel(ant,u,.010,.010,5,7,30)
+    placa(can,[(-.10,54),(-.12,90),(-.10,126),(.06,138),(.17,112),(.20,90),(.17,68),(.06,42)],.022,0,[(14,.75),(13,.25)],bis=.006,passo=.015,lomba=lambda x,y:.012*math.sin(pi*min(1,max(0,y))))
+    placa(can,[(.28,52),(.26,90),(.28,128),(.74,122),(.80,90),(.74,58)],.014,0,rig(14),bis=.004,passo=.016)
+    for u in(.30,.40,.50):anel(cox,u,.008,.011,5,13,40)
+    for u in(.34,.62,.86):anel(can,u,.009,.012,5,14,32)
+# ================= chefe Brasa: elmo com chifres, ombreiras largas, corda e brasa correndo nas placas
+def brasa():
+    fo=lambda u,f:.010*math.exp(-((math.degrees(u)-95)/45)**2)+.006*math.exp(-((math.degrees(u)+40)/20)**2)*math.cos(f)
+    cab=Cab((5,4),fo);U=np.radians(np.linspace(-82,232,64));F=np.radians(np.linspace(-86,86,34));casca(cab,U,F,.010,0,CB_)
+    olhos(cab,3,w=12,hh=2.6,inc=9,al=.0165)
+    placa(cab,[(10,2),(20,38),(30,60),(70,34),(84,2)],.021,0,CB_,bis=.004,passo=.013);placa(cab,[(9,-7),(-10,0),(9,7),(60,9),(120,5),(120,-5),(60,-9)],.028,4,CB_,esp=False,bis=.003,passo=.012)
+    placa(cab,[(-2,8),(-6,40),(-30,56),(-58,40),(-66,12),(-34,14)],.020,0,CB_,bis=.004,passo=.012);placa(cab,[(-16,-5),(-14,0),(-16,5),(-70,10),(-80,0),(-70,-10)],.030,4,CB_,esp=False,bis=.003,passo=.011)
+    for k in range(3):placa(cab,[(-28-k*12,16),(-26-k*12,34),(-30-k*12,34),(-32-k*12,16)],.0225,3,CB_,bis=.0006,passo=.007)
+    p,n=sup(cab,rd(62),rd(52),.012);tubo([p-n*.01,p+n*.05+[.02,.01,.02],p+[.085,.055,.035],p+[.088,.135,.030],p+[.050,.195,.045]],lambda t:.027*(1-t)**.75+.002,3,CB_,12,esp=True)
+    torno([(.031,-.008),(.034,.0),(.034,.012),(.028,.018)],p,n,4,CB_,n=20)
+    tubo([[math.sin(a)*.092,1.492-.018*math.cos(a),.026+math.cos(a)*.090] for a in np.linspace(0,2*pi,18)],.0125,2,[(3,.5),(2,.5)],10,130)
+    for s in(1,-1):# faixas cruzadas no peito
+        P=[sup(tor,y,rd(f)%(2*pi),.034+.003*(s>0)) for y,f in zip(np.linspace(1.45,1.16,30),np.linspace(40*s,-40*s,30))];fita([p for p,_ in P],[n for _,n in P],.020,.006,2,ptor,esp=False)
+    placa(tor,[(1.425,3),(1.430,34),(1.395,58),(1.300,62),(1.235,38),(1.222,3)],.018,0,ptor,bis=.006,passo=.016,graus=False,lomba=lambda x,y:.012*math.sin(pi*min(1,max(0,x))))
+    for q in([(1.40,16),(1.375,26),(1.35,18),(1.31,30),(1.27,22),(1.268,18),(1.30,25),(1.35,13),(1.375,21)],[(1.38,44),(1.35,52),(1.32,42),(1.318,38),(1.35,47)]):placa(tor,q,.0325,3,ptor,bis=.0008,passo=.008,graus=False)
+    for k in range(3):placa(tor,[(1.19-.052*k,2),(1.205-.052*k,30),(1.155-.052*k,40),(1.135-.052*k,2)],.018,0,ptor,bis=.004,passo=.015,graus=False)
+    placa(tor,[(1.42,120),(1.44,180),(1.42,240),(1.12,220),(1.08,180),(1.12,140)],.018,0,ptor,esp=False,bis=.005,passo=.02,graus=False)
+    om=Esf((.200,1.415,.010),(.098,.060,.100),-20);placa(om,[(-8,-96),(-16,-40),(-22,0),(-16,40),(-8,96),(40,104),(74,60),(78,0),(74,-60),(40,-104)],.014,0,OMB,bis=.006,passo=.018,lomba=lambda x,y:.012*(1-x));placa(om,[(-13,-88),(-20,-40),(-26,0),(-20,40),(-13,88),(-8,88),(-14,40),(-20,0),(-14,-40),(-8,-88)],.019,4,OMB,bis=.002,passo=.012)
+    for f,g in((-20,10),(16,-6),(46,8)):placa(om,[(6,f),(16,f+4),(26,f+g),(44,f+g+5),(48,f+g+8),(42,f+g+12),(22,f+8),(8,f+7)],.0275,3,OMB,bis=.0008,passo=.008)
+    tubo([tor.P(1.02+.010*math.sin(a*2),a,.026) for a in np.linspace(0,2*pi,30)],.020,2,rig(0),12,95);p=tor.P(1.02,rd(58),.05);tubo([p,p+[.06,.03,-.01],p+[.085,-.04,-.02],p+[.05,-.10,-.02],p+[.055,-.22,-.01]],.015,2,pperna,12,110);torno([(.014,0),(.022,-.02),(.026,-.075),(.0,-.08)],p+[.055,-.22,-.01],[0,1,0],2,pperna,esp=False,n=14)
+    saia([(-26,26),(34,84),(-84,-34),(140,220)],0,.66,.085,4,.020);S=Saia(1.0,.66,.085)
+    for q in([(.20,2),(.30,8),(.44,1),(.60,6),(.76,-2),(.78,3),(.60,12),(.44,8),(.32,14),(.20,7)],[(.34,-14),(.44,-12),(.50,-16),(.42,-19)]):
+        placa(S,q,.030,3,pperna,esp=False,bis=.0008,passo=.010,graus=False)
+    placa(bra,[(.46,-80),(.42,0),(.46,80),(.90,70),(.98,0),(.90,-70)],.016,0,rig(6),bis=.004,passo=.016)
+    placa(ant,[(-.06,-60),(-.14,0),(-.06,60),(.40,86),(.86,74),(.96,0),(.86,-74),(.40,-86)],.024,0,rig(7),bis=.006,passo=.017,lomba=lambda x,y:.016*(1-x));placa(ant,[(.06,-24),(.0,0),(.06,24),(.42,30),(.58,14),(.40,12),(.16,6),(.16,-6),(.40,-12),(.58,-14),(.42,-30)],.043,3,rig(7),bis=.001,passo=.010);torno([(.048,-.012),(.054,-.004),(.054,.008),(.048,.014)],J[8]-A_*.006,A_,4,[(8,.5),(7,.5)],n=20)
+    placa(cox,[(.16,-60),(.12,0),(.30,20),(.52,6),(.70,20),(.92,4),(.80,-30),(.56,-50)],.034,4,rig(13),bis=.004,passo=.018)
+    placa(can,[(-.10,50),(-.16,90),(-.10,130),(.30,140),(.62,122),(.70,90),(.62,58),(.30,40)],.020,0,rig(14),bis=.006,passo=.017,lomba=lambda x,y:.014*max(0,1-abs(y-.5)*2.2));placa(can,[(.66,52),(.62,90),(.66,128),(.96,140),(1.02,90),(.96,40)],.018,0,rig(14),bis=.005,passo=.016)
+    for t,l in((.066,-.024),(.070,-.002),(.066,.020)):caixa(esfera_mao(t,l,.022),L_,A_,N_,(.0095,.018,.006),0,rig(8),bis=.003)
+# ================= magos: capuz, máscara lisa, costelas acesas, ombreiras em pontas
+def arcano():
+    cab=capuz(1,58,.040,.060);rosto(.012,larg=.93,sobr=.0095,inc=.46,orb=.014,nariz=.015,maca=.009,fundo=.010,boca=.55,queixo=.012,fino=.36,extra=lambda A,Y,g,st:.0035*g(A,0,.006)*st(.012,.075,Y));gola(1,2.0,1.37)
+    placa(tor,[(1.40,-5),(1.42,0),(1.40,5),(1.10,4),(1.05,0),(1.10,-4)],.026,4,ptor,esp=False,bis=.003,passo=.014,graus=False)
+    for k in range(5):
+        y=1.372-k*.052;placa(tor,[(y,6),(y-.004,30),(y+.022,66-k*4),(y+.004,68-k*4),(y-.026,32),(y-.024,6)],.019,0,ptor,bis=.004,passo=.013,graus=False);placa(tor,[(y-.024,7),(y-.026,32),(y+.002,62-k*4),(y-.008,62-k*4),(y-.036,32),(y-.034,7)],.009,3,ptor,bis=.0008,passo=.012,graus=False)
+    placa(tor,[(1.36,150),(1.44,180),(1.36,210),(1.12,190),(1.04,180),(1.12,170)],.018,0,ptor,esp=False,bis=.004,passo=.018,graus=False)
+    om=Esf((.190,1.405,.008),(.080,.060,.086),-16)
+    for k in range(4):
+        a=34-k*21;placa(om,[(a-10,-84),(a-22,-34),(a-34,2),(a-22,38),(a-10,86),(a+20,84),(min(82,a+30),0),(a+20,-84)],.026-k*.007,0,OMB if k<2 else[(6,.75),(5,.25)],bis=.003,passo=.016,lomba=lambda x,y:.010*(1-x));placa(om,[(a-22,-34),(a-34,2),(a-22,38),(a-18,38),(a-29,2),(a-18,-34)],.0385-k*.007,4,OMB if k<2 else[(6,.75),(5,.25)],bis=.001,passo=.010)
+    cinto(1.0,.024,.008,5)
+    for f in range(0,360,30):p,n=sup(tor,1.0,rd(f+15),.0195);torno([(.010,0),(.010,.003),(.006,.005),(0,.005)],p,n,4,rig(0),esp=False,n=12)
+    saia([(38,96),(-96,-38)],0,.70,.06,4,.018);saia([(-9,9)],1,.50,.09,4,.020)
+    for u,w in((.12,.018),(.80,.018)):anel(ant,u,.012,w,4,7,34,.006)
+    placa(ant,[(.18,-100),(.18,100),(.76,96),(.76,-96)],.012,0,rig(7),bis=.003,passo=.016);placa(ant,[(.26,-18),(.44,0),(.26,18),(.32,24),(.52,4),(.70,14),(.72,0),(.70,-14),(.52,-4),(.32,-24)],.016,3,rig(7),bis=.0008,passo=.009)
+    placa(can,[(-.12,60),(-.20,90),(-.12,120),(.10,128),(.40,120),(.62,90),(.40,60),(.10,52)],.022,0,rig(14),bis=.004,passo=.016,lomba=lambda x,y:.012*max(0,1-abs(y-.5)*2.2))
+    for a in(.44,.66):placa(can,[(a,44),(a-.05,90),(a,136),(a+.20,128),(a+.30,90),(a+.20,52)],.017-(a>.5)*.004,0,rig(14),bis=.003,passo=.016)
+    placa(cox,[(.18,-34),(.14,10),(.22,50),(.58,36),(.72,4),(.58,-26)],.018,0,rig(13),bis=.004,passo=.018)
+# ================= Justiceiro: placas cinza, máscara de quinas, cabelo à mostra
+def justo():
+    fo=lambda u,f:.005*math.exp(-((math.degrees(u)+34)/18)**2);cab=Cab((4,3.4),fo)
+    def quina(A,Y,g,st):# planos duros: lâmina do nariz, faces retas, frestas de ar
+        lam=np.clip(1-A/(.010+.16*np.clip(.02-Y,0,.09)),0,1)*.010*st(.050,.020,Y);fr=-.0065*st(.0035,.0,np.abs((A-.030)-.42*(Y+.066)))*st(-.092,-.084,Y)*st(-.040,-.048,Y);fr2=-.0055*st(.0030,.0,np.abs((A-.042)-.42*(Y+.066)))*st(-.084,-.076,Y)*st(-.036,-.044,Y);return lam+fr+fr2-.004*st(.0022,.0,np.abs(Y-.030-.55*A))*st(.012,.018,A)
+    rosto(.0095,u1=46,f1=74,larg=1.0,sobr=.010,inc=.46,orb=.012,nariz=.010,maca=.007,fundo=.005,queixo=.008,fino=.10,extra=quina)
+    placa(tor,[(1.425,3),(1.435,36),(1.400,60),(1.300,66),(1.250,46),(1.228,10),(1.232,3)],.020,0,ptor,bis=.006,passo=.016,graus=False,lomba=lambda x,y:.018*math.sin(pi*min(1,max(0,x))))
+    for k in range(3):placa(tor,[(1.218-.062*k,3),(1.222-.062*k,24-2*k),(1.164-.062*k,24-2*k),(1.160-.062*k,3)],.020,0,ptor,bis=.004,passo=.014,graus=False,lomba=lambda x,y:.007*math.sin(pi*min(1,max(0,x)))*math.sin(pi*min(1,max(0,y))))
+    placa(tor,[(1.21,34),(1.19,62),(1.06,54),(1.03,26),(1.10,30)],.014,0,ptor,bis=.004,passo=.016,graus=False);placa(tor,[(1.42,112),(1.43,180),(1.42,248),(1.14,224),(1.10,180),(1.14,136)],.018,0,ptor,esp=False,bis=.005,passo=.02,graus=False)
+    for s in(1,-1):P=[sup(tor,y,rd(f)%(2*pi),.030) for y,f in zip(np.linspace(1.455,1.15,30),np.linspace(26*s,84*s,30))];fita([p for p,_ in P],[n for _,n in P],.017,.006,5,ptor,esp=False)
+    P=[sup(tor,1.425,rd(f)%(2*pi),.022) for f in np.linspace(-46,46,24)];fita([p for p,_ in P],[n for _,n in P],.012,.005,5,ptor,esp=False);cinto(.99,.028,.010,5);saia([(40,140),(-140,-40)],1,.60,.07,None,.018)
+    om=Esf((.192,1.398,.012),(.086,.074,.088),-12);placa(om,[(-26,-88),(-36,0),(-26,88),(20,100),(66,76),(76,0),(66,-76),(20,-100)],.012,0,OMB,bis=.006,passo=.017,lomba=lambda x,y:.006*x);placa(om,[(-20,-78),(-29,0),(-20,78),(-10,78),(-18,0),(-10,-78)],.021,0,OMB,bis=.002,passo=.012)
+    placa(ant,[(-.04,-66),(-.12,0),(-.04,66),(.60,78),(.92,60),(.98,0),(.92,-60),(.60,-78)],.020,0,rig(7),bis=.006,passo=.017,lomba=lambda x,y:.012*(1-x));caixa(esfera_mao(.040,-.002,.024),L_,A_,N_,(.032,.028,.007),0,rig(8),bis=.005)
+    for u in(.08,.82):anel(ant,u,.012,.012,5,7,30)
+    placa(can,[(-.10,52),(-.14,90),(-.10,128),(.10,138),(.22,90),(.10,42)],.022,0,[(14,.75),(13,.25)],bis=.005,passo=.015,lomba=lambda x,y:.010*math.sin(pi*min(1,max(0,y))));placa(can,[(.28,48),(.25,90),(.28,132),(.82,124),(.88,90),(.82,56)],.016,0,rig(14),bis=.005,passo=.017)
+# ================= máquina da Helixus: crânio branco, placas sobre cabos
+def maquina():
+    fo=lambda u,f:.012*math.exp(-((math.degrees(u)-85)/60)**2)-.004*math.exp(-((abs(math.degrees(f))-58)/14)**2)*math.exp(-((math.degrees(u)+20)/26)**2);cab=Cab((8,7),fo)
+    U=np.radians(np.linspace(12,232,46));F=np.radians(np.linspace(-86,86,36));casca(cab,U,F,.014,6,CB_);U=np.radians(np.linspace(-80,14,30));casca(cab,U,F,.004,5,CB_)
+    def foc(A,Y,g,st):
+        k=st(.030,.014,A)*st(-.020,-.040,Y);al=np.where((A<.0085)&(Y<-.040)&(Y>-.104),-.0045*(np.sin((Y+.04)*2*pi/.0098)>0),0);return .020*k*(1-.35*st(-.075,-.11,Y))+al-.010*g(A,.047,.012)*g(Y,-.062,.022)-.012*g(A,.030,.017)*g(Y,.0,.015)
+    rosto(.011,u1=34,f1=70,sobr=.008,inc=.12,orb=.004,nariz=.004,maca=.008,fundo=.0,queixo=.0,fino=.34,extra=foc)
+    p,n=sup(cab,rd(4),rd(25),.008);d=nz(np.array([.20,.0,1.]));torno([(.0245,-.014),(.0245,.008),(.0205,.010),(.0195,.002)],p,d,6,CB_,n=28);torno([(.020,.002),(.012,.004)],p,d,7,CB_,n=24);torno([(r,.004+z) for r,z in domo(.0125,.006,5)],p,d,3,CB_,n=24)
+    p,n=sup(cab,rd(4),rd(80),.008);torno([(.026,-.02),(.026,.010),(.020,.014),(.012,.010),(0,.010)],[p[0],1.60,.03],[1,0,0],5,CB_,n=20)
+    for a in(24,62,100,140,168):
+        s=math.sin(rd(a));c=math.cos(rd(a));tubo([[s*.052,1.545,.022+c*.050],[s*.070,1.50,.022+c*.066],[s*.084,1.455,.018+c*.074]],.0085,5,[(3,.5),(2,.5)],8,170,esp=True)
+    placa(tor,[(1.425,0.5),(1.440,30),(1.410,58),(1.330,76),(1.250,66),(1.222,30),(1.200,.5)],.032,6,ptor,bis=.008,passo=.017,graus=False,lomba=lambda x,y:.016*math.sin(pi*min(1,max(0,x))));placa(tor,[(1.40,-14),(1.40,14),(1.37,12),(1.37,-12)],.053,5,ptor,esp=False,bis=.002,passo=.012,graus=False);placa(tor,[(1.268,-8),(1.268,8),(1.258,6),(1.258,-6)],.052,3,ptor,esp=False,bis=.001,passo=.01,graus=False)
+    for k in range(5):
+        y=1.18-k*.036;tubo([tor.P(y+.012*math.cos(rd(f)*2),rd(f),.002) for f in np.linspace(4,150,16)],.012,5,ptor,8,140,esp=True)
+    for k in range(7):y=1.40-k*.058;p,n=sup(tor,y,pi,.012);caixa(p,[1,0,0],[0,1,0],n,(.028,.020,.018),6 if k%2 else 5,ptor,esp=False,bis=.006,af=(.7,.8))
+    placa(tor,[(1.42,118),(1.42,166),(1.20,168),(1.16,130),(1.28,108)],.022,6,ptor,bis=.006,passo=.019,graus=False)
+    placa(tor,[(1.005,-60),(1.010,-28),(.970,0),(1.010,28),(1.005,60),(.950,50),(.880,12),(.862,0),(.880,-12),(.950,-50)],.022,6,rig(0),esp=False,bis=.005,passo=.016,graus=False);placa(tor,[(1.006,70),(1.006,166),(.94,150),(.93,84)],.020,6,rig(0),bis=.005,passo=.018,graus=False)
+    om=Esf((.194,1.398,.010),(.082,.074,.084),-10);placa(om,[(-28,-84),(-38,0),(-28,84),(20,100),(64,74),(74,0),(64,-74),(20,-100)],.010,6,OMB,bis=.007,passo=.018);q=om.P(rd(6),rd(48),.011);torno([(.013,0),(.013,.004),(.010,.004),(.007,.002),(0,.002)],q,nz(q-om.c),5,OMB,n=16)
+    placa(bra,[(.44,-96),(.38,0),(.44,96),(.86,80),(.92,0),(.86,-80)],.014,6,rig(6),bis=.005,passo=.016);torno([(.030,-.05),(.036,-.044),(.036,.044),(.030,.05)],J[7],[1,0,0],5,[(7,.5),(6,.5)],n=18)
+    placa(ant,[(.10,-100),(-.08,0),(.10,100),(.50,96),(.92,70),(.96,0),(.92,-70),(.50,-96)],.024,6,rig(7),bis=.007,passo=.017,lomba=lambda x,y:.012*(1-x));placa(ant,[(.30,30),(.26,64),(.80,60),(.88,34)],.036,2,rig(7),bis=.002,passo=.013)
+    for t,l in((.090,-.030),(.096,-.011),(.096,.008),(.090,.026)):
+        a=esfera_mao(t-.02,l,.018);tubo([a,a+A_*.04+N_*.004,a+A_*.085-N_*.014],lambda t:.0085*(1-t)+.001,5,rig(8),8,esp=True)
+    placa(cox,[(.12,-70),(.08,20),(.16,110),(.62,118),(.88,90),(.80,30),(.84,-30),(.62,-74)],.018,6,rig(13),bis=.007,passo=.019,lomba=lambda x,y:.010*math.sin(pi*min(1,max(0,y))));placa(cox,[(.44,40),(.40,80),(.74,84),(.80,50)],.031,2,rig(13),bis=.002,passo=.016)
+    torno([(.040,-.058),(.046,-.050),(.046,.050),(.040,.058)],J[14],[1,0,0],5,[(14,.5),(13,.5)],n=20)
+    placa(can,[(.06,40),(.0,90),(.06,140),(.44,158),(.84,130),(.90,90),(.84,50),(.44,22)],.020,6,rig(14),bis=.007,passo=.018,lomba=lambda x,y:.014*max(0,1-abs(y-.5)*2));placa(can,[(.20,-30),(.20,-150),(.62,-156),(.62,-24)],.014,6,rig(14),bis=.006,passo=.019)
+    an=J[16]-J[15];x=nz(np.cross([0,1,0],an));z=nz(np.array([an[0],0,an[2]]));c=J[15]*[1,0,1];caixa(c+z*.062+[0,.014,0],x,z,[0,1,0],(.052,.140,.014),5,rig(15),bis=.005);caixa(c+z*.060+[0,.052,0],x,z,[0,1,0],(.050,.090,.030),6,rig(15),bis=.012,af=(.7,.7));caixa(c+z*.165+[0,.034,0],x,z,[0,1,0],(.050,.045,.020),6,[(15,.3),(16,.7)],bis=.010,af=(.8,.7))
+# ================= máscara de aço do Helixus (BASE=helix) e o homem sem rosto (BASE=capanga)
+def masc():
+    rosto(.0085,u1=234,f1=87,n=(150,92),sobr=.0085,inc=.24,orb=.0125,nariz=.0185,maca=.0075,fundo=.0085,boca=1,queixo=.0085,fino=.05,suave=(6,5),borda=0,extra=lambda A,Y,g,st:-.0022*st(.0016,.0,np.abs(A-.058-.10*Y))*st(-.085,-.06,Y)+.0022*g(A,.026,.010)*g(Y,-.056,.012))
+    placa(tor,[(1.455,-3.2),(1.455,3.2),(1.425,2.4),(1.22,6.5),(1.17,0),(1.22,-6.5),(1.425,-2.4)],.010,2,ptor,esp=False,bis=.003,passo=.010,graus=False);placa(tor,[(1.468,-5),(1.468,5),(1.435,3.4),(1.435,-3.4)],.017,2,ptor,esp=False,bis=.004,passo=.009,graus=False)
+def sombra():
+    cab=Cab((9,8));U=np.radians(np.linspace(-82,234,60));F=np.radians(np.linspace(-87,87,40));
+    placa(tor,[(1.462,2),(1.468,24),(1.425,20),(1.30,3),(1.30,1)],.008,6,ptor,bis=.002,passo=.010,graus=False);placa(tor,[(1.455,-3),(1.455,3),(1.425,2.4),(1.28,5),(1.28,-5),(1.425,-2.4)],.013,2,ptor,esp=False,bis=.003,passo=.010,graus=False)
+    # chapéu: copa com vinco e aba caída na frente
+    c=CC+[0,.058,-.018];an=np.linspace(0,2*pi,61);G=[]
+    for r,y,k in((.180,-.006,1),(.182,-.001,1),(.150,.006,1),(.108,.010,1),(.106,.030,0),(.103,.075,0),(.094,.112,0),(.070,.122,0),(.030,.106,0),(.004,.104,0)):
+        G.append([c+[math.sin(a)*r*.90,y+(k*(-.020*max(0,math.cos(a))+.014*abs(math.sin(a))**2)*(r/.18))-(0 if k else .016*max(0,1-abs(math.sin(a))*3)*(y>.1)),math.cos(a)*r*1.10] for a in an])
+    grade(G,1,CB_,fora=[0,1.70,.02]);G=np.array(G[1:4]);H_=G-[0,.004,0];n=np.tile([0,-1.,0],(H_.shape[0]*H_.shape[1],1));d=H_.shape[1];i=np.array([x*d+y for x in range(len(H_)-1) for y in range(d-1)]);junta(H_.reshape(-1,3),n,np.concatenate([np.stack([i,i+1,i+d],1),np.stack([i+1,i+d+1,i+d],1)]),1,CB_,.5,semente())
+    P=[c+[math.sin(a)*.106*.90,.024,math.cos(a)*.106*1.10] for a in an[:-1]];fita(P,[nz((p-c)*[1,0,1]) for p in P],.013,.004,5,CB_,esp=False,fecha=True)
+    # sobretudo aberto, até o joelho, com gola
+    S=Saia(1.06,.50,.085);G=[]
+    ys=np.concatenate([np.linspace(1.44,1.06,10),np.linspace(1.0,.46,14)])
+    A=np.radians(np.linspace(15,345,64))
+    for y in ys:
+        t=max(0,(1.04-y)/.58);G.append([[math.sin(a)*(r:=tor.r(max(y,.92),a)+.018+.085*t+.007*t*math.sin(a*9)),y,.012+math.cos(a)*r] for a in A])
+    G=np.array(G);pe=lambda p:(lambda t,d,a,c:[(0,(1-a)*(1-t)),(1,a*(1-c)),(2,a*c),(13,(1-a)*t*d) if 0 else (13,(1-a)*t*d),][:3]+[(17,0)])(0,0,0,0)
+    def pes(p):
+        y=p[:,1];a=np.clip((y-.96)/.10,0,1);c=np.clip((y-1.10)/.12,0,1);t=np.clip((.93-y)/.40,0,1)*.6;d=np.clip(p[:,0]/.10*.5+.5,0,1);b0=y>1.0
+        return[(0,np.where(b0,1-a,(1-t)*(1-a))),(1,a*(1-c)),(2,a*c),(13,(1-a)*t*(d>.5))]
+    def pes2(p):
+        y=p[:,1];t=np.clip((.93-y)/.40,0,1)*.6;d=np.clip(p[:,0]/.10*.5+.5,0,1);a=np.clip((y-.96)/.10,0,1);return[(0,1-t-a*(1-t)),(1,a),(13,t*d),(17,t*(1-d))]
+    k=[i for i,y in enumerate(ys) if y>=1.06];grade(G[:len(k)],1,ptor,fora=[0,1.2,.01]);grade(G[len(k)-1:],1,pes2,fora=[0,.8,.01])
+    I=G[len(k)-1:]-nz((G[len(k)-1:]-[0,0,.012])*[1,0,1])*.006;n=-nz((I-[0,0,.012])*[1,0,1]);a_,d=I.shape[:2];i=np.array([x*d+y for x in range(a_-1) for y in range(d-1)]);junta(I.reshape(-1,3),n.reshape(-1,3),np.concatenate([np.stack([i,i+1,i+d],1),np.stack([i+1,i+d+1,i+d],1)]),1,pes2,.5,semente())
+    for s in(1,-1):# lapelas e abas
+        P=[sup(tor,y,rd(f*s)%(2*pi),.028) for y,f in zip(np.linspace(1.452,1.20,16),np.linspace(30,17,16))];fita([p for p,_ in P],[n for _,n in P],.030,.005,1,ptor,esp=False)
+if __name__=='__main__':
+    for n in sys.argv[1:]:
+        for l in(h.VP,h.VN,h.VS,h.VW,h.VA,h.IX):l.clear()
+        globals()[n]();grava('v_'+n,'arte')

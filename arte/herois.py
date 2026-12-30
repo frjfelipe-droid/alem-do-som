@@ -6,12 +6,15 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from scipy.spatial import Delaunay
 R_=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','amostra')
-b=open(R_+'/arte/fant.bin','rb').read();n0=struct.unpack('<I',b[:4])[0];H=json.loads(b[4:4+n0]);D=b[4+n0:];J=np.array(H['j'],float)
+b=open(R_+'/arte/'+os.environ.get('BASE','fant')+'.bin','rb').read();n0=struct.unpack('<I',b[:4])[0];H=json.loads(b[4:4+n0]);D=b[4+n0:];J=np.array(H['j'],float)
 def malha(k):
     m=H['m'][k];n=m['nv'];p=np.frombuffer(D,np.uint16,n*3,m['p']).reshape(-1,3)/65535*m['sp']+np.array(m['lo'])
     si=np.frombuffer(D,np.uint8,n*4,m['si']).reshape(-1,4);sw=np.frombuffer(D,np.uint8,n*4,m['sw']).reshape(-1,4)
     return p,np.frombuffer(D,np.uint16,m['ni'],m['i']).reshape(-1,3),si,sw
-BP,BI,BS,BW=malha('corpo');CP,CI,_,_=malha('cabeca');osso=BS[np.arange(len(BS)),BW.argmax(1)]
+BP,BI,BS,BW=malha('corpo');CP,CI,_,_=malha('cabeca');
+if os.environ.get('BASE') and 'roupa' in H['m']:# quem usa roupa: as peças assentam sobre ela
+    _p,_i,_s,_w=malha('roupa');BI=np.concatenate([BI,_i.astype(int)+len(BP)]);BP=np.concatenate([BP,_p]);BS=np.concatenate([BS,_s]);BW=np.concatenate([BW,_w])
+osso=BS[np.arange(len(BS)),BW.argmax(1)]
 nz=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
 def bvh(sel):
     f=BI[np.isin(osso[BI],sel).all(1)];return BVHTree.FromPolygons([Vector(p) for p in BP],[tuple(int(i) for i in t) for t in f])
@@ -48,7 +51,7 @@ def membro(a,c,sel,u0=0,u1=1,dmax=.17,su=(1.3,2.2)):# f: 0 fora, 90 frente, 180 
     return Tab(bvh(sel),lambda u:A+(C-A)*u,lambda f:x*np.cos(f)+z*np.sin(f),u0,u1,dmax,su)
 tor=Tab(bvh([0,1,2,3,5,9]),lambda y:np.array([0,y,.018]),lambda f:np.array([np.sin(f),0,np.cos(f)]),.80,1.47,.34,(1.4,1.8),60,96)# f: 0 frente, 90 lado
 bra=membro(6,7,[5,6,7],-.1,1.05);ant=membro(7,8,[7,8],-.05,1.0);cox=membro(13,14,[13,14],0,1.02,.2);can=membro(14,15,[14,15],-.05,1.02)
-CT=BVHTree.FromPolygons([Vector(p) for p in CP],[tuple(int(i) for i in t) for t in CI]);CC=np.array([0,1.612,.040])
+CT=BVHTree.FromPolygons([Vector(p) for p in CP],[tuple(int(i) for i in t) for t in CI]);CC=np.array([0,1.612,.040]) if not os.environ.get("BASE") else np.array([0,J[21][1]-.005,J[21][2]-.085])
 def cab_tab(suave):# u: volta da frente (0) por cima (90) até atrás (180); f: para o lado
     U=np.radians(np.linspace(-80,250,90));F=np.radians(np.linspace(-86,86,60));R=np.array([[lança(CT,CC,cdir(u,f),.3) for f in F] for u in U]);R=enche(R);R=borra(R,suave,(False,False))
     return U,F,R
@@ -177,7 +180,7 @@ rd=math.radians
 def ptor(p):# pesos do tronco pela altura
     y=p[:,1];a=np.clip((y-.96)/.10,0,1);c=np.clip((y-1.10)/.12,0,1);return[(0,1-a),(1,a*(1-c)),(2,a*c)]
 rig=lambda *k:[(i,1/len(k)) for i in k]
-def grava(nome):
+def grava(nome,pasta='dia/arte'):
     P=np.concatenate(VP);N=np.concatenate(VN);S=np.concatenate(VS);W=np.concatenate(VW);A=np.concatenate(VA);I=np.concatenate(IX)
     # sombra de contato: raios curtos contra as próprias peças e o corpo
     t=BVHTree.FromPolygons([Vector(p) for p in np.concatenate([P,BP])],[tuple(map(int,f)) for f in np.concatenate([I,BI+len(P)])]);rs=np.random.RandomState(5);V=nz(rs.normal(size=(20,3)));ao=np.zeros(len(P));ch={}
@@ -195,7 +198,7 @@ def grava(nome):
     lo=P.min(0);sp=float((P-lo).max());by=[((P-lo)/sp*65535).round().astype('<u2').tobytes(),(N*127).round().astype('i1').tobytes(),S.astype('u1').tobytes(),(W*255).round().astype('u1').tobytes(),np.stack([A[:,0],A[:,1]*255,A[:,2]*255,np.clip(ao,0,1)*255],1).round().astype('u1').tobytes(),I.astype('<u2').tobytes()];pos=[];cor=b''
     for x in by:
         cor+=b'\0'*(-len(cor)%4);pos.append(len(cor));cor+=x
-    h=json.dumps({'nv':len(P),'ni':int(I.size),'lo':lo.round(5).tolist(),'sp':sp,'o':pos}).encode();h+=b' '*(-len(h)%4);open(f'{R_}/dia/arte/{nome}.bin','wb').write(struct.pack('<I',len(h))+h+cor);print(nome,'vértices',len(P),'triângulos',I.size//3,'KB',len(cor)//1024)
+    h=json.dumps({'nv':len(P),'ni':int(I.size),'lo':lo.round(5).tolist(),'sp':sp,'o':pos}).encode();h+=b' '*(-len(h)%4);open(f'{R_}/{pasta}/{nome}.bin','wb').write(struct.pack('<I',len(h))+h+cor);print(nome,'vértices',len(P),'triângulos',I.size//3,'KB',len(cor)//1024)
 A_=nz(np.array([.1956,-.6531,.7315]));N_=np.array([.7503,.4937,.2402]);L_=nz(np.cross(N_,A_));N_=nz(np.cross(A_,L_));MA=J[8]
 def esfera_mao(t,l,k):return MA+A_*t+L_*l+N_*k
 # materiais do Rubro: 0 couro preto, 1 azul, 2 vermelho, 3 lente branca, 4 fivela de metal, 5 correia, 6 borracha, 7 branco do emblema
