@@ -8,7 +8,7 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cor=(r,g,b)=>[r,g,b],m4=new T.Matrix
 export const W=1280,N=257,CEL=5;// tamanho do vale e da malha do relevo
 export const VA={g:new T.Group(),esconde:[],niv:0,nivA:0,tem:0,temA:0,arco:0,raio:0,ped:[],BANCOS:[],roda:null,sino:null,vento:1};
 // ---- lugares que a história usa
-export const VILA={x:-120,z:30},IGR={x:-196,z:16},PONTE={z:40},REP={z:-330,h:22},MOI={x:0,z:176},ARENA={x:165,z:135},FAZ={x:140,z:-12,x0:88,x1:216,z0:-45,z1:27,y:5.2},BUR={x:150,z:-78,r:3.4,fu:1.25,bo:.5,on:0};// FAZ: sítio do Augusto e da Helena; BUR: o buraco da queda
+export const VILA={x:-120,z:30},IGR={x:-196,z:16},PONTE={z:40},REP={z:-330,h:22},MOI={x:0,z:176},ARENA={x:165,z:135},FAZ={x:140,z:-12,x0:88,x1:216,z0:-45,z1:27,y:5.2},BUR={x:182,z:-34,r:3.4,fu:1.25,bo:.5,on:0};// FAZ: sítio do Augusto e da Helena; BUR: o buraco da queda
 export const rio=z=>10+38*Math.sin(z*.0115+.9)+14*Math.sin(z*.027+2);
 export const ru=(x,z)=>ru_(x,z);const rd=(p,q)=>{let h=Math.imul(p,374761393)+Math.imul(q,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296},ru_=(x,z)=>{const i=Math.floor(x),j=Math.floor(z);let f=x-i,g=z-j;f=f*f*(3-2*f);g=g*g*(3-2*g);return mix(mix(rd(i,j),rd(i+1,j),f),mix(rd(i,j+1),rd(i+1,j+1),f),g)};
 // talhões: tipo 0 milho, 1 girassol, 2 trigo, 3 café

@@ -85,5 +85,5 @@ export function passoVespas(dt){trava-=dt;bote-=dt;EXTRA.length=0;for(const m of
  TM.count=TIROS.length;TIROS.forEach((o,i)=>{q.setFromUnitVectors(Z,a.copy(o.v).normalize());TM.setMatrixAt(i,m4.compose(o.p,q,UM))});TM.instanceMatrix.needsUpdate=true;
  // energia do herói volta sozinha depois de um tempo sem apanhar
  H.tf=(H.tf||0)+dt;if(H.tf>3.5)H.vida=Math.min(100,H.vida+14*dt);
- const al=H.ga&&H.ga.vivo()?H.ga:mira(),k=marca.material.uniforms.k;k.value=mix(k.value,al&&!H.semMarca&&!H.cam?1:0,1-Math.exp(-(H.cam?40:12)*dt));marca.visible=k.value>.02;if(al){marca.position.lerp(al.p,1-Math.exp(-20*dt));marca.scale.setScalar(Math.min(al.r,1.05)*2.6*(1.15+.25*(1-k.value)))}marca.quaternion.copy(cam.quaternion);
+ const al=H.ga&&H.ga.vivo()?H.ga:mira(),k=marca.material.uniforms.k;k.value=mix(k.value,al&&!H.semMarca&&!H.cam&&!H.duelo?1:0,1-Math.exp(-(H.cam?40:12)*dt));marca.visible=k.value>.02;if(al){marca.position.lerp(al.p,1-Math.exp(-20*dt));marca.scale.setScalar(Math.min(al.r,1.05)*2.6*(1.15+.25*(1-k.value)))}marca.quaternion.copy(cam.quaternion);
  const ra=VESPAS.find(e=>e.tipo==='rainha'&&!e.morto),f=matEsc.uniforms.f;f.value=mix(f.value,ra?.imune?(HF.on?.42:.75):0,1-Math.exp(-5*dt));matEsc.uniforms.b.value*=Math.exp(-6*dt);escudo.visible=!!ra&&f.value>.02;if(ra){escudo.position.copy(ra.p);escudo.scale.setScalar(4.0*(1+.25*(1-f.value)))}}
