@@ -33,7 +33,7 @@ export function passoFogo(dt){if(!FG||!CH)return;let k=0,n=0;const s=CH.geometry
  const c=a.set(0,0,0);for(const l of FG.L)c.add(l.p);c.multiplyScalar(1/FG.L.length);luz(1,c.x,c.y+1.6,c.z,[1,.46,.13],l_(FG)*(5+.9*Math.sin(tempo*13)+.6*Math.sin(tempo*29)),.004);HIST.fogos=l_(FG)>.2?FG.L.slice(0,1).map(l=>l.p):null}
 const l_=F=>F.L[0]?.f||0;
 // ---- gente de rua: três modelos, trocando a cada resgate
-const gx={f:0,h:0,l:0},NOMES={f:['x2','x5','x8'],h:['x0','x3','x6'],l:['x1','x4','x7']};export async function alguem(q='f'){let n;for(let i=0;i<3;i++){n=NOMES[q][gx[q]++%3];const o=AT[n];if(!o||!o.raiz.visible||longe(o.raiz.position)>60)break}const o=await ator(n,'est'+(+n[1]%3+1));o.mov=null;o.semPe=0;o.preso=0;o.tr=7;o.fixo=1;return o}
+const gx={f:0,h:0,l:0},NOMES={f:['x2','x5','x8'],h:['x1','x4','x7'],l:['x0','x3','x6']};export async function alguem(q='f'){let n;for(let i=0;i<3;i++){n=NOMES[q][gx[q]++%3];const o=AT[n];if(!o||!o.raiz.visible||longe(o.raiz.position)>60)break}const o=await ator(n,'est'+(+n[1]%3+1));o.mov=null;o.semPe=0;o.preso=0;o.tr=7;o.fixo=1;return o}
 const solto_=[];const despede=o=>{solto_.push(o)};// quem já foi ajudado vai embora andando e some longe
 export function passoAjuda(dt){passoFogo(dt);for(let i=solto_.length-1;i>=0;i--){const o=solto_[i],p=o.raiz.position;if(!o.raiz.visible||longe(p)>75){o.raiz.visible=false;solto_.splice(i,1)}}passoCarro_?.(dt);passoBal?.(dt)}
 export function limpaAjuda(){semFogo();for(const k in O)O[k].visible=false;solto_.length=0;passoCarro_=passoBal=null;PERTO_.fora=null;if(CARRO)CARRO.o.visible=false;PD.aoPulsar=null;for(const c of CERAS)c.o.visible=false;CERAS.length=0;PD.alvos.length=0;HIST.fogos=null}
