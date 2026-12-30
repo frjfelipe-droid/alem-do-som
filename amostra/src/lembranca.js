@@ -1,8 +1,9 @@
 // a lembrança do Davi: o caderno de criança, com o herói Nebulon desenhado a giz de cera, traço por traço
+import {figura} from './guarda.js';
 import {TELA,mix,suav,sorte,cl} from './base.js';
 import {som} from './som.js';
 const $=i=>document.getElementById(i),im=new Image();let cv,g,ti,tg,L=[],i=0,at=0,vel=0,foco=null,op=0,alvo=0,on=0,grao,cum=0;
-export const preparaLembranca=()=>{im.src='arte/caderno.webp';return im.decode().catch(()=>0)};
+export const preparaLembranca=async()=>{try{im.src=await figura('arte/caderno.webp');await im.decode()}catch{}};
 const PX=352,PY=128,QX=985;// canto das duas páginas na foto (1920 x 1080)
 // ---- traços
 const AZ='#1f56c4',CI='#2fa6dc',PR='#23242a',AM='#e2a712',VE='#c8402f',RO='#7a4bb0',PE='#c98a5e',LA='#e06a1c';

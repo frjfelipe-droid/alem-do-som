@@ -2,10 +2,10 @@
 // e posição de cada som em volta da câmera. Enquanto o pacote não chega, os sons sintetizados fazem a vez.
 import {Vector3} from 'three';
 const cl=(x,a,b)=>Math.min(b,Math.max(a,x)),suav=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},R=Math.random;
-let c,fx,am,mu,mix_,lp,eco,ecoG,ru,ve,vf,ci,IDX=null,DADOS=null,tens=0,sig=0,D_=null,vivos=0,ecoK=-1,rio_=null,povoA=0,late0=0,silencio=0,arL=0,trecho=0,musica=1,vE,vM,parado_=0;const VO=[1,1];
+let c,fx,am,mu,mix_,lp,eco,ecoG,ru,ve,vf,ci,IDX=null,DADOS=null,tens=0,sig=0,D_=null,vivos=0,ecoK=-1,rio_=null,DEN=0,lug_='',pressa=0,fxs,uni=null,povoA=0,late0=0,silencio=0,arL=0,trecho=0,musica=1,vE,vM,parado_=0;const VO=[1,1];
 const SB={},LA={},IMP=[],ULT={},v=new Vector3(),lado=new Vector3();
 // ---- saída: volume, lado e eco do som que está para tocar
-const saida=(g=1,ec=1)=>{const a=c.createGain();a.gain.value=g*(D_?D_.g:1);if(D_&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=D_.pan;a.connect(p);p.connect(fx);a.connect(eco)}else{a.connect(fx);if(ec)a.connect(eco)}return a};
+const saida=(g=1,ec=1)=>{const a=c.createGain();a.gain.value=g*(D_?D_.g:1);if(D_&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=D_.pan;a.connect(p);p.connect(fxs);a.connect(eco)}else{a.connect(fxs);if(ec)a.connect(eco)}return a};
 function sopro(f,q,g,t,tipo='lowpass',f2){const s=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain(),n=c.currentTime;s.buffer=ru;s.loop=true;b.type=tipo;b.frequency.setValueAtTime(f,n);if(f2)b.frequency.exponentialRampToValueAtTime(f2,n+t);b.Q.value=q;a.gain.setValueAtTime(Math.max(.0007,g),n);a.gain.exponentialRampToValueAtTime(.0006,n+t);s.connect(b).connect(a).connect(saida());s.start(n,R());s.stop(n+t)}
 function nota(f,g,t,tipo='sine',f2=f,at=0){const o=c.createOscillator(),a=c.createGain(),n=c.currentTime+at;o.type=tipo;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),n+t);a.gain.setValueAtTime(.0005,n);a.gain.exponentialRampToValueAtTime(Math.max(.0007,g),n+.02);a.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(a).connect(saida());o.start(n);o.stop(n+t+.05)}
 // ---- sons gravados
@@ -16,8 +16,13 @@ function toca(k,g=1,f=1,at=0,fil=0){let n=0;while(SB[k+n])n++;if(!n)return 0;if(
 // laço: som contínuo; só é aberto quando precisa e para de rodar quando fica mudo
 function laco(id,g,o={}){let l=LA[id];const k=o.k||id;if(!IDX||!IDX[k])return 0;if(!l){if(g<.003)return 1;l=LA[id]={g:0};if(!SB[k])abre(k)}if(!SB[k])return 1;
  const n=c.currentTime;if(!l.s&&g>=.003){l.s=c.createBufferSource();l.s.buffer=SB[k];l.s.loop=true;const L=IDX[k][2];l.s.loopStart=.06;l.s.loopEnd=.06+L;l.a=c.createGain();l.a.gain.value=0;l.s.connect(l.a);let u=l.a;if(o.pan!=null&&c.createStereoPanner){l.p=c.createStereoPanner();l.a.connect(l.p);u=l.p}u.connect(o.bus||am);if(o.eco)u.connect(eco);l.s.start(n,.06+(o.junto?n%L:R()*L))}
- if(!l.s)return 1;if(Math.abs(g-l.g)>.002||g===0){l.g=g;l.a.gain.setTargetAtTime(g,n,o.t||.35)}if(o.f&&Math.abs(o.f-(l.f||1))>.004){l.f=o.f;l.s.playbackRate.setTargetAtTime(o.f,n,.10)}if(l.p&&o.pan!=null)l.p.pan.setTargetAtTime(o.pan,n,.06);
+ if(!l.s)return 1;if(Math.abs(g-l.g)>.002||g===0&&l.g){l.g=g;l.a.gain.setTargetAtTime(g,n,pressa>0?.07:o.t||.35)}if(o.f&&Math.abs(o.f-(l.f||1))>.004){l.f=o.f;l.s.playbackRate.setTargetAtTime(o.f,n,.10)}if(l.p&&o.pan!=null)l.p.pan.setTargetAtTime(o.pan,n,.06);
  if(g<.003){l.q=l.q||n;if(n-l.q>5){l.s.stop();l.s.disconnect();l.s=null;l.g=0}}else l.q=0;return 1}
+// troca de lugar: o que ainda soava do lugar de antes some na hora, sem invadir a cena nova
+const corta=()=>{const v=fxs,n=c.currentTime;v.gain.setTargetAtTime(0,n,.05);setTimeout(()=>v.disconnect(),400);fxs=c.createGain();fxs.connect(fx);pressa=.25};
+// o espaço: um som grave e contínuo do universo, que respira devagar e cresce com o perigo; nada mais toca lá
+function universo(k,n){if(!uni){if(!k)return;const g=c.createGain(),f=c.createBiquadFilter();g.gain.value=0;f.type='lowpass';f.frequency.value=190;f.Q.value=.5;f.connect(g).connect(mix_);for(const[h,a,d,w]of[[36.7,.60,.043,.30],[55,.46,.031,.4],[55.35,.34,.057,.3],[73.4,.26,.071,.5],[110.2,.13,.023,.6],[146.6,.055,.037,.7]]){const o=c.createOscillator(),q=c.createGain(),l=c.createOscillator(),m=c.createGain();o.frequency.value=h;q.gain.value=a;l.frequency.value=d;m.gain.value=a*w;l.connect(m).connect(q.gain);o.connect(q).connect(f);o.start();l.start()}const s=c.createBufferSource(),b=c.createBiquadFilter(),q=c.createGain();s.buffer=ru;s.loop=true;s.playbackRate.value=.35;b.type='lowpass';b.frequency.value=85;q.gain.value=1.1;s.connect(b).connect(q).connect(f);s.start();uni={g,f}}
+ uni.g.gain.setTargetAtTime(k,n,k?1.1:.12);uni.f.frequency.setTargetAtTime(150+sig*170,n,1)}
 const impulso=(t,q,f)=>{const n=Math.floor(c.sampleRate*t),b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);let l=0,h=0;for(let i=0;i<n;i++){const e=(1-i/n)**q,w=(R()*2-1)*e,a=f*(.25+.75*e);l+=(w-l)*a;h+=(l-h)*.02;d[i]=(l-h)*(i<220?i/220:1)}}return b};
 const onde=(p,cam,ref=9)=>{v.copy(p).sub(cam.position);const d=v.length();lado.setFromMatrixColumn(cam.matrixWorld,0);const l=v.dot(lado)/d;return d>=.5&&l===l?{g:1/(1+(d/ref)**1.35),pan:cl(l,-1,1)*.8*suav(.5,5,d),d}:{g:d>0?1:0,pan:0,d:d||0}};
 // lugar: [abafado, volume do eco, qual eco]
@@ -28,7 +33,7 @@ export const som={
  volume(m,e){VO[0]=m;VO[1]=e;if(c){vM.gain.setTargetAtTime(m,c.currentTime,.05);vE.gain.setTargetAtTime(e,c.currentTime,.05)}},
  pausa(v){parado_=v?1:0;if(c)v?c.suspend():c.resume()},
  liga(){if(c){c.state!=='running'&&!parado_&&c.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;c=new A();const m=c.createGain();m.gain.value=.8;lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=20000;lp.Q.value=.3;const co=c.createDynamicsCompressor();co.threshold.value=-15;co.ratio.value=5;co.knee.value=12;co.attack.value=.004;co.release.value=.22;m.connect(lp).connect(co).connect(c.destination);this.co=co;mix_=m;
-  const b=(g,d=m)=>{const a=c.createGain();a.gain.value=g;a.connect(d);return a};vE=b(VO[1]);vM=b(VO[0]);fx=b(.80,vE);am=b(.75,vE);mu=b(.62,vM);eco=c.createConvolver();ecoG=b(.15,vE);eco.connect(ecoG);IMP.push(impulso(.5,3,.30),impulso(1.7,2.6,.34),impulso(3.2,2,.22));eco.buffer=IMP[1];
+  const b=(g,d=m)=>{const a=c.createGain();a.gain.value=g;a.connect(d);return a};vE=b(VO[1]);vM=b(VO[0]);fx=b(.80,vE);fxs=b(1,fx);am=b(.75,vE);mu=b(.62,vM);eco=c.createConvolver();ecoG=b(.15,vE);eco.connect(ecoG);IMP.push(impulso(.5,3,.30),impulso(1.7,2.6,.34),impulso(3.2,2,.22));eco.buffer=IMP[1];
   ru=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=ru.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=R()*2-1;l=l*.72+w*.28;d[i]=l*1.6}
   const faz=(f,q,t)=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=ru;s.loop=true;b.type=t;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b).connect(g).connect(am);s.start();return[g,b]};[ve,vf]=faz(400,.7,'bandpass');[ci]=faz(170,.4,'lowpass');carrega()},
  // toca f() vindo do ponto p
@@ -54,7 +59,7 @@ export const som={
  // tensão da história: 0 calmo, 1 perigo, 1.4 chefe
  clima(k){tens=k},
  // vale: chuva, rio e bichos (b de 0 a 1), noite (gr)
- amb(ch,ri,b,dt,gr=0){if(!c)return;rio_={ch,ri,b,gr};if(b>.3&&R()<dt*.02)toca('galo',.10*b,1,0,2400);if(gr>.3){if(R()<dt*.07)toca('coruja',.13*gr,1);if(R()<dt*.30)toca('sapo',.08*gr,.9+R()*.3)}},cala(){rio_=null},
+ amb(ch,ri,b,dt,gr=0){if(!c)return;rio_={ch,ri,b,gr};if(DEN)return;if(b>.3&&R()<dt*.02)toca('galo',.06*b,1,0,2400);if(gr>.3){if(R()<dt*.07)toca('coruja',.07*gr,1);if(R()<dt*.30)toca('sapo',.045*gr,.9+R()*.3)}},cala(){rio_=null},
  trovao(f){if(!c)return;toca('trov',.35+.6*f,.95-f*.1,0,f>.75?0:600+f*2600)||sopro(130,.6,.9*f,3.2,'lowpass',32);sopro(130,.6,.4*f,3.2,'lowpass',32)},
  sino(f=1){if(c)for(const[k,g,t]of[[.5,.10,7],[1,.17,5.5],[1.19,.06,4],[1.5,.05,3.2],[2.0,.10,3.6],[2.52,.05,2.4],[3.01,.04,1.8],[4.2,.02,1.1]])nota(262*k,g*f,t,'sine',262*k*.998)},
  tchibum(f){if(c)toca('agua',.25+f*.5,1.1-f*.25)||sopro(900,.6,.25+f*.35,.5+f*.4,'lowpass',160)},revoada(){if(c)toca('asa',.35,1)&&toca('asa',.25,1.2,.25)||sopro(1100,1.2,.05,.3,'bandpass',500)},
@@ -68,26 +73,28 @@ export const som={
  // passos: soa quando o tornozelo desce até o chão
  pes(o,y,g,piso,vel,dt){let e=PE.get(o);if(!e)PE.set(o,e=[{t:0},{t:0}]);[15,19].forEach((b,i)=>{const h=o.B[b].matrixWorld.elements[13]-y,f=e[i];f.t+=dt;f.mi=Math.min(f.mi??h,h);f.mi+=(h-f.mi)*dt*.5;if(h>f.mi+.055)f.ar=1;else if(f.ar&&h<f.mi+.03&&f.t>.16){f.ar=0;f.t=0;const k=cl(.10+vel*.045,.12,.55)*g*(.8+R()*.4);
    toca('p_'+piso[0],k*(piso[1]||1),(piso[2]||1)*(vel>7?.94:1),0,piso[3]||0)||sopro(vel>5?420:700,.9,k*.4,.09,'bandpass',180);if(piso[4])toca('agua',k*.12*piso[4],1.7);if(vel>3&&R()<.5)toca('pano',k*.18,1.1)}})},
- passo(dt,H,he,L){if(!c)return;const V=H.v.length(),n=c.currentTime,cam=this.cam=L.cam,ab=L.filme?.7:1,apg=1-.65*L.apg;D_=null;
+ passo(dt,H,he,L){if(!c)return;const V=H.v.length(),n=c.currentTime,cam=this.cam=L.cam,ab=L.filme?.7:1,apg=1-.65*L.apg;D_=null;DEN=L.dentro?1:0;pressa-=dt;const esp=L.n===2,cl_=L.n+(L.dia?'d':'')+DEN;if(cl_!==lug_){if(lug_!=='')corta();lug_=cl_;fx.gain.setTargetAtTime(esp?0:.80,n,.05);am.gain.setTargetAtTime(esp?0:.75,n,.05);mu.gain.setTargetAtTime(esp||DEN||L.n===1?0:.62,n,esp||DEN?.12:.8)}universo(esp?VO[1]*(.20+.13*Math.min(1,sig)):0,n);
   if(L.n!==ecoK){ecoK=L.n;const e=ECO[L.n]||ECO[0];eco.buffer=IMP[e[1]];ecoG.gain.setTargetAtTime(e[0],n,.3)}
   lp.frequency.setTargetAtTime(L.k<.7?1500:20000,n,L.k<.7?.05:.18);// câmera lenta: o som também fica abafado
   // ar passando pelo corpo
   // o vento sopra quando ele ganha velocidade ou mergulha e logo assenta: não fica o tempo todo no ouvido
-  const ar=cl((V-6)/70,0,1)**1.2,cid=L.n===0;arL+=(ar-arL)*(1-Math.exp(-dt/(ar>arL?2.6:1)));const raj=Math.max(0,ar-arL)*.42+ar*.10;ve.gain.setTargetAtTime(raj,n,.15);vf.frequency.setTargetAtTime(190+V*8,n,.12);
-  const alto=L.n===2?0:suav(12,140,H.p.y-(L.n===3?H.piso||0:0)),dv=L.n===5?.40:L.dia&&L.nev>.2?.34:0;laco('vento',cl(raj*.55+alto*(cid?.035:.07)+dv*.7*cl(L.ve/3,.4,1.2),0,1)*(L.mudo?.35:1),{f:.72+cl(V/90,0,.75)+(dv?0:.1),t:.4});
+  const ar=cl((V-6)/70,0,1)**1.2,cid=L.n===0,fora=esp||DEN?0:1;arL+=(ar-arL)*(1-Math.exp(-dt/(ar>arL?2.6:1)));const raj=(Math.max(0,ar-arL)*.30+ar*.06)*fora;ve.gain.setTargetAtTime(raj,n,.15);vf.frequency.setTargetAtTime(190+V*8,n,.12);
+  const alto=!fora?0:suav(12,140,H.p.y-(L.n===3?H.piso||0:0)),dv=L.n===5?.26:L.dia&&L.nev>.2?.24:L.n===1&&fora?.06:0;laco('vento',cl(raj*.55+alto*(cid?.035:.07)+dv*.7*cl(L.ve/3,.4,1.2),0,1)*(L.mudo?.35:1),{f:.72+cl(V/90,0,.75)+(dv?0:.1),t:.4});
   // o lugar
   // rua (gravação do dono): cheia perto do chão e no voo baixo; vai sumindo conforme ele sobe, até quase silêncio
-  const q=rio_,rua=1-.96*suav(28,125,cam.position.y);laco('transito',cid?.62*rua*apg*ab*(L.menu?.6:1)*(L.dorme?.12:1)*(1-.6*L.nev):0,{t:.8});if(!IDX)ci.gain.setTargetAtTime(cid?.25*cl(1-H.p.y/170,.25,1):0,n,.4);else ci.gain.setTargetAtTime(0,n,.5);
+  const q=rio_,rua=1-.96*suav(28,125,cam.position.y);laco('transito',cid?.62*rua*apg*ab*(L.menu?.6:1)*(L.dorme?.12:1)*(1-.6*L.nev):L.n===1&&fora?.035:0,{t:.8});if(!IDX)ci.gain.setTargetAtTime(cid?.25*cl(1-H.p.y/170,.25,1):0,n,.4);else ci.gain.setTargetAtTime(0,n,.5);
   if(cid&&!L.dorme&&!L.apg&&rua>.15&&R()<dt*.045){D_={g:(.10+R()*.12)*rua,pan:R()*1.6-.8};toca('buz',1,.8+R()*.4,0,900);if(R()<.4)toca('buz',.8,.9,.35,900);D_=null}
-  laco('chuva',L.chu?L.chu*.55:q&&L.n===3?q.ch*.62:0,{t:.6});laco('rio',q&&L.n===3?q.ri*1.5:0,{t:.5});laco('mata',q&&L.n===3?q.b*.42*ab:0,{t:.9});laco('grilo',L.n===3&&q?q.gr*.40*ab:L.n===1&&!L.dia?.12*ab:0,{t:.9});if(L.n===1&&L.h==='tarde')laco('mata',.16*ab,{t:.9});
-  povoA=Math.max(0,povoA-dt*.22);laco('povo',Math.max(povoA*.5,L.povo||0),{t:.5});laco('motor',this.mo>n?.42:0,{t:.25});
+  laco('chuva',L.chu?L.chu*.55:q&&L.n===3?q.ch*(DEN?.14:.62):0,{t:.6});laco('rio',q&&L.n===3&&fora?q.ri*1.1:0,{t:.5});laco('mata',!fora?0:L.n===3&&q?q.b*.20*ab:L.n===1&&L.h==='tarde'?.08*ab:0,{t:.9});laco('grilo',!fora?0:L.n===3&&q?q.gr*.18*ab:L.n===1&&L.h!=='tarde'?.06*ab:0,{t:.9});
+  // dentro do salão da universidade: só a máquina e o murmúrio de quem está lá
+  laco('motor2',L.maq?.05+.20*L.maq:0,{k:'motor',f:.42+.16*(L.maq||0),t:.5});
+  povoA=Math.max(0,povoA-dt*.22);laco('povo',Math.max(povoA*.5,L.povo||0,L.maq?.035:0),{t:.5});laco('motor',this.mo>n?.42:0,{t:.25});
   if(L.fogo){const o=onde(L.fogo,cam,5);laco('fogo',.65*o.g,{pan:o.pan,t:.2})}else laco('fogo',0);
   // abelhas-robôs: as duas mais perto zumbem de onde estão; grandes soam graves
   let a=null,b=null,da=1e9,db=1e9;for(const e of L.ab){if(e.morto||e.extra)continue;const d=e.p.distanceTo(cam.position)/(1+(e.esc||1)*.35);if(d<da){b=a;db=da;a=e;da=d}else if(d<db){b=e;db=d}}
   for(const[id,e]of[['abelha1',a],['abelha2',b]]){if(!e||da>90){laco(id,0,{k:'abelha'});continue}const o=onde(e.p,cam,6+4*(e.esc||1)),ve_=e.v?e.v.length():0;laco(id,.55*o.g*(L.filme?.55:1),{k:'abelha',pan:o.pan,f:cl((1.12-.16*Math.log2(Math.max(.6,e.esc||1)))*(1+cl(ve_,0,25)*.010),.45,1.5),t:.12})}
   // trilha: calma, tensa e ação tocam juntas no mesmo compasso; no vale calmo entra a viola
   sig+=(cl(tens,0,1.4)-sig)*(1-Math.exp(-dt*.9));silencio+=((L.mudo?1:0)-silencio)*(1-Math.exp(-dt*.8));// a trilha entra nas cenas, no perigo e no menu; no resto do jogo só aparece de vez em quando, um trecho de cada vez
-  const pede=L.filme||L.menu||sig>.32;trecho+=dt;if(pede)trecho=Math.min(trecho,14);if(trecho>150)trecho=0;musica+=((pede||trecho<22?1:0)-musica)*(1-Math.exp(-dt*(pede?1.2:.35)));const M=(1-.8*silencio)*(L.on||L.menu?1:.6)*musica,vl=L.n===3&&sig<.42&&!L.mudo?1:0,o_={bus:mu,junto:1,t:1.4,eco:1};
+  const pede=L.filme||L.menu||sig>.32;trecho+=dt;if(pede)trecho=Math.min(trecho,14);if(trecho>150)trecho=0;musica+=((pede||trecho<22?1:0)-musica)*(1-Math.exp(-dt*(pede?1.2:.35)));const M=(1-.8*silencio)*(L.on||L.menu?1:.6)*musica*fora,vl=L.n===3&&sig<.42&&!L.mudo?1:0,o_={bus:mu,junto:1,t:1.4,eco:1};
   laco('m_vale',vl*.80*M*suav(.42,.25,sig),o_);laco('m_calma',(1-vl)*(.75-.35*suav(.4,1,sig))*M*(L.n===2?1.1:1),o_);laco('m_tensa',.80*suav(.22,.65,sig)*M,o_);laco('m_acao',.95*suav(.62,1.05,sig)*M,o_);
   // passos do herói e de quem anda perto da câmera
   if((H.est==='chao'||H.est==='parede')&&V>.6)this.pes(he,H.p.y,1,L.piso,V,dt);

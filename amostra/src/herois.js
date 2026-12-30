@@ -25,7 +25,7 @@ function troca(b,i,q){const heroi=i>2,antes=AC.on||TI.on;if(heroi)pausaMissao();
  if(antes&&!heroi&&HR.livre&&!HIST.on)HR.volta=1.6}
 export function carregaHerois(o){if(o)O=o;return pr||=(async()=>{const{cena,cam,re,tela}=O;usaLugar({vizinhos:perto,chaoCidade:(x,z)=>chaoEm(x,z,.5).h,estoura:(p,ox,oz,x,y,z,n,f)=>{quebraPerto(v.set(x,y,z),10,7,new T.Vector3(-n[0]*30,0,-n[1]*30));pedras(x+n[0],y,z+n[1],f)}});
  const n0=cena.children.length;montaFumo(cena);montaTeia(cena);await montaTita({cena,cam,som,treme:f=>CAM.treme+=f,onda:(p,s,f)=>O.onda(p.clone(),s,f),tela});
- await preparaRoupas({he:O.fant,cena,cam,H,teste:1,tela,comeca:O.comeca,troca,prontos:{2:HIST.davi},ev:k=>{O.onda(H.p.clone().setY(H.p.y+1),k==='chega'?3:2.2,.35);if(k==='sai'){som.salto(.55);som.vento(.8)}else if(k==='volta')som.vento(1);else{som.pouso(.4);CAM.treme+=.03}}});
+ await preparaRoupas({he:O.fant,cena,cam,H,teste:1,tela,comeca:O.comeca,troca,prontos:{2:HIST.davi},ev:k=>{if(/relogio|passa|tique/.test(k)){som.toque();return}O.onda(H.p.clone().setY(H.p.y+1),k==='chega'?3:2.2,.35);if(k==='sai'){som.salto(.55);som.vento(.8)}else if(k==='volta')som.vento(1);else{som.pouso(.4);CAM.treme+=.03}}});
  // desenha todos uma vez, para nada engasgar na troca
  const L=RO.L.map(b=>b.raiz.visible);for(const b of RO.L)b.raiz.visible=true;await re.compileAsync(cena,cam).catch(()=>0);O.quadro?.();RO.L.forEach((b,i)=>b.raiz.visible=L[i]);O.semRef(cena.children.slice(n0).filter(m=>m.isMesh||m.isInstancedMesh));HR.pronto=1})().catch(e=>{pr=null;throw e})}
 // entrou no passeio: volta com a roupa que estava usando. Missão escolhida no menu é sempre com o Nebulon

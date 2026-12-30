@@ -1,4 +1,4 @@
-// trocar de roupa: segurar o dedo no herói mostra as roupas e os outros heróis soltos na tela, sem fundo. Escolheu: ele some da cena num pulo e volta vestido
+// trocar de roupa: segurar o dedo no herói: ele olha o relógio e abre o menu de trajes. Escolheu: ele some da cena num pulo e volta vestido
 import {T,cl,liga} from '../../src/base.js';
 import {boneco,MECHAS} from '../../src/gente.js';
 import {distante} from '../../src/vida.js';
@@ -7,8 +7,9 @@ import {fumo} from './fumo.js';
 import {noRio,ES} from './lugar.js';
 import {rubro} from './rubro.js';
 import {tita} from './tita.js';
+import {RE,abreRelogio,fechaRelogio,largaRelogio,tocaDedo,passoRelogio} from './relogio.js';
 const $=i=>document.getElementById(i),v=new T.Vector3(),NOMES=['fant','escola','davi','rubro','tita'];
-export const RO={i:0,L:[],aberto:0,desl:new T.Vector3(),fora:0,sai:null};let ev=()=>0,H,cam,tela,troca,comeca,pend=null,aceso=-1,dedo=null;
+export const RO={i:0,menu:0,conf:0,L:[],aberto:0,desl:new T.Vector3(),fora:0,sai:null};let ev=()=>0,H,cam,tela,troca,comeca,pend=null,aceso=-1;
 // ---- uniforme: gola, barra das mangas e brasão pintados na camisa, medidos na própria malha
 function uniforme(o){const m=o.corpo.children.find(m=>m.name==='roupa'),g=m.geometry,p=g.attributes.position,uv=g.attributes.uv,I=g.index.array,t=m.material.map,im=t.image,c=document.createElement('canvas'),W=c.width=im.width,A=c.height=im.height,x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const D=x.getImageData(0,0,W,A),d=D.data;
  const ch=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*5000)).join(),E=new Map();for(let i=0;i<I.length;i+=3)for(let e=0;e<3;e++){const a=I[i+e],b=I[i+(e+1)%3],A_=ch(a),B=ch(b),k=A_<B?A_+'|'+B:B+'|'+A_;E.set(k,E.has(k)?null:[a,b])}
@@ -37,20 +38,30 @@ function mochila(o){const cp=o.corpo.children.find(m=>m.name==='roupa'),G=cp.geo
   float z=0.,l=0.;if(vM.x<.5){float e=abs(vM.w+.30);z=smoothstep(.055,.03,e);l=smoothstep(.012,.0,abs(e-.075));}else if(vM.x<1.5){float e=abs(vM.z-.52);z=smoothstep(.06,.035,e)*step(vM.w,.2);l=smoothstep(.02,.0,abs(e-.10));c=mix(c,vec3(.33,.13,.025),step(abs(vM.y),.24)*step(abs(vM.z+.30),.17)*step(vM.w,-.2));}else{l=smoothstep(.06,.0,abs(abs(vM.y)-.74));c*=.8;}
   c=mix(c,vec3(.012),z);c=mix(c,vec3(.33,.16,.04),l*.7);diffuseColor.rgb=c;xAO=vM.x>1.5?.9:mix(.45,1.,smoothstep(.9,-.2,vM.w));}`,rug:'float roughnessFactor=.80;'}));m.name='mochila';m.bind(cp.skeleton,cp.bindMatrix);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;o.corpo.add(m)}
 export async function preparaRoupas(o){({H,cam,troca,comeca}=o);ev=o.ev||ev;tela=o.tela;MECHAS.add('davi').add('escola');const L=await Promise.all(NOMES.map((n,i)=>n==='rubro'?rubro():n==='tita'?tita():o.prontos?.[i]||(i?boneco(n):o.he)));uniforme(L[1]);mochila(L[1]);L.forEach((b,i)=>{distante(b);if(i){b.raiz.visible=false;o.cena.add(b.raiz)}});RO.L=L;L.forEach(vesteCorpo);let g=0;try{g=+localStorage['nebulon-roupa']||0}catch{}if(o.teste)g=0;if(L[g]&&g)veste(g,1);
- document.querySelectorAll('#roda button').forEach((b,i)=>b.addEventListener('click',()=>escolhe(i)));$('rodaF').addEventListener('pointerdown',e=>{if(!e.target.closest('button')&&e.pointerId!==dedo)fecha()})}
+ BTS().forEach((b,i)=>b.onclick=()=>poeNo(i));$('ar_v').onclick=confirma;$('ar_s').onclick=saiMenu}
 export function veste(i,quieto){const a=RO.L[RO.i],b=RO.L[i];if(!b||a===b)return;for(const k of['w','t'])b[k]={...a[k]};for(const k of['fase','resp','baixa','incl','tor'])b[k]=a[k];b.pes.forEach((f,k)=>Object.assign(f,a.pes[k]));b.raiz.position.copy(a.raiz.position);b.raiz.quaternion.copy(a.raiz.quaternion);b.giro.quaternion.copy(a.giro.quaternion);b.corpo.quaternion.copy(a.corpo.quaternion);a.raiz.visible=false;b.raiz.visible=true;RO.i=i;try{localStorage['nebulon-roupa']=i}catch{}troca(b,i,quieto)}
 // ---- onde ele está na tela
 const alvo=()=>{const{w,h}=tela();v.copy(H.p);v.y+=.95;v.project(cam);const x=(v.x*.5+.5)*w,y=(.5-v.y*.5)*h,d=cam.position.distanceTo(H.p),a=1.9/(2*Math.tan(cam.fov*Math.PI/360)*Math.max(d,.5))*h;return{x,y,a,w,h,ok:v.z<1}};
-export function abre(id=null){if(RO.aberto||RO.sai||H.tunel||!RO.L.length)return;const t=alvo(),f=$('rodaF'),pe=t.h>t.w,me=Math.min(120,Math.max(46,t.a*.26)),al=pe?Math.min(230,t.h*.30,(t.w-16)/5/.46):Math.min(300,t.h*.66,Math.max(t.w-t.x,t.x)>0?(Math.max(t.w-t.x,t.x)-me-14)/5/.46:300),la=al*.46,tw=la*5;dedo=id;aceso=-1;RO.aberto=1;pend=null;$('seg').className='';let x=pe?(t.w-tw)/2:t.x+me;if(!pe&&x+tw>t.w-12)x=t.x-me-tw>12?t.x-me-tw:t.w-tw-12;f.style.setProperty('--x',x+'px');f.style.setProperty('--y',(pe?t.h-al-26:cl(t.y-al/2,8,t.h-al-14))+'px');f.style.setProperty('--l',la+'px');f.style.setProperty('--a',al+'px');document.body.classList.add('escolhe');f.className='on';document.exitPointerLock?.();document.querySelectorAll('#roda button')[3].disabled=!!ES.on;marca();navigator.vibrate?.(12)}
-export function fecha(){RO.aberto=0;dedo=null;$('rodaF').className='';document.body.classList.remove('escolhe')}
-const marca=()=>document.querySelectorAll('#roda button').forEach((b,i)=>{b.classList.toggle('uso',i===RO.i);b.classList.toggle('ac_',i===aceso);b.setAttribute('aria-pressed',i===RO.i)}),escolhe=i=>{if(i===3&&ES.on)return;fecha();if(i!==RO.i)sai(i)};
+// a escolha: ele olha o relógio, o fundo desfoca e abre o menu de trajes. Sair fecha o menu e a câmera volta do relógio
+const BTS=()=>[...document.querySelectorAll('#roda button')],cb=document.body.classList;let tm=0,mw=0;
+const FICHA=[['Traje','O uniforme que Davi desenhou quando criança.',['Voa','Raio dos olhos','Capa']],['Escola','Uniforme, mochila e a lição por fazer.',['Voa','Raio dos olhos','Sem capa']],['Normal','A roupa de todo dia, para passar sem ser notado.',['Voa','Raio dos olhos','Sem capa']],['Rubro','Não voa: balança na teia e escala paredes.',['Teia','Escala','Acrobacias']],['Titã','Armadura de metal com propulsores.',['Voa','Mísseis','Bombas','Desvio']]];
+export function abre(){if(RO.aberto||RO.sai||RE.ok||H.tunel||H.cam||!RO.L.length||RO.i===3&&H.est!=='chao'&&H.est!=='ar')return;pend=null;aceso=RO.i;RO.aberto=1;RO.menu=tm=0;$('seg').className='';cb.add('escolhe');document.exitPointerLock?.();RO.L[4].pulso_=1.35;RO.L[3].pulso_=1.12;abreRelogio(RO.L[RO.i],cam,tela);ev('relogio');navigator.vibrate?.(12)}
+const mostra=()=>{RO.menu=1;tm=0;mw=tela().w;marca();$('rodaF').className='on';cb.add('armar');ev('passa')};
+export function fecha(f){if(!RO.aberto&&!RE.ok)return;RO.aberto=RO.menu=0;$('rodaF').className='';cb.remove('escolhe','armar');if(typeof f==='function')fechaRelogio(f);else largaRelogio()}
+const marca=()=>{BTS().forEach((b,i)=>{b.classList.toggle('uso',i===RO.i);b.classList.toggle('ac_',i===aceso);b.disabled=i===3&&!!ES.on;b.setAttribute('aria-pressed',i===aceso)});const[n,d,l]=FICHA[aceso],f=$('ar_f');f.style.backgroundImage=BTS()[aceso].style.backgroundImage;f.classList.remove('nv');void f.offsetWidth;f.classList.add('nv');$('ar_n').textContent=n;$('ar_d').textContent=d;$('ar_l').innerHTML=l.map(x=>`<li>${x}</li>`).join('');const v=$('ar_v');v.disabled=aceso===RO.i;v.textContent=aceso===RO.i?'Em uso':'Vestir'};
+const poeNo=i=>{if(i===aceso||BTS()[i]?.disabled!==false)return;aceso=i;marca();ev('passa');navigator.vibrate?.(6)};
+const gira=d=>{const n=BTS().length;let i=aceso;do i=(i+d+n)%n;while(BTS()[i].disabled);poeNo(i)};
+// vestir: o menu some, ele toca no relógio, a câmera volta e a troca de sempre começa
+const confirma=()=>{if(!RO.menu||RO.conf||aceso===RO.i)return;RO.conf=.42;RO.vai=aceso;RO.menu=0;$('rodaF').className='';cb.remove('armar');tocaDedo();ev('tique')};
+const saiMenu=()=>{if(RO.conf)return;ev('passa');fecha(()=>0)};
 // ---- segurar: sem mexer o dedo por um instante. Se mexer, vira câmera ou direção, como sempre
-export function toca(e){if(RO.aberto)return 1;if(RO.sai)return 0;if(pend||!RO.L.length)return 0;const t=alvo(),pl=document.pointerLockElement;if(!t.ok||!pl&&(Math.abs(e.clientX-t.x)>Math.max(32,t.a*.36)||Math.abs(e.clientY-t.y)>Math.max(40,t.a*.58)))return 0;pend={id:e.pointerId,x:e.clientX,y:e.clientY,t:0,pl,e};const s=$('seg');s.style.left=(pl?t.x:e.clientX)+'px';s.style.top=(pl?t.y:e.clientY)+'px';s.className='on';return 1}
+export function toca(e){if(RO.aberto)return 1;if(RO.sai||RE.ok)return 0;if(pend||!RO.L.length)return 0;const t=alvo(),pl=document.pointerLockElement;if(!t.ok||!pl&&(Math.abs(e.clientX-t.x)>Math.max(32,t.a*.36)||Math.abs(e.clientY-t.y)>Math.max(40,t.a*.58)))return 0;pend={id:e.pointerId,x:e.clientX,y:e.clientY,t:0,pl,e};const s=$('seg');s.style.left=(pl?t.x:e.clientX)+'px';s.style.top=(pl?t.y:e.clientY)+'px';s.className='on';return 1}
 const larga=()=>{pend=null;$('seg').className=''};
-export function mexe(e){if(pend&&e.pointerId===pend.id){const m=pend.pl?Math.abs(e.movementX)+Math.abs(e.movementY)>5:Math.hypot(e.clientX-pend.x,e.clientY-pend.y)>13;if(!m)return!pend.pl;const p=pend;larga();if(!p.pl)comeca(e);return 0}if(RO.aberto){if(e.pointerId===dedo){const b=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#roda button'),i=b?+b.dataset.i:-1;if(i!==aceso){aceso=i;marca()}}return 1}return 0}
-export function solta(e){if(pend&&e.pointerId===pend.id){const p=pend;larga();return p.pl?0:p.t<.3&&p.e.pointerType==='mouse'?2:1}if(RO.aberto&&e.pointerId===dedo){dedo=null;if(aceso>=0)escolhe(aceso);return 1}return 0}
-export function passoRoupa(dt){if(pend&&(pend.t+=dt)>.42)abre(pend.id);passoSai(dt)}
-export function tecla(c){if(c==='KeyR'){RO.aberto?fecha():abre();return}if(!RO.aberto)return;if(c==='Escape')fecha();const i=['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(c);if(i>=0)escolhe(i)}
+export function mexe(e){if(pend&&e.pointerId===pend.id){const m=pend.pl?Math.abs(e.movementX)+Math.abs(e.movementY)>5:Math.hypot(e.clientX-pend.x,e.clientY-pend.y)>13;if(!m)return!pend.pl;const p=pend;larga();if(!p.pl)comeca(e);return 0}return RO.aberto?1:0}
+export function solta(e){if(pend&&e.pointerId===pend.id){const p=pend;larga();return p.pl?0:p.t<.3&&p.e.pointerType==='mouse'?2:1}return RO.aberto?1:0}
+// menu>1: imagem parada atrás do desfoque, nada é desenhado (poupa o celular); se a tela girar, desenha de novo
+export function passoRoupa(dt){if(pend&&(pend.t+=dt)>.42)abre();if(RO.aberto&&!RO.menu&&!RO.conf&&RE.k>=1&&(tm+=dt)>.35)mostra();if(RO.menu){tm+=dt;if(tela().w!==mw){mw=tela().w;tm=0}RO.menu=tm>.5?2:1}if(RO.conf>0&&(RO.conf-=dt)<=0){RO.conf=0;const i=RO.vai;fecha(()=>{if(i!==RO.i)sai(i)})}passoRelogio(dt);passoSai(dt)}
+export function tecla(c){if(c==='KeyR'||c==='Escape'&&RO.aberto){RO.aberto?saiMenu():abre();return}if(!RO.menu)return;const L={ArrowRight:1,KeyD:1,ArrowLeft:-1,KeyA:-1,ArrowDown:3,KeyS:3,ArrowUp:-3,KeyW:-3}[c];if(Math.abs(L)===1)gira(L);else if(L){if(BTS()[aceso+L])poeNo(aceso+L)}else if(c==='Enter'||c==='Space'||c==='KeyE'||c==='KeyF')confirma();else{const i=['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(c);if(i>=0)poeNo(i)}}
 
 // ---- a troca: agacha, dispara para fora da cena, veste-se longe da vista e volta pelo outro lado
 const T0=.17,T1=.46,T2=.74,T3=1.04,T4=1.55,di=new T.Vector3(),up_=new T.Vector3(0,1,0),lado=new T.Vector3(),fr=new T.Vector3(),b_=new T.Vector3();

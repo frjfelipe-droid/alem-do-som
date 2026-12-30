@@ -2,10 +2,10 @@
 const P=process.env.PARTE||'troca',ok=(n,b)=>log(b?'OK  ':'ERRO',n),st=()=>J(()=>{const{RO,H,AC,TI,HIST}=__A;return[RO.i,RO.aberto,H.est,H.p.y.toFixed(1),AC.on,TI.on,__A.he_()===RO.L[RO.i],RO.L.filter(b=>b.raiz.visible).length].join(' ')});
 await J(async()=>{await __A.herois();document.getElementById('pnoi').click();for(let i=0;i<5;i++)__A.quadro(1/30);document.getElementById('ini').style.display='none'});await g.waitForTimeout(300);await passa(20);
 log('começo',await st());
-const veste=(i)=>J(i=>{window.ROBO=1;const b=document.querySelectorAll('#roda button')[i];b.click()},i);
+const escolhe=i=>J(i=>{window.ROBO=1;document.querySelectorAll('#roda button')[i].click();document.getElementById('ar_v').click()},i),veste=async i=>{await J(()=>{document.exitPointerLock?.();dispatchEvent(new KeyboardEvent('keydown',{code:'KeyT'}))});await passa(60);await escolhe(i);await passa(30)};
 if(P==='troca'){
  if(process.env.TOQUE){const c=await g.context().newCDPSession(g),t=(type,x,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]}),p=await J(()=>{const v=__A.H.p.clone();v.y+=1;v.project(__A.cam);return[(v.x*.5+.5)*innerWidth,(.5-v.y*.5)*innerHeight]});await t('touchStart',...p);await passa(17);await t('touchEnd')}else{await J(()=>document.exitPointerLock?.());await g.keyboard.press('t')}
- await g.waitForTimeout(400);ok('a roda abre: '+await st(),(await st()).split(' ')[1]==='1');await foto('roda');await J(()=>document.querySelectorAll('#roda button')[1].click());await passa(12);await passa(50);ok('vestiu Escola: '+await st(),/^1 0 chao .* true 1$/.test(await st()));await foto('escola');
+ await g.waitForTimeout(400);await passa(50);ok('o menu de trajes abre: '+await st(),(await st()).split(' ')[1]==='1');await foto('roda');await escolhe(1);await passa(42);await passa(50);ok('vestiu Escola: '+await st(),/^1 0 chao .* true 1$/.test(await st()));await foto('escola');
  for(const[i,n]of[[2,'normal'],[3,'rubro'],[4,'tita'],[0,'traje']]){await veste(i);await passa(62);const s=await st();ok(n+': '+s,s.startsWith(i+' 0')&&/true 1$/.test(s));await foto(n)}
  await veste(3);await passa(62);await J(()=>{__A.pausa(1);document.getElementById('sai').click()});await passa(5);ok('menu mostra o Nebulon: '+await st(),(await st()).startsWith('0 0'));await J(()=>document.getElementById('ini').style.display='');await foto('menu');
  await J(()=>document.getElementById('pnoi').click());await g.waitForTimeout(300);await passa(10);ok('volta ao passeio como Rubro: '+await st(),(await st()).startsWith('3 0'));
