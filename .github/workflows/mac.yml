@@ -8,7 +8,7 @@ on:
 permissions: {contents: read}
 jobs:
   mac:
-    strategy: {fail-fast: false, matrix: {maquina: [macos-15, macos-26, macos-15-intel]}}
+    strategy: {fail-fast: false, matrix: {maquina: [macos-15, macos-15-intel]}}
     runs-on: ${{ matrix.maquina }}
     timeout-minutes: 25
     steps:
@@ -18,8 +18,8 @@ jobs:
           python3 -m venv /tmp/v && /tmp/v/bin/pip -q install ziglang pillow && export PATH=/tmp/v/bin:$PATH
           mkdir -p /tmp/n && cd /tmp/n && npm i --silent three@0.170 esbuild@0.24 @dimforge/rapier3d-compat@0.14 && cd -
           export MODS=/tmp/n/node_modules; bash amostra/montar.sh; bash amostra/dia/montar.sh
-          printf '#!/bin/bash\nshift; codesign --force --deep -s - "$@"\n' > /tmp/assina; chmod +x /tmp/assina
-          ZIG="python3 -m ziglang" ASSINA=/tmp/assina bash amostra/mac/montar.sh amostra/site /tmp/s
+          cargo install -q apple-codesign --version 0.29.0 --locked --root /tmp/rc
+          ZIG="python3 -m ziglang" ASSINA=/tmp/rc/bin/rcodesign bash amostra/mac/montar.sh amostra/site /tmp/s
       - name: Conferir e instalar
         run: |
           pkgutil --payload-files /tmp/s/NEBULON.pkg | head -5; pkgutil --expand /tmp/s/NEBULON.pkg /tmp/x; lsbom /tmp/x/jogo.pkg/Bom | head -12; lsbom /tmp/x/jogo.pkg/Bom | wc -l
@@ -29,8 +29,12 @@ jobs:
       - name: Abrir
         run: |
           open /Applications/NEBULON.app; sleep 25; pgrep -lf NEBULON.app; curl -s -o /dev/null -w "jogo %{http_code}\n" http://localhost:48713/
-          for i in 1 2 3 4 5 6; do screencapture -x /tmp/t$i.png && sips -Z 1000 -s format jpeg /tmp/t$i.png --out /tmp/t$i.jpg >/dev/null; [ $i = 3 ] && osascript -e 'tell application "System Events" to key code 36' || true; sleep 25; done; pgrep -lf NEBULON.app
-          log show --last 4m --predicate 'process == "NEBULON"' --style compact | grep -i "error\|fault\|exception" | head -20 || true; ls ~/Library/Logs/DiagnosticReports | head
+          swiftc -O amostra/mac/le.swift -o /tmp/le
+          tecla() { osascript -e "tell application \"System Events\" to key code $1" || true; }
+          foto() { screencapture -x /tmp/t$1.png; /tmp/le /tmp/t$1.png; }
+          for i in 1 2 3 4; do foto $i; sleep 12; done
+          tecla 125; tecla 36; for i in 5 6 7; do sleep 12; foto $i; done
+          pgrep -lf NEBULON.app; ps aux | grep -i "webkit.*\(GPU\|WebContent\)" | grep -v grep | awk '{print $3,$4,$11}'; ls ~/Library/Logs/DiagnosticReports | head
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: 'fotos-${{ matrix.maquina }}', path: '/tmp/t*.jpg', retention-days: 3}
+        with: {name: 'fotos-${{ matrix.maquina }}', path: '/tmp/t*.png', retention-days: 3}
