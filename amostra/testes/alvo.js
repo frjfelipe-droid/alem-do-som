@@ -1,0 +1,6 @@
+// roda a fase rápido e só fotografa quando o texto (legenda ou tarefa) bate; depois tira N fotos a cada PASSO s
+await J(()=>{window.ROBO=1;window.TOCA=1;document.getElementById('con').click()});await g.waitForFunction(()=>__A.HIST.filme,null,{timeout:60000});
+const re=process.env.ALVO,N=+process.env.N||6,PA=+process.env.PASSO||1;let n=0,ac=0;const t0=Date.now();
+while(n<N&&Date.now()-t0<62000){const o=await J(async([re,ac,PA])=>{const A=__A,H=A.H,X=A.HIST,R=new RegExp(re),q=()=>new Promise(r=>setTimeout(r,0));const tx=()=>document.getElementById('leg').textContent+'|'+document.getElementById('obj').textContent;
+ for(let v=0;v<(ac?PA*30:400);v++){if(!ac&&R.test(tx()))return[1,tx()];if(ac&&v>=PA*30)break;if(X.filme){passa(1);if(!ac&&v%8===7)X.toca();if(X.escolhe)X.escolhe(0)}else if(X.acao){X.acao.f();passa(2)}else{const al=X.alvo?.();if(/altura do celeiro/.test(tx())&&H.est==='chao'&&!ac){H.p.y+=16;H.est='ar';H.v.y=2}if(al){const dx=al.x-H.p.x,dz=al.z-H.p.z,d=Math.hypot(dx,dz),m=Math.min(d,ac?.12:6);if(d>.8){H.p.x+=dx/d*m;H.p.z+=dz/d*m;H.rumo=Math.atan2(dx,dz)}H.p.y=A.chaoEm?A.chaoEm(H.p.x,H.p.z,1e9).h:H.p.y}passa(2)}if(v%4===3)await q()}return[ac,tx()]},[re,ac,PA]);ac=o[0];if(ac){log(n++,o[1]);await foto('')}}
+log('fim',await J(()=>document.getElementById('obj').textContent+'|'+__A.HIST.fase));
