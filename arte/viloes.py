@@ -91,6 +91,67 @@ def rosto(alt=.012,mat=6,u1=62,f1=80,larg=1,sobr=.007,inc=.34,orb=.011,nariz=.01
     if borda:
         L=np.concatenate([P[-1],P[::-1,-1][1:],P[0,::-1][1:],P[1:,0][:-1]]);tubo(L[::3],.0022,mat,CB_,6)
     return cab
+# ================= máscara de aço em placas: cantos vivos, faces retas, por cima do rosto da pessoa
+# pontos em milímetros a partir da linha dos olhos (x para o lado, y para cima, z para a frente), medidos no rosto do Davi
+PM=dict(a=(0,66,152),b=(30,76,143),c=(60,60,112),d=(76,30,70),e=(0,27,162),f=(20,17,163),g=(46,29,154),h=(69,25,116),e2=(0,9,157),f2=(15,8,154),g2=(43,16,146),h2=(62,9,121),
+ p1=(12,-1,151),p4=(60,-6,122),p5=(41,-13,143),p6=(21,-10,148),n0=(0,-6,162),n1=(0,-33,178),n1s=(10,-35,170),n2=(0,-46,171),n2s=(18,-43,157),r=(52,-22,141),r2=(72,-12,100),s=(80,2,58),t=(54,-46,127),t2=(76,-40,72),
+ m0=(0,-60,169),m1=(22,-60,161),m2=(43,-54,145),m3=(66,-46,104),m4=(78,-36,62),j0=(0,-62,168),j1=(22,-62,160),j2=(43,-56,144),j3=(66,-48,103),j4=(78,-38,61),
+ k0=(0,-79,164),k1=(24,-81,160),c0=(0,-108,167),c1=(24,-110,161),c2=(40,-98,140),l=(69,-78,86),l2=(76,-66,58),u0=(0,-121,150),u1=(22,-121,144),u2=(42,-108,124))
+PM.update(a=(0,66,154),b=(31,76,145),e=(0,26,171),f=(20,17,170),g=(47,30,160),h=(71,27,120),r=(54,-22,147),r2=(75,-13,102),t=(52,-46,125),n0=(0,-6,166),n1=(0,-33,182),n1s=(9,-35,172),c0=(0,-108,172),c1=(25,-110,166),k0=(0,-80,164),k1=(25,-81,160),j2=(45,-56,146),c2=(43,-98,143),l=(73,-78,88),e2=(0,7,158),f2=(15,5,155),g2=(43,13,147),h2=(63,8,121),p1=(12,-4,151),p5=(41,-12,143),p6=(21,-10,148))
+# peças em quadros grandes; VIN: vincos que ficam vivos (o resto é chapa curva)
+GRU=dict(cima='a.b.f.e b.g.f b.c.h.g c.d.h e.f.f2.e2 f.g.g2.f2 g.h.h2.g2 h.d.s.h2 h2.s.r2.p4 e2.f2.p1.n0 n0.p1.n2s.n1s n0.n1s.n1 n1.n1s.n2s.n2',
+ face='n2.n2s.m1.m0 n2s.t.m2.m1 t.t2.m3.m2 t2.s.m4.m3 p1.p6.t.n2s p6.p5.r.t p5.p4.r2.r r.r2.t2.t r2.s.t2',
+ mand='j0.j1.k1.k0 j1.j2.c2.k1 k0.k1.c1.c0 k1.c2.c1 j2.j3.l.c2 j3.j4.l2.l c0.c1.u1.u0 c1.c2.u2.u1 c2.l.u2')
+VIN='a.e e.e2 e2.n0 n0.n1 n1.n2 n1.n1s n1s.n2s n0.n1s e.f f.g g.h h.d e2.f2 f2.g2 g2.h2 r.r2 r2.s p6.r r.t k1.c1 c1.c2 c0.c1 c2.l l.l2 j2.c2 k0.k1 k1.c2'
+def facetada(muda={},grupos=GRU,rebite=1,vao=.5,chanfro=.9,vinco=VIN,folga=.0055,esp=.0034):
+    import bpy,bmesh
+    hx=os.environ.get('BASE')=='helix';p=dict(PM);p.update(muda);ye=J[21][1]
+    def mm(v):
+        x,y,z=v
+        if hx:x*=.90;y*=(.86 if y<0 else .92);z=(z-60)*.95+45
+        return Vector((x/1000,ye+y/1000,z/1000))
+    p={k:mm(v) for k,v in p.items()};VI={frozenset(q.split('.')) for q in vinco.split()}
+    for nome,F in grupos.items():
+        bm=bmesh.new();V={}
+        def v(k,s):
+            q=p[k];c=(k,s if q.x>1e-6 else 1)
+            if c not in V:V[c]=bm.verts.new((q.x*s,q.y,q.z))
+            return V[c]
+        for s in(1,-1):
+            for f in F.split():
+                k=f.split('.')
+                try:bm.faces.new([v(q,s) for q in k])
+                except ValueError:pass
+        bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+        if sum(f.normal.dot(f.calc_center_median()-Vector(CC))*f.calc_area() for f in bm.faces)<0:bmesh.ops.reverse_faces(bm,faces=bm.faces)
+        nm={q:k[0] for k,q in V.items()};cr=bm.edges.layers.float.new('crease_edge')
+        for e in bm.edges:
+            if frozenset(nm[q] for q in e.verts) in VI:e[cr]=1.
+        me=bpy.data.meshes.new(nome);bm.to_mesh(me);bm.free();ob=bpy.data.objects.new(nome,me);bpy.context.collection.objects.link(ob);m=ob.modifiers.new('u','SUBSURF');m.levels=m.render_levels=3;m.use_limit_surface=True
+        e=ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();bm=bmesh.new();bm.from_mesh(e);bm.verts.ensure_lookup_table()
+        # nunca encosta na pele: folga constante, suavizada
+        nb=[[l.other_vert(q).index for l in q.link_edges] for q in bm.verts];D=np.zeros(len(bm.verts));Nn=[]
+        for q in bm.verts:
+            co,n,_,_=CT.find_nearest(q.co);u=(q.co-Vector(CC)).normalized();n=n if n.dot(u)>0 else u;a=(q.co-co).dot(n);h_=CT.ray_cast(q.co+u*.05,-u,.05);D[q.index]=max(0,folga-a if abs(a)<.03 else 0,(folga+.05-h_[3]) if h_[0] is not None else 0);Nn.append(u)
+        for _ in range(10):D=np.maximum(D,np.array([.94*np.mean(D[k]) for k in nb]))
+        for q in bm.verts:q.co+=Nn[q.index]*float(D[q.index])
+        a=bmesh.ops.inset_region(bm,faces=bm.faces[:],thickness=vao/1000,use_even_offset=True,use_boundary=True)['faces'];bmesh.ops.delete(bm,geom=a,context='FACES')
+        me=bpy.data.meshes.new(nome+'2');bm.to_mesh(me);bm.free();ob=bpy.data.objects.new(nome+'2',me);bpy.context.collection.objects.link(ob)
+        for f in me.polygons:f.use_smooth=True
+        m=ob.modifiers.new('s','SOLIDIFY');m.thickness=esp;m.offset=-1;m.use_even_offset=False
+        m=ob.modifiers.new('b','BEVEL');m.width=chanfro/1000;m.segments=2;m.limit_method='ANGLE';m.angle_limit=math.radians(15);m.harden_normals=True;m.material=1;me.materials.append(bpy.data.materials.new('a'));me.materials.append(bpy.data.materials.new('b'))
+        e=ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();e.calc_loop_triangles();P=[];N=[];B=[]
+        for t in e.loop_triangles:
+            b=1. if e.polygons[t.polygon_index].material_index==1 else 0.
+            for i,l in zip(t.vertices,t.loops):P.append(np.array(e.vertices[i].co));N.append(np.array(e.corner_normals[l].vector));B.append(b)
+        junta(P,N,np.arange(len(P)).reshape(-1,3),6,CB_,np.array(B),1. if nome=='mand' else .2+.25*list(grupos).index(nome))
+    if rebite:
+        for k,d in(('d',(-4,2)),('s',(-6,-6)),('c',(-8,-4))):
+            for s in(1,-1):
+                q=p[k]+Vector((d[0]/1000,d[1]/1000,.02));u=np.array([1.,.1,.55]);o=Vector(np.array(q)+u*.05);h_=None
+                T=BVHTree.FromPolygons([Vector(x) for x in np.concatenate(h.VP)],[tuple(map(int,x)) for x in np.concatenate(h.IX)]);h_=T.ray_cast(o,Vector(-nz(u)),.12)
+                if h_[0] is None:continue
+                c=np.array(h_[0]);n=np.array(h_[1]);c[0]*=s;n[0]*=s;torno([(0,.0016),(.0018,.0014),(.0028,.0002),(.0030,-.001)],c,n,6,CB_,esp=False,n=12)
 OMB=[(6,.55),(5,.25),(2,.2)]
 # ================= Véu Negro 1: capuz, faixa no rosto, cordas cruzadas
 def veu1():
@@ -109,7 +170,7 @@ def veu1():
 # ================= Véu Negro 2: máscara clara, capuz e placas
 def veu2():
     cab=capuz(1,60,.030,.046);sm=lambda A,Y,g,st:-.0050*g(Y,-.0660+13*A*A,.0022)*st(.040,.030,A)+.0065*g(A,.036,.011)*g(Y,-.041,.009)+.0030*g(Y,-.0590+13*A*A,.0040)*st(.040,.030,A)
-    rosto(.012,larg=.96,sobr=.0085,inc=.52,orb=.010,nariz=.011,maca=.008,fundo=.004,queixo=.010,fino=.30,extra=sm);gola(1,1.6)
+    facetada(dict(m1=(20,-59,161),m2=(42,-45,146),m3=(60,-27,116),m4=(70,-8,86),j1=(20,-61,160),j2=(42,-47,145),j3=(60,-29,115),j4=(70,-10,85),t=(48,-34,137),t2=(66,-16,104),s=(80,6,58),l=(68,-70,84),c0=(0,-116,160),c1=(16,-116,155),c2=(36,-98,140),u0=(0,-124,148),u1=(14,-124,143),n1=(0,-30,170),n1s=(8,-32,163),n2=(0,-42,165),g=(50,36,150),h=(70,34,114)),rebite=0);gola(1,1.6)
     for s in(1,):
         placa(tor,[(1.405,5),(1.410,40),(1.360,62),(1.270,56),(1.245,24),(1.250,5)],.022,0,ptor,bis=.004,passo=.016,graus=False,lomba=lambda x,y:.012*math.sin(pi*min(1,max(0,x))))
         for a,c in((1.232,1.160),(1.152,1.082)):placa(tor,[(a,4),(a,40),(c,38),(c,4)],.018,0,ptor,bis=.003,passo=.016,graus=False)
@@ -159,7 +220,7 @@ def brasa():
     for t,l in((.066,-.024),(.070,-.002),(.066,.020)):caixa(esfera_mao(t,l,.022),L_,A_,N_,(.0095,.018,.006),0,rig(8),bis=.003)
 # ================= magos: capuz, máscara lisa, costelas acesas, ombreiras em pontas
 def arcano():
-    cab=capuz(1,58,.040,.060);rosto(.012,larg=.93,sobr=.0095,inc=.46,orb=.014,nariz=.015,maca=.009,fundo=.010,boca=.55,queixo=.012,fino=.36,extra=lambda A,Y,g,st:.0035*g(A,0,.006)*st(.012,.075,Y));gola(1,2.0,1.37)
+    cab=capuz(1,58,.040,.060);facetada(dict(a=(0,78,160),e=(0,30,172),f=(18,16,166),n1=(0,-36,182),c0=(0,-116,168),c1=(13,-115,161),c2=(34,-100,140),k1=(16,-84,161),u0=(0,-128,150),u1=(10,-126,146),r=(54,-18,144),t=(48,-48,126)));gola(1,2.0,1.37)
     placa(tor,[(1.40,-5),(1.42,0),(1.40,5),(1.10,4),(1.05,0),(1.10,-4)],.026,4,ptor,esp=False,bis=.003,passo=.014,graus=False)
     for k in range(5):
         y=1.372-k*.052;placa(tor,[(y,6),(y-.004,30),(y+.022,66-k*4),(y+.004,68-k*4),(y-.026,32),(y-.024,6)],.019,0,ptor,bis=.004,passo=.013,graus=False);placa(tor,[(y-.024,7),(y-.026,32),(y+.002,62-k*4),(y-.008,62-k*4),(y-.036,32),(y-.034,7)],.009,3,ptor,bis=.0008,passo=.012,graus=False)
@@ -177,10 +238,7 @@ def arcano():
     placa(cox,[(.18,-34),(.14,10),(.22,50),(.58,36),(.72,4),(.58,-26)],.018,0,rig(13),bis=.004,passo=.018)
 # ================= Justiceiro: placas cinza, máscara de quinas, cabelo à mostra
 def justo():
-    fo=lambda u,f:.005*math.exp(-((math.degrees(u)+34)/18)**2);cab=Cab((4,3.4),fo)
-    def quina(A,Y,g,st):# planos duros: lâmina do nariz, faces retas, frestas de ar
-        lam=np.clip(1-A/(.010+.16*np.clip(.02-Y,0,.09)),0,1)*.010*st(.050,.020,Y);fr=-.0065*st(.0035,.0,np.abs((A-.030)-.42*(Y+.066)))*st(-.092,-.084,Y)*st(-.040,-.048,Y);fr2=-.0055*st(.0030,.0,np.abs((A-.042)-.42*(Y+.066)))*st(-.084,-.076,Y)*st(-.036,-.044,Y);return lam+fr+fr2-.004*st(.0022,.0,np.abs(Y-.030-.55*A))*st(.012,.018,A)
-    rosto(.0095,u1=46,f1=74,larg=1.0,sobr=.010,inc=.46,orb=.012,nariz=.010,maca=.007,fundo=.005,queixo=.008,fino=.10,extra=quina)
+    facetada(dict(a=(0,46,158),b=(32,52,150),c=(62,44,112),e=(0,24,164),c0=(0,-110,170),c1=(28,-112,163),k1=(28,-82,162),l=(72,-82,84)),folga=.0062)
     placa(tor,[(1.425,3),(1.435,36),(1.400,60),(1.300,66),(1.250,46),(1.228,10),(1.232,3)],.020,0,ptor,bis=.006,passo=.016,graus=False,lomba=lambda x,y:.018*math.sin(pi*min(1,max(0,x))))
     for k in range(3):placa(tor,[(1.218-.062*k,3),(1.222-.062*k,24-2*k),(1.164-.062*k,24-2*k),(1.160-.062*k,3)],.020,0,ptor,bis=.004,passo=.014,graus=False,lomba=lambda x,y:.007*math.sin(pi*min(1,max(0,x)))*math.sin(pi*min(1,max(0,y))))
     placa(tor,[(1.21,34),(1.19,62),(1.06,54),(1.03,26),(1.10,30)],.014,0,ptor,bis=.004,passo=.016,graus=False);placa(tor,[(1.42,112),(1.43,180),(1.42,248),(1.14,224),(1.10,180),(1.14,136)],.018,0,ptor,esp=False,bis=.005,passo=.02,graus=False)
@@ -218,7 +276,7 @@ def maquina():
     an=J[16]-J[15];x=nz(np.cross([0,1,0],an));z=nz(np.array([an[0],0,an[2]]));c=J[15]*[1,0,1];caixa(c+z*.062+[0,.014,0],x,z,[0,1,0],(.052,.140,.014),5,rig(15),bis=.005);caixa(c+z*.060+[0,.052,0],x,z,[0,1,0],(.050,.090,.030),6,rig(15),bis=.012,af=(.7,.7));caixa(c+z*.165+[0,.034,0],x,z,[0,1,0],(.050,.045,.020),6,[(15,.3),(16,.7)],bis=.010,af=(.8,.7))
 # ================= máscara de aço do Helixus (BASE=helix) e o homem sem rosto (BASE=capanga)
 def masc():
-    rosto(.0085,u1=234,f1=87,n=(150,92),sobr=.0085,inc=.24,orb=.0125,nariz=.0185,maca=.0075,fundo=.0085,boca=1,queixo=.0085,fino=.05,suave=(6,5),borda=0,extra=lambda A,Y,g,st:-.0022*st(.0016,.0,np.abs(A-.058-.10*Y))*st(-.085,-.06,Y)+.0022*g(A,.026,.010)*g(Y,-.056,.012))
+    facetada()
     placa(tor,[(1.455,-3.2),(1.455,3.2),(1.425,2.4),(1.22,6.5),(1.17,0),(1.22,-6.5),(1.425,-2.4)],.010,2,ptor,esp=False,bis=.003,passo=.010,graus=False);placa(tor,[(1.468,-5),(1.468,5),(1.435,3.4),(1.435,-3.4)],.017,2,ptor,esp=False,bis=.004,passo=.009,graus=False)
 def sombra():
     cab=Cab((9,8));U=np.radians(np.linspace(-82,234,60));F=np.radians(np.linspace(-87,87,40));

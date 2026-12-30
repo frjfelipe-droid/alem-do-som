@@ -183,7 +183,7 @@ rig=lambda *k:[(i,1/len(k)) for i in k]
 def grava(nome,pasta='dia/arte'):
     P=np.concatenate(VP);N=np.concatenate(VN);S=np.concatenate(VS);W=np.concatenate(VW);A=np.concatenate(VA);I=np.concatenate(IX)
     # sombra de contato: raios curtos contra as próprias peças e o corpo
-    t=BVHTree.FromPolygons([Vector(p) for p in np.concatenate([P,BP])],[tuple(map(int,f)) for f in np.concatenate([I,BI+len(P)])]);rs=np.random.RandomState(5);V=nz(rs.normal(size=(20,3)));ao=np.zeros(len(P));ch={}
+    t=BVHTree.FromPolygons([Vector(p) for p in np.concatenate([P,BP])],[tuple(map(int,f)) for f in np.concatenate([I.astype(int),BI.astype(int)+len(P)])]);rs=np.random.RandomState(5);V=nz(rs.normal(size=(20,3)));ao=np.zeros(len(P));ch={}
     for i in range(len(P)):
         k=(tuple(np.round(P[i],4)),tuple(np.round(N[i],1)))
         if k not in ch:
