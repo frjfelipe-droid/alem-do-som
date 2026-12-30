@@ -8,7 +8,8 @@ on:
 permissions: {contents: read}
 jobs:
   mac:
-    runs-on: macos-15
+    strategy: {fail-fast: false, matrix: {maquina: [macos-14, macos-26]}}
+    runs-on: ${{ matrix.maquina }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -32,4 +33,4 @@ jobs:
           log show --last 4m --predicate 'process == "NEBULON"' --style compact | grep -i "error\|fault\|exception" | head -20 || true; ls ~/Library/Logs/DiagnosticReports | head
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: fotos, path: '/tmp/t*.jpg', retention-days: 3}
+        with: {name: 'fotos-${{ matrix.maquina }}', path: '/tmp/t*.jpg', retention-days: 3}
