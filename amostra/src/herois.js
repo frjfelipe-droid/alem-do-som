@@ -13,7 +13,7 @@ import {usaLugar} from '../dia/src/lugar.js';
 import {RO,veste,preparaRoupas,toca,mexe,solta,passoRoupa,tecla,fecha,abre} from '../dia/src/roupa.js';
 import {AC,ligaAcro,passoAcro,antesPose,poseAcro,cameraAcro,montaTeia} from '../dia/src/acrobata.js';
 import {TI,montaTita,ligaTita,passoTita,poseTita,quadroTita} from '../dia/src/tita.js';
-import {montaFumo,passoFumo} from '../dia/src/fumo.js';
+import {montaFumo} from '../dia/src/fumo.js';
 import {suja} from '../dia/src/corpo.js';
 export {AC,TI,RO,toca,mexe,solta,tecla,passoTita,passoAcro};
 export const HR={pronto:0};let O,pr=null;const cb=document.body.classList,v=new T.Vector3(),guardada=()=>{try{return cl(+localStorage['nebulon-roupa']||0,0,4)}catch{return 0}};
@@ -35,5 +35,5 @@ export function saiLivre(){HR.livre=HR.volta=0;if(!HR.pronto)return;fecha();RO.s
 // ---- ganchos do quadro do jogo
 export function antesHerois(dt0){if(!HR.pronto)return;passoRoupa(dt0);if(TI.on)E.golpe=0;if(HR.volta>0&&(HR.volta-=dt0)<=0&&HR.livre&&!HIST.on&&RO.i<3)comecaLivre()}
 export function corpoHerois(he,dt){if(!HR.pronto)return;if(AC.on)poseAcro(he,dt);else if(TI.on)poseTita(he,dt);if(RO.sai&&he===RO.L[RO.i]){he.raiz.position.add(RO.desl);he.raiz.visible=!RO.fora;he.raiz.updateMatrixWorld(true)}}
-export function fimHerois(he,dt,cam){if(!HR.pronto)return;he.glb?.();if(!LUG.n)quadroTita(dt,cam,he);passoFumo(dt,cam,H.p)}
+export function fimHerois(he,dt,cam){if(!HR.pronto)return;he.glb?.();if(!LUG.n)quadroTita(dt,cam,he);0}
 export {antesPose,cameraAcro,suja,abre as abreRoupas};
