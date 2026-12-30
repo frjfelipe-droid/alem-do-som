@@ -66,6 +66,8 @@ export const som={
  galinha(){if(c)toca('gali',.4)},late(n=2){if(c)for(let i=0;i<n;i++)toca('cao',.5,1,i*.36)||nota(420,.16,.13,'sawtooth',190,i*.32)},boi(){if(c)toca('vaca',.35)},
  rega(){if(c)toca('rega',.35)||sopro(3600,.5,.09,.5,'highpass',2600)},colhe(){if(c)toca('folha',.45,1.1)||sopro(1700,1,.16,.10,'bandpass',700)},motor(){if(!c)return;this.mo=c.currentTime+.8;const n=c.currentTime;if(!(this.pa>n-20))toca('partida',.4);this.pa=n},
  buzina(){if(!c)return;nota(370,.10,.60,'sawtooth',366);nota(466,.10,.60,'sawtooth',461)},
+ // palmas da plateia: estalos curtos, cada um com o seu tom
+ palma(g){if(!c)return;for(let i=0;i<4;i++){const s=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain(),n=c.currentTime+R()*.07;s.buffer=ru;b.type='bandpass';b.frequency.value=900+R()*1500;b.Q.value=1.1;a.gain.setValueAtTime(.0005,n);a.gain.exponentialRampToValueAtTime(Math.max(.0007,g*(.05+R()*.10)),n+.002);a.gain.exponentialRampToValueAtTime(.0005,n+.035+R()*.03);s.connect(b).connect(a).connect(saida(1));s.start(n,R()*1.8);s.stop(n+.08)}},
  canta(f,g){if(!c)return;povoA=Math.min(1,povoA+.12);nota(f,g*.55,.5,'triangle',f*1.01);nota(f*2,g*.18,.4,'sine',f*2)},
  coracao(g){if(c)toca('cor',.75*g,1)||nota(62,.6*g,.14,'sine',44)},sussurro(g){if(c)sopro(1500,1.6,.16*g,.55,'bandpass',2300)},
  // aviso curto do rádio, toque nos botões e objetivo novo
