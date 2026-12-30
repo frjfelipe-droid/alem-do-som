@@ -30,7 +30,7 @@ const some_=()=>{for(const n in AT)if(AT[n]!==he)AT[n].raiz.visible=false};
 // ---- período livre: chamados um a um; ir até a amiga segue a história a qualquer hora
 async function livre(L,quem,onde,nome){let n=0,fim=0;const S0={};cada(()=>{const p=!HIST.filme&&!H.leva&&longe(onde)<3&&H.p.y<2.4;if(p){if(!HIST.acao)HIST.acao={tx:'Seguir a história',his:1,f:()=>{HIST.acao=null;fim=1;if(S0.S)S0.S.para=1}}}else if(HIST.acao?.his)HIST.acao=null});
  radio(nome,'O dia é seu. Quando quiser seguir a história, venha até mim.',6);const espero=async s=>{const t=tempo+s;await ate(()=>fim||tempo>=t)};await espero(3.5);
- for(const f of L){if(fim)break;const S=S0.S=sessao();try{await f(S);n++;D.n++;salva();som.aprende?.();meta(`Pessoas ajudadas hoje: ${n} de ${L.length}. Volte à ${nome} para seguir a história`,()=>onde);await espero(n<L.length?6:.1)}catch(e){if(!(e instanceof Basta))throw e}HIST.acao=null;if(!fim)limpaMeio()}
+ for(const f of L){if(fim)break;const S=S0.S=sessao();try{await f(S);n++;D.n++;salva();som.aprende?.();meta(`Pessoas ajudadas hoje: ${n} de ${L.length}. Volte à ${nome} para seguir a história`,()=>onde);await espero(n<L.length?6:.1)}catch(e){if(!(e instanceof Basta)){if(e.parou)throw e;console.error(e);HIST.anota?.(e);if(HIST.filme)jogo()}}HIST.acao=null;if(!fim)limpaMeio()}
  S0.S=null;if(!fim){meta(`Você ajudou todos hoje! Volte à ${nome} para seguir a história`,()=>onde);await ate(()=>fim)}HIST.acao=null;meta('');limpaAjuda();return n}
 const limpaMeio=()=>{PD.aoPulsar=null};
 const lado=(d,s)=>{const c=HIST.P.c;return V(c.x+d*s,.16,c.z+7)};
