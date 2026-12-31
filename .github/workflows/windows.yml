@@ -45,6 +45,7 @@ jobs:
           $p = Start-Process $x '--depura' -PassThru; Start-Sleep 12; $p.Refresh(); Confere 'aberto' (-not $p.HasExited)
           Confere 'janela propria com o nome do jogo' ($p.MainWindowTitle -eq 'NEBULON')
           Confere 'nenhum navegador aberto' (-not (Get-Process msedge,chrome -ErrorAction SilentlyContinue | Where-Object MainWindowTitle))
+          Get-Content "$env:LOCALAPPDATA\NEBULON\registro.txt"; (Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count; curl.exe -s --max-time 5 http://127.0.0.1:9333/json | Select-Object -First 12
           curl.exe -s -o NUL -w "pagina %{http_code}`n" http://localhost:48713/; curl.exe -s -o NUL -w "outro nome %{http_code}`n" http://127.0.0.1:48713/; curl.exe -s -o NUL -w "nao existe %{http_code}`n" http://localhost:48713/nada
           node amostra/windows/teste.mjs; if ($LASTEXITCODE) { $r = 1 }
           $p.Refresh(); $null = $p.CloseMainWindow(); Confere 'fechou' ($p.WaitForExit(25000))

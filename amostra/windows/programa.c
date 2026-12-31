@@ -78,6 +78,8 @@ static int serve(int de) {
 }
 static int depura; static wchar_t casa[4096], dados[4096];
 static void diz(const wchar_t *t) { MessageBoxW(0, t, L"NEBULON", MB_OK | MB_ICONINFORMATION); }
+// só no teste: conta em registro.txt em que ponto a janela parou
+static void reg(const char *t, HRESULT h) { if (!depura) return; wchar_t p[4200]; swprintf(p, 4200, L"%ls\\registro.txt", dados); HANDLE f = CreateFileW(p, FILE_APPEND_DATA, 3, 0, OPEN_ALWAYS, 0, 0); char b[200]; DWORD k; int n = snprintf(b, sizeof b, "%s 0x%08lx erro %lu\r\n", t, (unsigned long)h, GetLastError()); if (f != INVALID_HANDLE_VALUE) { WriteFile(f, b, n, &k, 0); CloseHandle(f); } }
 static int existe(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES; }
 static int pastas(void) {
   wchar_t *l = 0; if (SHGetKnownFolderPath(&FOLDERID_LocalAppData, 0, 0, &l)) return 0; wchar_t p[4096];
@@ -133,11 +135,11 @@ static HWND avisoInstala(void) {
 // ---------- a janela do jogo
 static HWND J; static ICoreWebView2Controller *ctl; static ICoreWebView2 *wv; static int falhou, cheia; static WINDOWPLACEMENT antes_ = {sizeof antes_}; static wchar_t url[80];
 // todo aviso do WebView2 tem a mesma forma: quem fala e o que aconteceu
-typedef struct Ouve { const void *const *v; HRESULT (*f)(void *, void *); } Ouve;
-static HRESULT STDMETHODCALLTYPE oQ(Ouve *o, REFIID r, void **p) { *p = o; return S_OK; } static ULONG STDMETHODCALLTYPE oR(Ouve *o) { return 1; }
+typedef struct Ouve { const void *const *v; HRESULT (*f)(void *, void *); const IID *q; } Ouve;
+static HRESULT STDMETHODCALLTYPE oQ(Ouve *o, REFIID r, void **p) { if (IsEqualIID(r, &IID_IUnknown) || IsEqualIID(r, o->q)) { *p = o; return S_OK; } *p = 0; return E_NOINTERFACE; } static ULONG STDMETHODCALLTYPE oR(Ouve *o) { return 1; }
 static HRESULT STDMETHODCALLTYPE oI(Ouve *o, void *a, void *b) { return o->f(a, b); }
 static const void *const OV[] = {oQ, oR, oR, oI};
-#define OUVE(n) static HRESULT n##_(void *, void *); static Ouve n = {OV, n##_}; static HRESULT n##_(void *a, void *b)
+#define OUVE(n, q) static HRESULT n##_(void *, void *); static Ouve n = {OV, n##_, &IID_ICoreWebView2##q}; static HRESULT n##_(void *a, void *b)
 static void ajusta(void) { if (ctl) { RECT r; GetClientRect(J, &r); ctl->lpVtbl->put_Bounds(ctl, r); } }
 static void telaCheia(int on) {
   if (on == cheia) return; cheia = on; DWORD s = GetWindowLongW(J, GWL_STYLE);
@@ -145,16 +147,16 @@ static void telaCheia(int on) {
     SetWindowPos(J, HWND_TOP, m.rcMonitor.left, m.rcMonitor.top, m.rcMonitor.right - m.rcMonitor.left, m.rcMonitor.bottom - m.rcMonitor.top, SWP_NOOWNERZORDER | SWP_FRAMECHANGED); }
   else { SetWindowLongW(J, GWL_STYLE, s | WS_OVERLAPPEDWINDOW); SetWindowPlacement(J, &antes_); SetWindowPos(J, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED); }
 }
-OUVE(naCheia) { BOOL v = 0; wv->lpVtbl->get_ContainsFullScreenElement(wv, &v); telaCheia(!!v); return S_OK; }
-OUVE(naSaida) { PostMessageW(J, WM_CLOSE, 0, 0); return S_OK; }
+OUVE(naCheia, ContainsFullScreenElementChangedEventHandler) { BOOL v = 0; wv->lpVtbl->get_ContainsFullScreenElement(wv, &v); telaCheia(!!v); return S_OK; }
+OUVE(naSaida, WindowCloseRequestedEventHandler) { PostMessageW(J, WM_CLOSE, 0, 0); return S_OK; }
 // link para fora do jogo abre no navegador; dentro da janela só entra o próprio jogo
 static int nossa(const wchar_t *u) { return !wcsncmp(u, url, wcslen(url)) || !wcsncmp(u, L"about:", 6) || !wcsncmp(u, L"blob:", 5); }
-OUVE(naOutra) { ICoreWebView2NewWindowRequestedEventArgs *e = b; LPWSTR u = 0; e->lpVtbl->put_Handled(e, TRUE); if (!e->lpVtbl->get_Uri(e, &u) && u) { if (!wcsncmp(u, L"https://", 8)) ShellExecuteW(0, L"open", u, 0, 0, SW_SHOW); CoTaskMemFree(u); } return S_OK; }
-OUVE(naIda) { ICoreWebView2NavigationStartingEventArgs *e = b; LPWSTR u = 0; if (!e->lpVtbl->get_Uri(e, &u) && u) { if (!nossa(u)) e->lpVtbl->put_Cancel(e, TRUE); CoTaskMemFree(u); } return S_OK; }
-OUVE(naQueda) { ICoreWebView2ProcessFailedEventArgs *e = b; COREWEBVIEW2_PROCESS_FAILED_KIND k = 0; e->lpVtbl->get_ProcessFailedKind(e, &k);
+OUVE(naOutra, NewWindowRequestedEventHandler) { ICoreWebView2NewWindowRequestedEventArgs *e = b; LPWSTR u = 0; e->lpVtbl->put_Handled(e, TRUE); if (!e->lpVtbl->get_Uri(e, &u) && u) { if (!wcsncmp(u, L"https://", 8)) ShellExecuteW(0, L"open", u, 0, 0, SW_SHOW); CoTaskMemFree(u); } return S_OK; }
+OUVE(naIda, NavigationStartingEventHandler) { ICoreWebView2NavigationStartingEventArgs *e = b; LPWSTR u = 0; if (!e->lpVtbl->get_Uri(e, &u) && u) { if (!nossa(u)) e->lpVtbl->put_Cancel(e, TRUE); CoTaskMemFree(u); } return S_OK; }
+OUVE(naQueda, ProcessFailedEventHandler) { ICoreWebView2ProcessFailedEventArgs *e = b; COREWEBVIEW2_PROCESS_FAILED_KIND k = 0; e->lpVtbl->get_ProcessFailedKind(e, &k); reg("queda", k);
   if (k == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED) { diz(L"O jogo parou de repente. Abra o NEBULON de novo: o seu progresso está guardado."); PostMessageW(J, WM_CLOSE, 0, 0); }
   else if (k == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED && wv) wv->lpVtbl->Reload(wv); return S_OK; }
-OUVE(naJanela) {
+OUVE(naJanela, CreateCoreWebView2ControllerCompletedHandler) { reg("janela", (HRESULT)(LONG_PTR)a);
   if (FAILED((HRESULT)(LONG_PTR)a) || !b) { falhou = 1; PostMessageW(J, WM_APP, 0, 0); return S_OK; }
   ctl = b; ctl->lpVtbl->AddRef(ctl); if (ctl->lpVtbl->get_CoreWebView2(ctl, &wv) || !wv) { falhou = 1; PostMessageW(J, WM_APP, 0, 0); return S_OK; }
   ICoreWebView2Controller2 *c2 = 0; if (!ctl->lpVtbl->QueryInterface(ctl, &IID_ICoreWebView2Controller2, (void **)&c2)) { COREWEBVIEW2_COLOR p = {255, 0, 0, 0}; c2->lpVtbl->put_DefaultBackgroundColor(c2, p); c2->lpVtbl->Release(c2); }
@@ -163,7 +165,7 @@ OUVE(naJanela) {
   EventRegistrationToken t; wv->lpVtbl->add_ContainsFullScreenElementChanged(wv, (void *)&naCheia, &t); wv->lpVtbl->add_WindowCloseRequested(wv, (void *)&naSaida, &t); wv->lpVtbl->add_NewWindowRequested(wv, (void *)&naOutra, &t); wv->lpVtbl->add_NavigationStarting(wv, (void *)&naIda, &t); wv->lpVtbl->add_ProcessFailed(wv, (void *)&naQueda, &t);
   ajusta(); wv->lpVtbl->Navigate(wv, url); ctl->lpVtbl->MoveFocus(ctl, COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC); return S_OK;
 }
-OUVE(noMotor) { ICoreWebView2Environment *e = b; if (FAILED((HRESULT)(LONG_PTR)a) || !e || e->lpVtbl->CreateCoreWebView2Controller(e, J, (void *)&naJanela)) { falhou = 1; PostMessageW(J, WM_APP, 0, 0); } return S_OK; }
+OUVE(noMotor, CreateCoreWebView2EnvironmentCompletedHandler) { reg("motor", (HRESULT)(LONG_PTR)a); ICoreWebView2Environment *e = b; if (FAILED((HRESULT)(LONG_PTR)a) || !e || e->lpVtbl->CreateCoreWebView2Controller(e, J, (void *)&naJanela)) { falhou = 1; PostMessageW(J, WM_APP, 0, 0); } return S_OK; }
 static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
   switch (m) {
     case WM_SIZE: if (ctl) ctl->lpVtbl->put_IsVisible(ctl, w != SIZE_MINIMIZED); ajusta(); return 0;
@@ -195,7 +197,7 @@ static int jogo(int p) {
   SetEnvironmentVariableW(L"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", depura ? L"--force_high_performance_gpu --autoplay-policy=no-user-gesture-required --remote-debugging-port=9333 --use-angle=swiftshader --enable-unsafe-swiftshader" : L"--force_high_performance_gpu --autoplay-policy=no-user-gesture-required");
   HINSTANCE i = GetModuleHandleW(0); WNDCLASSEXW c = {sizeof c}; c.lpfnWndProc = proc; c.hInstance = i; c.hIcon = c.hIconSm = LoadIconW(i, MAKEINTRESOURCEW(1)); c.hCursor = LoadCursorW(0, (LPCWSTR)IDC_ARROW); c.hbrBackground = GetStockObject(BLACK_BRUSH); c.lpszClassName = L"NEBULON_janela"; RegisterClassExW(&c);
   J = CreateWindowExW(0, L"NEBULON_janela", L"NEBULON", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, 1280, 760, 0, 0, i, 0); if (!J) return 0; BOOL sim = TRUE; DwmSetWindowAttribute(J, 20, &sim, sizeof sim); ShowWindow(J, SW_SHOWMAXIMIZED); UpdateWindow(J);
-  if (FAILED(cria(0, d, 0, &noMotor))) { DestroyWindow(J); falhou = 1; }
+  HRESULT r = cria(0, d, 0, &noMotor); reg("inicio", r); if (FAILED(r)) { DestroyWindow(J); falhou = 1; }
   MSG g; while (GetMessageW(&g, 0, 0, 0) > 0) { TranslateMessage(&g); DispatchMessageW(&g); } return !falhou;
 }
 
