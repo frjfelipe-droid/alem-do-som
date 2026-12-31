@@ -1,0 +1,17 @@
+// capa do menu: pano solto sem gravidade, em câmera lenta. As dobras nascem nos ombros, descem e abrem até a barra
+import {T,U,liga} from './base.js';
+const C=45,L=52,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),a=V(),b=V(),e=V(),up=V(),dx=V(),tr=V(),d=V(),n=V(),c=V(),p=V(),pe=V();let geo,o=null;const SOL={value:V(0,0,1)};
+export function capaMenu(){if(o)return o;geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(C*L*3),3));geo.setAttribute('normal',new T.BufferAttribute(new Float32Array(C*L*3),3));const uv=[],I=[];for(let j=0;j<L;j++)for(let i=0;i<C;i++){uv.push(i/(C-1),j/(L-1));if(i<C-1&&j<L-1){const k=j*C+i;I.push(k,k+C,k+1,k+1,k+C,k+C+1)}}geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(I);
+ o=new T.Mesh(geo,liga(new T.MeshStandardMaterial({side:T.DoubleSide}),{k:'capaM',u:{uSoM:SOL},vp:'varying vec2 vQ;',v:'vQ=uv;',fp:'varying vec2 vQ;uniform vec3 uSoM;',
+  cor:'{vec2 t=vQ*vec2(420.,560.);float px=max(fwidth(t.x),fwidth(t.y)),tr=mix(.5,.5+.25*sin(t.x*3.14)+.25*sin(t.y*3.14),1.-smoothstep(.3,.9,px));float bd=min(min(vQ.x,1.-vQ.x)*1.0,(1.-vQ.y)*1.35);diffuseColor.rgb=mix(vec3(.006,.011,.022),vec3(.014,.026,.050),tr*.6+.4*rn(vQ*9.));if(!gl_FrontFacing)diffuseColor.rgb*=vec3(1.4,2.2,3.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.16,.28),smoothstep(.030,.026,bd)*smoothstep(.014,.018,bd));}',
+  rug:'float roughnessFactor=.50;',
+  // contra o sol o pano fino deixa passar um pouco de luz e a beirada acende
+  fim:'{vec3 N=normalize((vec4(normal,0.)*viewMatrix).xyz),W=normalize(cameraPosition-vWP);float at=clamp(-dot(N,uSoM),0.,1.),co=clamp(-dot(W,uSoM),0.,1.);outgoingLight+=vec3(.007,.013,.024)*at*at*(.3+.7*co);float r=1.-clamp(abs(dot(N,W)),0.,1.);r*=r;outgoingLight+=vec3(1.,.86,.66)*r*r*co*.42;}'}));
+ o.name='capaM';o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;return o}
+export function passoCapaMenu(he,t,sol){SOL.value.copy(sol);if(o.parent!==he.raiz)he.raiz.add(o);he.raiz.updateMatrixWorld(true);const B=he.B;a.setFromMatrixPosition(B[6].matrixWorld);b.setFromMatrixPosition(B[10].matrixWorld);pe.setFromMatrixPosition(B[0].matrixWorld);e.addVectors(a,b).multiplyScalar(.5);up.copy(e).sub(pe).normalize();dx.copy(b).sub(a).normalize();tr.crossVectors(up,dx).normalize();d.set(0,0,1).transformDirection(he.corpo.matrixWorld);if(tr.dot(d)>0)tr.negate();
+ const P=geo.attributes.position.array,la=a.distanceTo(b)*.52,ds=1.42/(L-1),S=Math.sin;c.copy(e).addScaledVector(up,.045).addScaledVector(tr,.105);
+ for(let j=0;j<L;j++){const f=j/(L-1),g=.16+.92*f+.17*S(t*.42-f*2.7)*f+.05*S(t*.9-f*6.)*f,q=.42*f*f+.24*S(t*.33-f*2.4)*f+.10*S(t*.71-f*5.)*f;d.copy(up).multiplyScalar(-Math.cos(g)).addScaledVector(tr,S(g)).addScaledVector(dx,q).normalize();if(j)c.addScaledVector(d,ds);n.crossVectors(dx,d).normalize();if(n.dot(tr)<0)n.negate();
+  const w=la+.44*Math.pow(f,.8),A=.007+.060*f;
+  for(let i=0;i<C;i++){const s=i/(C-1)*2-1,on=(.050+.040*s*S(t*.29))*f*S(f*7.5-t*.85+s*1.4),do_=S(s*8.2+.9+f*.8+S(t*.27)*.5)*.62+S(s*15.3-t*.31+f*2.2)*.26+S(s*3.1+t*.38-f*1.7)*.45,ab=1-.10*s*s*(1-f);p.copy(c).addScaledVector(dx,s*w*ab+do_*.012*f).addScaledVector(n,do_*A+on*(1+.5*s)-(.115*(1-f)**3+.05*f*S(t*.36+s))*s*s).addScaledVector(up,-(.03*s*s*(1-f))+f*f*(.085*S(s*2.6+t*.5)+.035*S(s*7.1-t*.37)));const k=(j*C+i)*3;P[k]=p.x;P[k+1]=p.y;P[k+2]=p.z}}
+ geo.attributes.position.needsUpdate=true;geo.computeVertexNormals();o.matrix.copy(he.raiz.matrixWorld).invert();o.updateMatrixWorld(true)}
+export const tiraCapaMenu=()=>{o?.removeFromParent()};
