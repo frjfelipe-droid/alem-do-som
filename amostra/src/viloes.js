@@ -13,6 +13,8 @@ const CO={
  veu1:{p:[[.034,.031,.034],[.030,.027,.028],[.30,.022,.020],0,[.17,.115,.052],[.022,.019,.018],[.6,.6,.6]],k:[.35,2.1,3.0],tp:0,cab:1,met:.35},
  veu2:{p:[[.050,.047,.045],[.026,.024,.024],[.20,.02,.02],0,[.12,.11,.10],[.034,.031,.029],[.66,.62,.56]],k:[2.8,.22,.14],tp:1,met:.25},
  rubra:{p:[[.042,.040,.044],[.022,.020,.022],[.24,.014,.016],0,[.12,.11,.10],[.026,.024,.025],[.6,.6,.6]],k:[3.6,.16,.12],tp:1,met:.45},
+ ronin:{p:[[.034,.032,.036],[.017,.018,.023],[.020,.017,.016],0,[.40,.27,.11],[.024,.019,.016],[.6,.6,.6]],k:[.4,.42,.5],tp:0,met:.9},
+ ronin2:{p:[[.046,.040,.040],[.030,.012,.012],[.060,.012,.012],0,[.30,.28,.26],[.020,.016,.015],[.6,.6,.6]],k:[.4,.42,.5],tp:0,met:.9},
  brasa:{p:[[.052,.050,.062],[.030,.070,.096],[.155,.030,.022],0,[.30,.185,.105],[.030,.028,.034],[.6,.6,.6]],k:[4.4,.72,.26],tp:0,met:.55},
  arcano:{p:[[.030,.030,.034],[.017,.016,.019],[.05,.02,.02],0,[.34,.34,.36],[.020,.019,.022],[.60,.60,.60]],k:[3.6,.30,.16],tp:2,met:.45},
  justo:{p:[[.105,.108,.116],[.020,.020,.024],[.05,.05,.055],0,[.2,.2,.22],[.032,.032,.036],[.205,.21,.225]],k:[4.2,.20,.14],tp:5,cab:1,met:.5},
@@ -93,6 +95,8 @@ const forma=(pts,e=.007)=>{const s=new T.Shape(pts.map(p=>new T.Vector2(...p)));
 const cabo=(l,r=.014)=>new T.Mesh(new T.CylinderGeometry(r,r*1.1,l,12),liga(new T.MeshStandardMaterial(),{k:'vilCabo',vp:'varying vec3 vQp;',v:'vQp=position;',fp:'varying vec3 vQp;',cor:'{float w=atan(vQp.x,vQp.z);float t=smoothstep(.2,.5,abs(fract(vQp.y*42.+w*.32)-.5));diffuseColor.rgb=mix(vec3(.012),vec3(.05,.018,.016),t);}',rug:'float roughnessFactor=.8;'}));
 const naMao=(o,b,L)=>{const g=new T.Group();for(const m of L){m.castShadow=true;g.add(m)}g.rotation.x=PI/2;const h=o.J[b],pu=o.J[b-1],d=V().subVectors(h,pu).normalize();g.position.copy(d).multiplyScalar(.075);o.B[b].add(g);return g};
 const espadaV=u=>{const lam=new T.Mesh(forma([[-.013,.08],[.013,.08],[.016,.45],[.010,.78],[-.030,.92],[-.022,.74],[-.014,.40]],.004),luzM(u,'vilL1','diffuseColor.rgb=vec3(.45,.50,.55);xE*=.30+.9*smoothstep(.004,.016,abs(p.x+.002+.02*max(0.,p.y-.6)));'));const g=new T.Mesh(new T.CylinderGeometry(.034,.034,.010,18),luzM({...u,uQ:{value:.05}}));g.position.y=.075;return[lam,g,cabo(.22)]};
+// katana: aço polido com a linha da têmpera, guarda redonda e punho trançado
+const katana=u=>{const lam=new T.Mesh(forma([[-.012,.085],[.012,.085],[.0135,.35],[.009,.62],[-.004,.84],[-.022,.90],[-.021,.80],[-.012,.60],[-.0105,.34]],.0035),liga(new T.MeshStandardMaterial({envMapIntensity:1.6}),{k:'vilKat',u,vp:'varying vec3 vQp;',v:'vQp=position;',fp:'varying vec3 vQp;uniform float uB;',cor:'{vec3 p=vQp;float b=p.x+.006*sin(p.y*95.)*.35+.024*max(0.,p.y-.45)*max(0.,p.y-.45)*3.;float h=smoothstep(-.004,-.0065,b);diffuseColor.rgb=mix(vec3(.40,.42,.45),vec3(.78,.80,.83),h)*(.9+.2*rn(p.xy*vec2(900.,30.)));}',rug:'float roughnessFactor=.17;',met:'float metalnessFactor=1.;'})),g=new T.Mesh(new T.CylinderGeometry(.036,.036,.006,24),placaSimples([.30,.20,.09],.36,.9));g.position.y=.078;return[lam,g,cabo(.24)]};
 const cutelo=u=>[new T.Mesh(forma([[-.035,-.02],[.045,-.02],[.075,.18],[.115,.44],[.075,.70],[.045,.62],[.030,.74],[-.005,.60],[-.025,.68],[-.070,.50],[-.055,.34],[-.090,.28],[-.050,.12]],.012),luzM(u,'vilL2','xE*=.35+1.1*smoothstep(.62,.05,p.y)+.8*smoothstep(.03,.09,abs(p.x-.01));'))];
 const punhal=u=>[new T.Mesh(forma([[-.016,.07],[.016,.07],[.022,.26],[.006,.52],[-.018,.36],[-.026,.30],[-.014,.24]],.005),luzM(u,'vilL2')),cabo(.16,.012)];
 const livro=u=>{const g=new T.Group(),ca=[new T.MeshStandardMaterial()];const M=liga(new T.MeshStandardMaterial(),{k:'vilLivro',u,vp:'varying vec3 vQp;',v:'vQp=position;',fp:'varying vec3 vQp;uniform vec3 uK;uniform float uQ;',cor:'{vec3 p=vQp;float r=length(p.xy);float s=smoothstep(.006,.002,abs(r-.055))+smoothstep(.005,.002,abs(p.x))*step(abs(p.y),.10)+smoothstep(.004,.001,abs(abs(p.x)-.082))+smoothstep(.004,.001,abs(abs(p.y)-.122));diffuseColor.rgb=vec3(.022,.020,.026)*(.6+.8*rn(p.xy*90.));xE+=uK*uQ*s*.6*step(.01,abs(p.z));}',rug:'float roughnessFactor=.6;'}),pg=liga(new T.MeshStandardMaterial({side:T.DoubleSide}),{k:'vilPag',u,vp:'varying vec2 vU;',v:'vU=uv;',fp:'varying vec2 vU;uniform vec3 uK;uniform float uQ;',cor:'{float l=step(.5,fract(vU.y*18.))*step(.12,vU.x)*step(vU.x,.88)*step(.35,rn(vec2(vU.x*40.,floor(vU.y*18.)*7.)));diffuseColor.rgb=vec3(.42,.40,.33);xE+=uK*uQ*(.10+l*.5);}',rug:'float roughnessFactor=.9;'});for(const s of[-1,1]){const h=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.18,.26,.026),M);m.position.x=s*.092;h.add(m);for(let k=0;k<4;k++){const a=new T.PlaneGeometry(.17,.245,8,1),P=a.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i)+.085;P.setXYZ(i,s*x,P.getY(i),.018+.05*Math.sin(x/.17*2.2)*(1-k*.2)+k*.004)}a.computeVertexNormals();h.add(new T.Mesh(a,pg))}h.rotation.y=-s*.5;g.add(h)}g.scale.setScalar(1.25);return g};
@@ -115,6 +119,7 @@ export async function veste(o,kind){const C=CO[kind],u={uK:{value:V(...C.k)},uQ:
  const pl=solta1(o,'placa',mo.g,pm);if(kind==='masc')o.masc=pl;
  if(kind==='veu1'){o.la=naMao(o,12,espadaV({...u,uK:{value:V(.10,.34,.42)}}))}
  if(kind==='veu2'||kind==='rubra'){const w={...u,uK:{value:V(.46,.07,.05)}};o.la=naMao(o,12,espadaV(w))}
+ if(kind==='ronin'||kind==='ronin2')o.la=naMao(o,12,katana(u));
  if(kind==='brasa'){o.la=naMao(o,12,cutelo(u));o.lb=naMao(o,8,cutelo(u))}
  if(kind==='arcano'){o.pun=naMao(o,12,punhal(u));o.liv=livro(u);o.raiz.add(o.liv);o.la=new T.Group();capa(o,{w:.31,c:1.20,dentro:[.10,.008,.006],luz:[0,0,0],rasgo:.13})}
  if(kind==='senti')o.la=new T.Group();
@@ -130,7 +135,7 @@ function poeMascara(o,kind){const pl=o.corpo.children.find(m=>m.name==='placa'),
  const k=o.mk=new MMC(o.raiz,{bone:o.B[4],upper,jaw,material:pl.material,pivot:[0,ye-.032,.040],matrix:mt,maxAngle:.20});Object.defineProperty(k.espaco,'visible',{get:()=>pl.visible,set(){}});
  // fala ou grita: a mandíbula da máscara e a boca da pessoa andam juntas
  const ro=o.rosto;o.rosto=function(dt){if(this.grita)this.R={...this.R,boca:Math.max(this.R?.boca||0,this.grita*.45),brava:1};k.setJawOpen((this.R?.boca||0)*1.9);k.update(dt);return ro.call(this,dt)}}
-const BASE={masc:'helix',sombra:'capanga',vazio:'capanga'};
+const BASE={ronin:'ronin',ronin2:'ronin2',masc:'helix',sombra:'capanga',vazio:'capanga'};
 export async function vilao(n,kind){if(!AT[n]){const o=await boneco(BASE[kind]||'fant');if(AT[n])return AT[n];await veste(o,kind);o.raiz.visible=false;cena.add(o.raiz);if(GENTE[kind])poeMascara(o,kind);if(CAP[kind])poeCapacete(o,kind);o.kind=kind;prepara(o);distante(o);AT[n]=Object.assign(o,{A:{parado:1},rumo:0,fala:0,g:0,R0:{},anda_:null,tr:7,ft:Math.random()*9})}return AT[n]}
 export const pinta=(o,k,p)=>{o.X_.uK.value.set(...k);if(o.capa&&p)o.capa.cD.value.set(...p)};
 export const semMascara=(o,on=1)=>{o.X_.tp.value=on?9:4;for(const m of o.ov)m.visible=!!on;o.semM=on};

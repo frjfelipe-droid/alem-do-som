@@ -365,6 +365,55 @@ def senti():
     an=J[16]-J[15];x=nz(np.cross([0,1,0],an));z=nz(np.array([an[0],0,an[2]]));c=J[15]*[1,0,1];caixa(c+z*.062+[0,.014,0],x,z,[0,1,0],(.056,.146,.016),5,rig(15),bis=.005)
     for k,(d,h_,l) in enumerate(((-.010,.070,.052),(.052,.058,.046),(.108,.046,.044))):caixa(c+z*d+[0,h_*.72,0],x,z,[0,1,0],(.056-.003*k,l*.78,h_*.62),0,rig(15),bis=.010,af=(.72,.80))
     caixa(c+z*.172+[0,.032,0],x,z,[0,1,0],(.052,.040,.024),0,[(15,.3),(16,.7)],bis=.010,af=(.8,.7))
+# ================= samurais do Véu: casaco aberto, lapelas de couro, faixa, duas espadas, braçadeira e perneira de pano
+def bainha(pt,dr,l,mat_c,troca=1):# espada na cintura: bainha para trás, punho trançado para a frente
+    d=nz(np.array(dr,float));x=nz(np.cross(d,[0,1,0]));u=np.cross(x,d);p=np.array(pt,float);cv=lambda t:p-d*l*t+u*(-.055*l*t*t);L=[cv(t) for t in np.linspace(0,1,7)]
+    tubo(L,lambda t:.0150-.003*t,5,rig(0),10);k=cv(.985);torno([(.0,-.012),(.0135,-.008),(.0142,.014)],k,-d,4,rig(0),esp=False,n=14);torno([(.0165,-.010),(.0172,0),(.0165,.012)],cv(.02),d,4,rig(0),esp=False,n=14)
+    torno([(.0,-.004),(.034,-.004),(.0385,-.002),(.0385,.002),(.034,.004),(.0,.004)],p+d*.012,d,4,rig(0),esp=False,n=20);lh=.205 if troca else .150
+    tubo([p+d*(.018+lh*t)+u*.012*t*t for t in np.linspace(0,1,6)],.0135,2 if mat_c else 1,rig(0),10)
+    for s in(1,-1):# trança em losangos
+        N=64;P=[];Q=[]
+        for i in range(N):
+            t=i/(N-1);a=s*t*2*pi*5.5;c=p+d*(.020+(lh-.006)*t)+u*.012*t*t;n=x*math.cos(a)+u*math.sin(a);P.append(c+n*.0140);Q.append(n)
+        fita(P,Q,.0036,.0022,5,rig(0),esp=False)
+    torno([(.0,-.004),(.0155,-.002),(.0160,.008),(.010,.014),(0,.015)],p+d*(.018+lh)+u*.012,d,4,rig(0),esp=False,n=14)
+def samurai_(placas):
+    pes2=lambda p:(lambda y,t,d,a:[(0,1-t-a*(1-t)),(1,a),(13,t*d),(17,t*(1-d))])(p[:,1],np.clip((.93-p[:,1])/.40,0,1)*.6,np.clip(p[:,0]/.10*.5+.5,0,1),np.clip((p[:,1]-.96)/.10,0,1))
+    ys=np.concatenate([np.linspace(1.452,1.06,12),np.linspace(1.0,.60,13)]);ab=lambda y:np.interp(y,[.60,1.0,1.2,1.38,1.452],[34,30,25,31,40])
+    G=[]
+    for y in ys:
+        t=max(0,(1.05-y)/.45);A=np.radians(np.linspace(ab(y),360-ab(y),60));G.append([[math.sin(a)*(r:=tor.r(max(y,.92),a)+.024+.080*t+.008*t*math.sin(a*8+.6)+.0025*math.sin(a*15+y*30)),y,.012+math.cos(a)*r] for a in A])
+    G=np.array(G);k=sum(ys>=1.06);grade(G[:k],1,ptor,fora=[0,1.2,.01]);grade(G[k-1:],1,pes2,fora=[0,.8,.01])
+    I=G-nz((G-[0,0,.012])*[1,0,1])*.006;n=-nz((I-[0,0,.012])*[1,0,1]);
+    for a_,b_,pw in((0,k,ptor),(k-1,len(ys),pes2)):
+        q=I[a_:b_];m,d=q.shape[:2];i=np.array([x*d+y for x in range(m-1) for y in range(d-1)]);junta(q.reshape(-1,3),n[a_:b_].reshape(-1,3),np.concatenate([np.stack([i,i+1,i+d],1),np.stack([i+1,i+d+1,i+d],1)]),1,pw,.5,semente())
+    # lapela larga de couro: contorna o pescoço e desce reta até a barra
+    for s in(1,-1):
+        P,N=[],[]
+        for y,f in zip(np.linspace(1.462,1.10,18),np.interp(np.linspace(1.462,1.10,18),[1.10,1.2,1.38,1.462],[27,27,33,47])):p,n=sup(tor,y,rd(f*s)%(2*pi),.034);P.append(p);N.append(n)
+        fita(P,N,.030,.007,5,ptor,esp=False);
+        P=[np.array([math.sin(rd(f*s))*(r:=tor.r(.98,rd(f)%(2*pi))+.034+.080*max(0,(1.05-y)/.45)),y,.012+math.cos(rd(f*s))*r]) for y,f in zip(np.linspace(1.10,.61,12),np.linspace(28,34,12))];fita(P,[nz((p-[0,0,.012])*[1,0,1]) for p in P],.028,.006,5,pes2,esp=False)
+    P,N=[],[]
+    for f in np.linspace(47,313,30):p,n=sup(tor,1.462,rd(f),.022);m_=math.sin(rd((f-47)/266*180));p=p*[1-.10*m_,1,1]+[0,.006*m_,.012*m_];P.append(p);N.append(nz(n+[0,1.1,0]))
+    fita(P,N,.024,.007,5,ptor,esp=False);print('ombro',J[6],J[10])
+    # escudo do clã: onda dentro de um aro (desenho nosso)
+    for s in(1,-1):
+        p,n=sup(tor,1.315,rd(52*s)%(2*pi),.030);torno([(.026,-.001),(.0275,.0015),(.025,.002),(.0235,-.001)],p,n,4,ptor,esp=False,n=28);x=nz(np.cross([0,1,0],n));u=np.cross(n,x)
+        for j in(-1,0,1):tubo([p+n*.0015+x*t+u*(.009*j+.0045*math.sin(t*330)) for t in np.linspace(-.019+.004*abs(j),.019-.004*abs(j),9)],.0013,4,ptor,6)
+    cinto(1.005,.044,.012,2,.022);cinto(1.005,.007,.004,4,.034);p,n=sup(tor,1.005,0,.040);torno([(0,-.010),(.013,-.006),(.016,0),(.013,.006),(0,.010)],p,n,4,rig(0),esp=False,n=16)
+    for k_ in(-1,1):tubo([p,p+[k_*.012,-.05,.012],p+[k_*.024,-.12,.008],p+[k_*.030,-.17,.0]],lambda t:.0045*(1+.8*(t>.86)),4,pperna,8,150)
+    a,na=sup(tor,1.012,rd(48),.040);bainha(a,[-.42,.34,.72],.70,1);b_,nb=sup(tor,1.030,rd(24),.052);bainha(b_,[-.62,.44,.42],.46,0,0)
+    for u in(.22,.34,.46,.58,.70,.82):anel(ant,u,.007,.017,5,7,28,.003)
+    placa(ant,[(.20,-52),(.16,0),(.20,52),(.84,44),(.90,0),(.84,-44)],.013,0,rig(7),bis=.003,passo=.015)
+    for u in(.40,.50,.60,.70,.80,.90):anel(can,u,.010,.026,2 if u in(.40,.90) else 5,14,32,.004)
+    if placas:
+        om=Esf((J[6][0]+.012,J[6][1]-.012,J[6][2]+.004),(.074,.068,.080),-12)
+        for a_,al in((20,.020),(-8,.013),(-36,.006)):placa(om,[(a_-13,-84),(a_-18,0),(a_-13,84),(a_+20,90),(min(a_+30,78),0),(a_+20,-90)],al,0,OMB if a_>0 else[(6,.8),(5,.2)],bis=.004,passo=.018)
+        cab=Cab((9,8));P,N=[],[]
+        for f in np.linspace(0,2*pi,60,endpoint=False):p,n=sup(cab,rd(48),f,.006) if 0 else sup(cab,rd(46),f,.004);P.append(p);N.append(n)
+        if 0:fita(P,N,.012,.003,2,CB_,esp=False,fecha=True)
+def ronin():samurai_(0)
+def ronin2():samurai_(1)
 if __name__=='__main__':
     for n in sys.argv[1:]:
         for l in(h.VP,h.VN,h.VS,h.VW,h.VA,h.IX):l.clear()
