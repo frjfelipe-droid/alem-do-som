@@ -23,3 +23,5 @@ h1{margin:0 -34px clamp(12px,5vh,44px);font-size:calc(var(--l)*.268);line-height
 @media (prefers-reduced-motion:reduce){.esp h1,.esp #fx nav{transition:none!important}}
 .esp #men_ button{font-size:clamp(17px,min(1.5vw,2.6vh),26px)}@media (max-height:460px) and (orientation:landscape){.esp #men_ button{font-size:16px}}
 .esp:not(.pronto):not(.porta) h1{margin-top:76vh;font-size:20px;margin-bottom:0}
+.esp .hud,.esp #jo{visibility:hidden}.esp #fx:has(nav:not([hidden]):not(#men_):not(#t_bai)){background:#03060cdb!important}.pronto.esp #fx:has(#t_bai:not([hidden])){background:none!important}
+.esp .vol:hover:after,.esp .vol:focus-visible:after,.esp #t_pas button:focus-visible:after{right:auto!important;left:50%;top:auto!important;bottom:0;margin:0 0 0 -16px!important;width:32px;height:2px;border:0!important;background:#7fc8ff}

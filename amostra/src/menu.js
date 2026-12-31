@@ -29,7 +29,7 @@ function camera(cam,dt,tela){const v=Math.min(dt,.05);if(te<FIM)te=Math.min(FIM+
  const an=mx(.80-.05*ini,Math.PI+.05*Math.sin(Math.max(0,te-FIM)*.09),k),di=mx(1.75+.06*ini,pe?12.5:9.4,suv(3.2,FIM,te))+(te>FIM?.35*(1-Math.cos((te-FIM)*.06)):0),c=Math.cos(an),s=Math.sin(an),al=mx(1.16,1.12,k),y0=H.p.y;
  cam.position.set(H.p.x+(sx*c+rx*s)*di,y0+al,H.p.z+(sz*c+rz*s)*di);cam.fov=mx(pe?46:34,pe?46:38,k);const m=Math.tan(cam.fov*Math.PI/360);
  // no fim ele fica no terço de cima, o nome no meio e as opções embaixo
- const q=mx(0,(pe?.46:.42)*m*di,k);F.set(H.p.x,y0+mx(1.34,1.02,k)-q,H.p.z);cam.up.set(0,1,0);cam.lookAt(F);cam.updateProjectionMatrix();
+ const q=mx(0,.46*m*di,k);F.set(H.p.x,y0+mx(1.34,1.02,k)-q,H.p.z);cam.up.set(0,1,0);cam.lookAt(F);cam.updateProjectionMatrix();
  if(te>FIM-2.6)mostra();
  // o sol nasce na beirada da Terra, bem atrás dele. A Terra vem inclinada para a beirada ficar na altura do peito
  const lz=mx(.55,1,suv(.2,3.2,te)),so=.012,el=mx(-.012,.030,suv(5,FIM+2,te)),dp=Math.acos(1/1.064)-.012;SO_.set(sx+rx*so,el,sz+rz*so).normalize();CM.uDi.value.copy(SO_);CM.uSo.value=mx(.35,1,suv(2,8,te));CM.uCe.value.set(sx*Math.sin(dp),-Math.cos(dp),sz*Math.sin(dp)).multiplyScalar(1.064);
