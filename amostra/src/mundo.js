@@ -1,4 +1,5 @@
 // meteoritus, meteoros, portais de matéria escura, ninjas do Véu Negro, magos e os trajes coloridos da Anna
+import {limpa as limpaBat} from './batida.js';
 import {T,U,LUG,cl,mix,suav,liga} from './base.js';
 import {H,E,CAM,chaoEm,fere} from './heroi.js';
 import {VESPAS,TIROS,TEMPO,chamaExtra,some,atira,faisca,brilha} from './vespa.js';
@@ -56,7 +57,7 @@ function passoMet(e,dt){const M=e.M;M.m.X.uB.value=e.brilho;if(e.morto){cacos(e.
 // ================= ninjas do Véu Negro
 const GRU={t:1.5};const NX={};
 const TIPO={veu:k=>['veu1','veu2','rubra'][k%3],maquina:()=>'maquina',sombra:k=>k%2?'vazio':'sombra',brasa:()=>'brasa',justo:()=>'justo',helix:()=>'masc'};
-export async function ninja(x,y,z,o={}){const kd=o.kd||W.cla||'veu',nx=o.k??((NX[kd]=(NX[kd]??-1)+1)%6),at=await vilao(`nin_${kd}${nx}`,TIPO[kd](nx));const p=V(x,y+1.02,z);poe(at,x,z,0,y);at.semPe=0;at.preso=1;at.A={guarda:1};at.R0={brava:1};at.olho=()=>d.copy(H.p).setY(H.p.y+1.4);at.tr=11;at.raiz.scale.setScalar(.97);
+export async function ninja(x,y,z,o={}){const kd=o.kd||W.cla||'veu',nx=o.k??((NX[kd]=(NX[kd]??-1)+1)%6),at=await vilao(`nin_${kd}${nx}`,TIPO[kd](nx));const p=V(x,y+1.02,z);limpaBat(at);poe(at,x,z,0,y);at.semPe=0;at.preso=1;at.A={guarda:1};at.R0={brava:1};at.olho=()=>d.copy(H.p).setY(H.p.y+1.4);at.tr=11;at.raiz.scale.setScalar(.97);
  const e=chamaExtra({tipo:'ninja',g:at.raiz,p,at,hp:8,est_:nx,r:.62,dist:R(6,10),esq:Math.random()<.5?-1:1,bt:R(1.2,3.4),peso:1.4,passo:passoN,vb:V(),nd:0,rl:0,leva(){},...o});at.raiz.visible=true;fumo(p,22);som.em(p,()=>som.vento(.7),24);return e}
 const fumo=(p,n=16)=>{for(let i=0;i<n;i++)solta(p.x+R(-.4,.4),p.y+R(-.9,.8),p.z+R(-.4,.4),R(-1.6,1.6),R(-.4,1.6),R(-1.6,1.6),R(.3,.6),.32,R(.4,.9),1.8,0)};
 const chao=(x,z,y)=>chaoEm(x,z,y).h;

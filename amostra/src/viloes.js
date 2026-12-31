@@ -4,6 +4,7 @@ import {T,U,LUG,liga,cl,mix,suav,baixa} from './base.js';
 import {boneco} from './gente.js';
 import {distante} from './vida.js';
 import {AT,cena} from './historia.js';
+import {prepara} from './batida.js';
 import {MetalMaskController as MMC} from './MetalMaskController.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI,R=(a=1,b)=>b==null?Math.random()*a:a+Math.random()*(b-a);
 const NOR='{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(xN.x)*r1+dFdy(xN.x)*r2);normal=normalize(abs(d)*normal-g);}';
@@ -112,8 +113,8 @@ export async function veste(o,kind){const C=CO[kind],u={uK:{value:V(...C.k)},uQ:
  else if(kind==='sombra'){// rosto de gente, todo preto: a luz só desenha a testa, o nariz, a boca e o queixo
   const b=breu();for(const m of o.corpo.children)if(m.isSkinnedMesh&&/^(cabeca|fios|mecha|olho|corpo)$/.test(m.name)){if(m.name==='fios'||m.name==='mecha')m.visible=false,m.material=b;else m.material=b}}
  const pl=solta1(o,'placa',mo.g,pm);if(kind==='masc')o.masc=pl;
- if(kind==='veu1'){o.la=naMao(o,12,espadaV(u))}
- if(kind==='veu2'||kind==='rubra'){const w={...u,uK:{value:V(2.6,.3,.2)}};o.la=naMao(o,12,espadaV(w))}
+ if(kind==='veu1'){o.la=naMao(o,12,espadaV({...u,uK:{value:V(.10,.34,.42)}}))}
+ if(kind==='veu2'||kind==='rubra'){const w={...u,uK:{value:V(.46,.07,.05)}};o.la=naMao(o,12,espadaV(w))}
  if(kind==='brasa'){o.la=naMao(o,12,cutelo(u));o.lb=naMao(o,8,cutelo(u))}
  if(kind==='arcano'){o.pun=naMao(o,12,punhal(u));o.liv=livro(u);o.raiz.add(o.liv);o.la=new T.Group();capa(o,{w:.31,c:1.20,dentro:[.10,.008,.006],luz:[0,0,0],rasgo:.13})}
  if(kind==='senti')o.la=new T.Group();
@@ -130,6 +131,6 @@ function poeMascara(o,kind){const pl=o.corpo.children.find(m=>m.name==='placa'),
  // fala ou grita: a mandíbula da máscara e a boca da pessoa andam juntas
  const ro=o.rosto;o.rosto=function(dt){if(this.grita)this.R={...this.R,boca:Math.max(this.R?.boca||0,this.grita*.45),brava:1};k.setJawOpen((this.R?.boca||0)*1.9);k.update(dt);return ro.call(this,dt)}}
 const BASE={masc:'helix',sombra:'capanga',vazio:'capanga'};
-export async function vilao(n,kind){if(!AT[n]){const o=await boneco(BASE[kind]||'fant');if(AT[n])return AT[n];await veste(o,kind);o.raiz.visible=false;cena.add(o.raiz);distante(o);if(GENTE[kind])poeMascara(o,kind);if(CAP[kind])poeCapacete(o,kind);AT[n]=Object.assign(o,{A:{parado:1},rumo:0,fala:0,g:0,R0:{},anda_:null,tr:7,ft:Math.random()*9})}return AT[n]}
+export async function vilao(n,kind){if(!AT[n]){const o=await boneco(BASE[kind]||'fant');if(AT[n])return AT[n];await veste(o,kind);o.raiz.visible=false;cena.add(o.raiz);if(GENTE[kind])poeMascara(o,kind);if(CAP[kind])poeCapacete(o,kind);o.kind=kind;prepara(o);distante(o);AT[n]=Object.assign(o,{A:{parado:1},rumo:0,fala:0,g:0,R0:{},anda_:null,tr:7,ft:Math.random()*9})}return AT[n]}
 export const pinta=(o,k,p)=>{o.X_.uK.value.set(...k);if(o.capa&&p)o.capa.cD.value.set(...p)};
 export const semMascara=(o,on=1)=>{o.X_.tp.value=on?9:4;for(const m of o.ov)m.visible=!!on;o.semM=on};

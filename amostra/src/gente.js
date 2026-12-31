@@ -5,7 +5,7 @@ import {T,U,cl,mix,suav,liga,pacote,GLF} from './base.js';
 export const PAI=[-1,0,1,2,3,2,5,6,7,2,9,10,11,0,13,14,15,0,17,18,19,4,4],NB=21;
 export const MOV={};
 // golpes montados à mão: cada osso no seu tempo, em quadros (quadril antes, mão e pé por último, como chicote)
-const ATO_=[.9,.6,.2,.1,-.2,.1,0,-.45,-.9,.1,0,-.45,-.9,.5,-.1,-.4,-.5,.5,-.1,-.4,-.5],ATR={};for(let i=1;i<6;i++)ATR['g'+i]=ATR['g'+i+'e']=1;for(let i=1;i<12;i++)if(i!==4&&i!==5&&i!==7)ATR['f'+i]=ATR['f'+i+'e']=1;
+const ATO_=[.9,.6,.2,.1,-.2,.1,0,-.45,-.9,.1,0,-.45,-.9,.5,-.1,-.4,-.5,.5,-.1,-.4,-.5],ATR={};for(let i=1;i<6;i++)ATR['g'+i]=ATR['g'+i+'e']=1;for(let i=1;i<12;i++)if(i!==4&&i!==5&&i!==7)ATR['f'+i]=ATR['f'+i+'e']=1;for(const k of['c1','c2','ras'])ATR[k]=ATR[k+'e']=1;
 const q0=new T.Quaternion(),q1=new T.Quaternion(),v0=new T.Vector3();
 export async function movimentos(u){const{h,b}=await pacote(u);for(const k in h.c){const c=h.c[k],q=new Int16Array(b,c.q,c.n*NB*4),f=new Float32Array(q.length);for(let i=0;i<q.length;i++)f[i]=q[i]/32767;const m=MOV[k]={n:c.n,l:c.l,v:c.v,q:f,p:new Float32Array(b,c.p,c.n*3),d:c.n*h.dt,f0:0};
   if(c.v){// fase: quadro em que a coxa esquerda está mais à frente
