@@ -1,0 +1,13 @@
+// filma cenas do jogo quadro a quadro, sem nada escrito na tela, para o trailer. Uso (por livre.cjs, prefixo = pasta/nome_):
+// ALVO="texto da legenda" ESP=segundos depois dela  DUR=segundos  FPS=24  CADA=1 (só um a cada n quadros, para escolher)  MI= missão  ANTES=arquivo que prepara, PRE=código antes, POR=código a cada quadro
+const re=process.env.ALVO,FPS=+process.env.FPS||24,CADA=+process.env.CADA||1,N=Math.round((+process.env.DUR||3)*FPS),fs_=process.getBuiltinModule('fs');
+if(typeof passa==='undefined')globalThis.passa=n=>J(n=>window.passa(n),n);// na cidade de dia (ver.cjs)
+if(process.env.ANTES)await new (Object.getPrototypeOf(async()=>{}).constructor)('J','log','passa','process','g',fs_.readFileSync(process.env.ANTES,'utf8'))(J,log,passa,process,g);
+if(process.env.PRE)await J(c=>new (Object.getPrototypeOf(async()=>{}).constructor)(c)(),process.env.PRE);
+if(re){await J(m=>{window.ROBO=1;window.SEMDIA=1;if(m!=='')window.PULO=+m;else window.SEMEXTRA=1;document.getElementById('con').click()},process.env.MI??'');await g.waitForFunction(()=>__A.HIST.filme,null,{timeout:120000,polling:200}).catch(()=>log('sem cena'));
+ const t0=Date.now();let ok=0;while(!ok&&Date.now()-t0<200000)ok=await J(async re=>{const A=__A,H=A.H,E=A.E,X=A.HIST,R=new RegExp(re),tx=()=>['quem','leg','obj','rad','che'].map(i=>document.getElementById(i).textContent).join('|');
+  for(let v=0;v<300;v++){if(R.test(tx()))return tx();zera();if(X.filme){passa(1);if(v%8===7)X.toca();if(X.escolhe)X.escolhe(0)}else if(X.acao){X.acao.f();passa(2)}else{H.vida=100;const e=A.VESPAS.filter(e=>!e.morto&&!e.semAlvo&&!e.calma).sort((a,b)=>a.p.distanceTo(H.p)-b.p.distanceTo(H.p))[0],al=X.alvo?.();if(e){if(e.p.distanceTo(H.p)>10){H.p.lerp(e.p,.6);H.est='ar'}e.hp=Math.min(e.hp,.5);E.golpe=1;passa(2);E.golpe=0;passa(4)}else{if(al){const x=al.x-H.p.x,z=al.z-H.p.z,d=Math.hypot(x,z),m=Math.min(d,6);H.p.x+=x/(d||1)*m;H.p.z+=z/(d||1)*m;H.p.y+=Math.max(-3,Math.min(3,(al.y??H.p.y)-H.p.y));A.CAM.yaw=Math.atan2(x,z)+Math.PI}passa(3)}}if(v%5===4)await new Promise(r=>setTimeout(r,0))}return 0},re);
+ log(ok?'achou '+ok:'NAO ACHOU '+await J(()=>document.getElementById('obj').textContent+'|'+document.getElementById('leg').textContent+'|'+__A.HIST.fase))}
+await J(()=>zera());if(process.env.ESP)await passa(Math.round(process.env.ESP*30));
+for(let i=0;i<N;i++){const u=await J(([i,dt,c,f])=>{if(f)new Function('i','A',f)(i,__A);if(!c){passa(1,null,dt);return 0}__A.quadro(dt);return document.getElementById('tela').toDataURL('image/jpeg',.93)},[i,1/FPS,i%CADA===0,process.env.POR||'']);if(u)fs_.writeFileSync(process.argv[3]+String(i).padStart(4,'0')+'.jpg',Buffer.from(u.split(',')[1],'base64'))}
+log('filmou',N);
