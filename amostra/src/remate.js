@@ -50,7 +50,7 @@ export function mira(o){if(!RM.on||!RM.e.at||RM.solto&&RM.t>RM.T3+.05)return;con
 const P=V(),Q=V(),F=V(),pF=V();
 function camera(cm,_,){if(!RM.on){entrega(cm);return}const{t,T1,T2,T3,T4,u,l,s,G,e}=RM,dt=TEMPO.d0||.016;rosto(F);he.B[G.o].getWorldPosition(Q);
  if(t<T2){// ao lado do punho, indo com ele até o rosto
-  const k=suav(0,T2,t);if(G.pe){a.copy(H.p).lerp(e.p,.5);a.y=H.p.y+1.12;a.lerp(F,suav(.30,.95,k));P.copy(a).addScaledVector(l,s*mix(1.75,.72,k)).addScaledVector(u,mix(-.7,-.22,k));P.y=mix(H.p.y+.75,F.y-.08,k);poeCam(cm,P,a,s*mix(.10,.03,k),mix(50,38,k));pF.copy(F);return}const r=mix(.95,.60,k);P.copy(Q).addScaledVector(l,s*r).addScaledVector(u,mix(-.34,-.10,k));P.y+=mix(.16,.02,k);a.copy(Q).addScaledVector(u,mix(.05,.10,k)).lerp(F,suav(.35,1,k)*.55);poeCam(cm,P,a,s*mix(.10,.03,k),mix(46,36,k));pF.copy(F)}
+  const k=suav(0,T2,t);if(G.pe){a.copy(H.p).lerp(e.p,.5);a.y=H.p.y+1.12;a.lerp(F,suav(.30,.95,k));P.copy(a).addScaledVector(l,s*mix(1.75,.72,k)).addScaledVector(u,mix(-.7,-.22,k));P.y=mix(H.p.y+.75,F.y-.08,k);poeCam(cm,P,a,s*mix(.10,.03,k),mix(50,38,k));pF.copy(F);return}const r=mix(1.40,.60,k);P.copy(Q).addScaledVector(l,s*r).addScaledVector(u,mix(-.34,-.10,k));P.y=Math.max(P.y+mix(.16,.02,k),H.p.y+1.15);a.copy(Q);a.y=Math.max(a.y,H.p.y+1.2);a.addScaledVector(u,mix(.05,.10,k)).lerp(F,suav(.35,1,k)*.55);poeCam(cm,P,a,s*mix(.10,.03,k),mix(46,36,k));pF.copy(F)}
  else if(t<T3+.10){// o rosto, de perto, enquanto a onda corre
   const k=suav(T2,T3,t);pF.lerp(F,.12);const w=mix(.38,.80,k),r=mix(.62,.56,k);P.copy(pF).addScaledVector(l,s*r*Math.cos(w)).addScaledVector(u,-r*Math.sin(w));P.y+=mix(.02,-.09,k);a.copy(pF).addScaledVector(u,-.05);poeCam(cm,P,a,s*mix(.03,-.05,k),mix(36,32,k))}
  else{// abre para baixo e longe: o corpo voa
