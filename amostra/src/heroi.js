@@ -94,7 +94,8 @@ function paira(dt,m,dx,dz,pu,ev){const alt=H.p.y-(H.piso||0),an=m>.12&&H.abx<=0,
  if(E.desce&&!H.leva){H.est='ar';H.t=0;H.plan=0;H.pulos=0;H.sub=0;return}
  H.tv=an?(H.tv||0)+dt:0;const vm=H.leva?9:H.nado?mix(6,12.5,suav(.2,1.6,H.tv)):H.paira?11:mix(15,36,suav(.3,2.6,H.tv)),q=CAM.pit-.15,up=Math.abs(q)<.16?0:-Math.sin(q-Math.sign(q)*.16)*1.25;a.set(0,0,0);if(an){a.set(dx,E.y>0?up*E.y:0,dz);if(a.lengthSq()>1)a.normalize();if(alt<3.2&&!E.desce&&!(q>.75))a.y=Math.max(a.y,(3.2-alt)*.25);const l=a.length();if(l>.05&&!H.paira){a.multiplyScalar(1/l);desvia(a,dt,Math.max(H.v.length(),l*vm));a.multiplyScalar(l)}}
  b.copy(a).multiplyScalar(vm);if(!an)b.y=Math.sin(t*1.75)*.20+Math.sin(t*.83+1)*.12;
- if(E.pula)b.y+=12;if(H.t<1&&alt<7)b.y=Math.max(b.y,11);else if(H.leva&&E.desce)b.y=-6.5;else if(!an&&!E.pula&&alt<1.9&&H.t>1.4&&!H.paira)b.y=-2.6;
+ if(E.pula)b.y+=12;if(H.t<1&&alt<7)b.y=Math.max(b.y,11);else if(H.leva&&E.desce)b.y=-6.5;else if(!an&&!E.pula&&alt<1.9&&H.t>1.4&&!H.paira&&!H.nado)b.y=-2.6;if(H.nado&&!E.pula&&!H.paira){// a água segura, mas o corpo pesa: solto, ele afunda devagar
+  if(!an)b.y=alt>1.3?-.95+Math.sin(t*1.2)*.12:Math.sin(t*1.2)*.08;else if(Math.abs(a.y)<.12)b.y-=.35}
  H.v.lerp(b,1-Math.exp(-(H.emp>0?.8:an?3.4:2.7)*dt));const v=Math.hypot(H.v.x,H.v.z);H.sp=H.v.length();
  if(v>9&&alt<5&&!H.leva){const X=H.v.x/v,Z=H.v.z/v,l=passaPerto(X,Z,v,alt);if(l){H.v.x+=Z*l*40*dt;H.v.z-=X*l*40*dt;H.v.y+=Math.abs(l)*8*dt}}
  if(H.paira){H.tur*=Math.exp(-6*dt);return}

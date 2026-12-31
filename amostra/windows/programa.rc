@@ -1,6 +1,7 @@
 #pragma code_page(65001)
 1 ICON "icone.ico"
 1 24 "programa.manifest"
+10 RCDATA "WebView2Loader.dll"
 1 VERSIONINFO
 FILEVERSION NUMERO
 PRODUCTVERSION NUMERO

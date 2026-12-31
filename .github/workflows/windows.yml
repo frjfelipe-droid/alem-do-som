@@ -1,4 +1,4 @@
-# monta o NEBULON.exe, abre num Windows de verdade, espera o menu, começa o jogo e confere se fecha. Roda só quando algo de amostra/windows muda ou à mão.
+# monta o NEBULON.exe, instala num Windows de verdade, abre sem internet, joga, fecha, reabre e desinstala. Roda só quando algo de amostra/windows muda ou à mão.
 name: Programa do Windows
 on:
   workflow_dispatch:
@@ -30,12 +30,27 @@ jobs:
         with: {node-version: 22}
       - uses: actions/download-artifact@v4
         with: {name: programa, path: 'jogo com espaço'}
-      - name: Abrir, jogar e fechar
+      - name: Instalar, jogar, fechar, reabrir e desinstalar
         run: |
-          $e = (Resolve-Path 'jogo com espaço/NEBULON.exe').Path; (Get-Item $e).VersionInfo | Format-List FileDescription,FileVersion
-          $p = Start-Process $e '--depura' -PassThru; Start-Sleep 8; "aberto: $(-not $p.HasExited)"
+          $e = (Resolve-Path 'jogo com espaço/NEBULON.exe').Path; (Get-Item $e).VersionInfo | Format-List FileDescription,FileVersion; $r = 0
+          function Confere($n, $v) { "$n`: $v"; if (-not $v) { $script:r = 1 } }
+          Start-Process $e '--instala-calado' -Wait
+          $x = "$env:LOCALAPPDATA\Programs\NEBULON\NEBULON.exe"; $m = [Environment]::GetFolderPath('Desktop'); $i = [Environment]::GetFolderPath('Programs'); $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NEBULON'
+          Confere 'programa instalado' ((Test-Path $x) -and (Get-Item $x).Length -eq (Get-Item $e).Length)
+          Confere 'atalho na area de trabalho' ((New-Object -ComObject WScript.Shell).CreateShortcut("$m\NEBULON.lnk").TargetPath -eq $x)
+          Confere 'atalho no menu Iniciar' (Test-Path "$i\NEBULON.lnk")
+          Confere 'na lista de aplicativos' ((Get-ItemProperty $k -ErrorAction SilentlyContinue).DisplayName -eq 'NEBULON')
+          # sem internet: o motor da janela só pode falar com o próprio computador
+          Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe" -ErrorAction SilentlyContinue | ForEach-Object { "motor: $($_.FullName)"; New-NetFirewallRule -DisplayName "corta $($_.FullName)" -Direction Outbound -Program $_.FullName -Action Block | Out-Null }
+          $p = Start-Process $x '--depura' -PassThru; Start-Sleep 12; $p.Refresh(); Confere 'aberto' (-not $p.HasExited)
+          Confere 'janela propria com o nome do jogo' ($p.MainWindowTitle -eq 'NEBULON')
+          Confere 'nenhum navegador aberto' (-not (Get-Process msedge,chrome -ErrorAction SilentlyContinue | Where-Object MainWindowTitle))
           curl.exe -s -o NUL -w "pagina %{http_code}`n" http://localhost:48713/; curl.exe -s -o NUL -w "outro nome %{http_code}`n" http://127.0.0.1:48713/; curl.exe -s -o NUL -w "nao existe %{http_code}`n" http://localhost:48713/nada
-          curl.exe -s http://localhost:48713/jogo.js -o j.js; "jogo.js igual ao tamanho: $((Get-Item j.js).Length)"
-          node amostra/windows/teste.mjs; $r = $LASTEXITCODE
-          for ($i = 0; $i -lt 25 -and -not $p.HasExited; $i++) { Start-Sleep 1 }; "fechou sozinho: $($p.HasExited)"
-          if (-not $p.HasExited) { $r = 1 }; exit $r
+          node amostra/windows/teste.mjs; if ($LASTEXITCODE) { $r = 1 }
+          $p.Refresh(); $null = $p.CloseMainWindow(); Confere 'fechou' ($p.WaitForExit(25000))
+          Start-Sleep 3; $p = Start-Process $x '--depura' -PassThru; node amostra/windows/teste.mjs volta; if ($LASTEXITCODE) { $r = 1 }
+          $p.Refresh(); $null = $p.CloseMainWindow(); Confere 'fechou de novo' ($p.WaitForExit(25000))
+          Start-Process $x '--desinstala-calado' -Wait; Start-Sleep 8
+          Confere 'desinstalou' (-not ((Test-Path $x) -or (Test-Path "$m\NEBULON.lnk") -or (Test-Path "$i\NEBULON.lnk") -or (Test-Path $k)))
+          Confere 'progresso guardado' (Test-Path "$env:LOCALAPPDATA\NEBULON\motor")
+          exit $r

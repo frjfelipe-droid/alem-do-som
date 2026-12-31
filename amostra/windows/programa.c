@@ -1,12 +1,18 @@
 // NEBULON para Windows: um arquivo só. O jogo vai colado no fim do próprio .exe e é entregue por um servidor que só este
-// computador enxerga; a janela é a do Edge (vem em todo Windows 10 e 11) ou do Chrome, sem barra de endereço e com perfil próprio.
-// zig cc -target x86_64-windows-gnu. "--so-servidor" não abre janela e "--depura" deixa o teste conversar com ela.
+// computador enxerga, numa janela própria do programa (WebView2, que já vem no Windows 10 e 11): sem navegador e sem internet.
+// Na primeira vez ele se instala: cópia em AppData, ícone na área de trabalho e no menu Iniciar, e entrada em Aplicativos para desinstalar.
+// zig cc -target x86_64-windows-gnu. "--so-servidor" não abre janela, "--depura" deixa o teste conversar com ela e
+// "--instala-calado" / "--desinstala-calado" não perguntam nada (testes).
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <windows.h>
 #include <shellapi.h>
+#define COBJMACROS
 #include <shlobj.h>
+#include <commctrl.h>
+#include <dwmapi.h>
+#include "WebView2.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -70,31 +76,145 @@ static int serve(int de) {
     closesocket(e); }
   return 0;
 }
-static int acha(const wchar_t *exe, wchar_t *b, DWORD n) {
-  wchar_t c[200]; swprintf(c, 200, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\%ls", exe); HKEY R[] = {HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
-  for (int i = 0; i < 2; i++) { DWORD t = n * 2; if (!RegGetValueW(R[i], c, 0, RRF_RT_REG_SZ, 0, b, &t) && GetFileAttributesW(b) != INVALID_FILE_ATTRIBUTES) return 1; }
-  return 0;
-}
-static int depura;
-static HANDLE janela(int p) {
-  static wchar_t nav[4096], dir[4096], cmd[16384]; if (!acha(L"msedge.exe", nav, 4096) && !acha(L"chrome.exe", nav, 4096)) return 0;
-  wchar_t *l = 0; if (SHGetKnownFolderPath(&FOLDERID_LocalAppData, 0, 0, &l)) return 0; swprintf(dir, 4096, L"%ls\\NEBULON", l); CoTaskMemFree(l); CreateDirectoryW(dir, 0);
-  swprintf(cmd, 16384, L"\"%ls\" --app=http://localhost:%d/ --user-data-dir=\"%ls\\janela\" --no-first-run --no-default-browser-check --start-maximized --disable-background-mode --force_high_performance_gpu --disable-features=Translate%ls", nav, p, dir, depura ? L" --remote-debugging-port=9333" : L"");
-  STARTUPINFOW s = {sizeof s}; PROCESS_INFORMATION i; if (!CreateProcessW(nav, cmd, 0, 0, 0, 0, 0, 0, &s, &i)) return 0; CloseHandle(i.hThread); return i.hProcess;
-}
-static BOOL CALLBACK ve(HWND h, LPARAM r) { wchar_t t[64], c[64]; if (IsWindowVisible(h) && GetWindowTextW(h, t, 64) && !wcsncmp(t, L"NEBULON", 7) && GetClassNameW(h, c, 64) && !wcsncmp(c, L"Chrome_WidgetWin", 16)) { *(int *)r = 1; return 0; } return 1; }
+static int depura; static wchar_t casa[4096], dados[4096];
 static void diz(const wchar_t *t) { MessageBoxW(0, t, L"NEBULON", MB_OK | MB_ICONINFORMATION); }
+static int existe(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES; }
+static int pastas(void) {
+  wchar_t *l = 0; if (SHGetKnownFolderPath(&FOLDERID_LocalAppData, 0, 0, &l)) return 0; wchar_t p[4096];
+  swprintf(dados, 4096, L"%ls\\NEBULON", l); CreateDirectoryW(dados, 0); swprintf(p, 4096, L"%ls\\Programs", l); CreateDirectoryW(p, 0);
+  swprintf(casa, 4096, L"%ls\\NEBULON", p); CoTaskMemFree(l); return 1;
+}
+
+// ---------- instalar e desinstalar
+#define CHAVE L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NEBULON"
+static int atalho(const GUID *onde, const wchar_t *exe, int tira) {
+  wchar_t *d = 0, p[4096]; if (SHGetKnownFolderPath(onde, 0, 0, &d)) return 0; swprintf(p, 4096, L"%ls\\NEBULON.lnk", d); CoTaskMemFree(d); if (tira) return DeleteFileW(p);
+  IShellLinkW *s = 0; IPersistFile *f = 0; int ok = 0; if (CoCreateInstance(&CLSID_ShellLink, 0, CLSCTX_INPROC_SERVER, &IID_IShellLinkW, (void **)&s)) return 0;
+  s->lpVtbl->SetPath(s, exe); s->lpVtbl->SetWorkingDirectory(s, casa); s->lpVtbl->SetDescription(s, L"NEBULON"); s->lpVtbl->SetIconLocation(s, exe, 0);
+  if (!s->lpVtbl->QueryInterface(s, &IID_IPersistFile, (void **)&f)) { ok = !f->lpVtbl->Save(f, p, TRUE); f->lpVtbl->Release(f); }
+  s->lpVtbl->Release(s); return ok;
+}
+static void anota(HKEY k, const wchar_t *n, const wchar_t *v) { RegSetValueExW(k, n, 0, REG_SZ, (const BYTE *)v, (DWORD)(wcslen(v) + 1) * 2); }
+static HWND barra; static DWORD CALLBACK anda(LARGE_INTEGER t, LARGE_INTEGER f, LARGE_INTEGER a, LARGE_INTEGER b, DWORD c, DWORD d, HANDLE e, HANDLE g, LPVOID h) {
+  if (barra && t.QuadPart) SendMessageW(barra, WM_USER + 2, (WPARAM)(f.QuadPart * 100 / t.QuadPart), 0); MSG m; while (PeekMessageW(&m, 0, 0, 0, PM_REMOVE)) { TranslateMessage(&m); DispatchMessageW(&m); } return PROGRESS_CONTINUE; }
+static int instala(wchar_t *exe) {
+  CreateDirectoryW(casa, 0); swprintf(exe, 4096, L"%ls\\NEBULON.exe", casa); wchar_t novo[4200]; swprintf(novo, 4200, L"%ls.novo", exe);
+  // copia com outro nome e só depois troca: se faltar espaço no meio, o jogo que já estava instalado continua inteiro
+  if (!CopyFileExW(eu, novo, anda, 0, 0, 0)) { DeleteFileW(novo); return 0; }
+  int ok = 0; for (int i = 0; i < 20 && !ok; i++) { ok = MoveFileExW(novo, exe, MOVEFILE_REPLACE_EXISTING); if (!ok) Sleep(250); } if (!ok) { DeleteFileW(novo); return 0; }
+  wchar_t z[4300]; swprintf(z, 4300, L"%ls:Zone.Identifier", exe); DeleteFileW(z);
+  atalho(&FOLDERID_Desktop, exe, 0); atalho(&FOLDERID_Programs, exe, 0);
+  HKEY k; if (!RegCreateKeyExW(HKEY_CURRENT_USER, CHAVE, 0, 0, 0, KEY_WRITE, 0, &k, 0)) {
+    anota(k, L"DisplayName", L"NEBULON"); anota(k, L"DisplayIcon", exe); anota(k, L"InstallLocation", casa); anota(k, L"DisplayVersion", VERSAO_);
+    swprintf(z, 4300, L"\"%ls\" --desinstala", exe); anota(k, L"UninstallString", z); swprintf(z, 4300, L"\"%ls\" --desinstala-calado", exe); anota(k, L"QuietUninstallString", z);
+    DWORD um = 1, kb = 0; WIN32_FILE_ATTRIBUTE_DATA a; if (GetFileAttributesExW(exe, GetFileExInfoStandard, &a)) kb = a.nFileSizeLow >> 10;
+    RegSetValueExW(k, L"NoModify", 0, REG_DWORD, (BYTE *)&um, 4); RegSetValueExW(k, L"NoRepair", 0, REG_DWORD, (BYTE *)&um, 4); RegSetValueExW(k, L"EstimatedSize", 0, REG_DWORD, (BYTE *)&kb, 4); RegCloseKey(k); }
+  SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, 0, 0); return 1;
+}
+static int corre(const wchar_t *exe, const wchar_t *arg) {
+  wchar_t c[8192]; swprintf(c, 8192, L"\"%ls\" %ls", exe, arg); STARTUPINFOW s = {sizeof s}; PROCESS_INFORMATION i;
+  if (!CreateProcessW(exe, c, 0, 0, 0, 0, 0, casa, &s, &i)) return 0; CloseHandle(i.hThread); CloseHandle(i.hProcess); return 1;
+}
+static void desinstala(void) {
+  atalho(&FOLDERID_Desktop, 0, 1); atalho(&FOLDERID_Programs, 0, 1); RegDeleteKeyW(HKEY_CURRENT_USER, CHAVE);
+  // o programa não apaga a si mesmo enquanto roda: quem termina é o Windows, dois segundos depois. Só saem os arquivos do jogo; o progresso fica.
+  wchar_t sis[MAX_PATH], c[12000]; GetSystemDirectoryW(sis, MAX_PATH); swprintf(c, 12000, L"\"%ls\\cmd.exe\" /d /c ping -n 3 127.0.0.1 >nul & del /q \"%ls\\NEBULON.exe\" & rd \"%ls\"", sis, casa, casa);
+  STARTUPINFOW s = {sizeof s}; s.dwFlags = STARTF_USESHOWWINDOW; s.wShowWindow = SW_HIDE; PROCESS_INFORMATION i;
+  if (CreateProcessW(0, c, 0, 0, 0, CREATE_NO_WINDOW, 0, sis, &s, &i)) { CloseHandle(i.hThread); CloseHandle(i.hProcess); }
+}
+// janelinha com a barra enquanto copia
+static HWND avisoInstala(void) {
+  INITCOMMONCONTROLSEX x = {sizeof x, ICC_PROGRESS_CLASS}; InitCommonControlsEx(&x); int l = GetSystemMetrics(SM_CXSCREEN), a = GetSystemMetrics(SM_CYSCREEN);
+  HWND h = CreateWindowExW(WS_EX_DLGMODALFRAME, L"STATIC", L"NEBULON", WS_POPUP | WS_CAPTION | WS_VISIBLE, l / 2 - 210, a / 2 - 70, 420, 140, 0, 0, GetModuleHandleW(0), 0);
+  HWND t = CreateWindowExW(0, L"STATIC", L"Instalando o NEBULON...", WS_CHILD | WS_VISIBLE, 24, 20, 360, 24, h, 0, 0, 0); SendMessageW(t, WM_SETFONT, (WPARAM)GetStockObject(DEFAULT_GUI_FONT), 1);
+  barra = CreateWindowExW(0, PROGRESS_CLASSW, 0, WS_CHILD | WS_VISIBLE, 24, 54, 360, 20, h, 0, 0, 0); return h;
+}
+
+// ---------- a janela do jogo
+static HWND J; static ICoreWebView2Controller *ctl; static ICoreWebView2 *wv; static int falhou, cheia; static WINDOWPLACEMENT antes_ = {sizeof antes_}; static wchar_t url[80];
+// todo aviso do WebView2 tem a mesma forma: quem fala e o que aconteceu
+typedef struct Ouve { const void *const *v; HRESULT (*f)(void *, void *); } Ouve;
+static HRESULT STDMETHODCALLTYPE oQ(Ouve *o, REFIID r, void **p) { *p = o; return S_OK; } static ULONG STDMETHODCALLTYPE oR(Ouve *o) { return 1; }
+static HRESULT STDMETHODCALLTYPE oI(Ouve *o, void *a, void *b) { return o->f(a, b); }
+static const void *const OV[] = {oQ, oR, oR, oI};
+#define OUVE(n) static HRESULT n##_(void *, void *); static Ouve n = {OV, n##_}; static HRESULT n##_(void *a, void *b)
+static void ajusta(void) { if (ctl) { RECT r; GetClientRect(J, &r); ctl->lpVtbl->put_Bounds(ctl, r); } }
+static void telaCheia(int on) {
+  if (on == cheia) return; cheia = on; DWORD s = GetWindowLongW(J, GWL_STYLE);
+  if (on) { MONITORINFO m = {sizeof m}; GetWindowPlacement(J, &antes_); GetMonitorInfoW(MonitorFromWindow(J, MONITOR_DEFAULTTONEAREST), &m); SetWindowLongW(J, GWL_STYLE, s & ~WS_OVERLAPPEDWINDOW);
+    SetWindowPos(J, HWND_TOP, m.rcMonitor.left, m.rcMonitor.top, m.rcMonitor.right - m.rcMonitor.left, m.rcMonitor.bottom - m.rcMonitor.top, SWP_NOOWNERZORDER | SWP_FRAMECHANGED); }
+  else { SetWindowLongW(J, GWL_STYLE, s | WS_OVERLAPPEDWINDOW); SetWindowPlacement(J, &antes_); SetWindowPos(J, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED); }
+}
+OUVE(naCheia) { BOOL v = 0; wv->lpVtbl->get_ContainsFullScreenElement(wv, &v); telaCheia(!!v); return S_OK; }
+OUVE(naSaida) { PostMessageW(J, WM_CLOSE, 0, 0); return S_OK; }
+// link para fora do jogo abre no navegador; dentro da janela só entra o próprio jogo
+static int nossa(const wchar_t *u) { return !wcsncmp(u, url, wcslen(url)) || !wcsncmp(u, L"about:", 6) || !wcsncmp(u, L"blob:", 5); }
+OUVE(naOutra) { ICoreWebView2NewWindowRequestedEventArgs *e = b; LPWSTR u = 0; e->lpVtbl->put_Handled(e, TRUE); if (!e->lpVtbl->get_Uri(e, &u) && u) { if (!wcsncmp(u, L"https://", 8)) ShellExecuteW(0, L"open", u, 0, 0, SW_SHOW); CoTaskMemFree(u); } return S_OK; }
+OUVE(naIda) { ICoreWebView2NavigationStartingEventArgs *e = b; LPWSTR u = 0; if (!e->lpVtbl->get_Uri(e, &u) && u) { if (!nossa(u)) e->lpVtbl->put_Cancel(e, TRUE); CoTaskMemFree(u); } return S_OK; }
+OUVE(naQueda) { ICoreWebView2ProcessFailedEventArgs *e = b; COREWEBVIEW2_PROCESS_FAILED_KIND k = 0; e->lpVtbl->get_ProcessFailedKind(e, &k);
+  if (k == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED) { diz(L"O jogo parou de repente. Abra o NEBULON de novo: o seu progresso está guardado."); PostMessageW(J, WM_CLOSE, 0, 0); }
+  else if (k == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED && wv) wv->lpVtbl->Reload(wv); return S_OK; }
+OUVE(naJanela) {
+  if (FAILED((HRESULT)(LONG_PTR)a) || !b) { falhou = 1; PostMessageW(J, WM_APP, 0, 0); return S_OK; }
+  ctl = b; ctl->lpVtbl->AddRef(ctl); if (ctl->lpVtbl->get_CoreWebView2(ctl, &wv) || !wv) { falhou = 1; PostMessageW(J, WM_APP, 0, 0); return S_OK; }
+  ICoreWebView2Controller2 *c2 = 0; if (!ctl->lpVtbl->QueryInterface(ctl, &IID_ICoreWebView2Controller2, (void **)&c2)) { COREWEBVIEW2_COLOR p = {255, 0, 0, 0}; c2->lpVtbl->put_DefaultBackgroundColor(c2, p); c2->lpVtbl->Release(c2); }
+  ICoreWebView2Settings *s = 0; if (!wv->lpVtbl->get_Settings(wv, &s)) { s->lpVtbl->put_AreDefaultContextMenusEnabled(s, FALSE); s->lpVtbl->put_AreDevToolsEnabled(s, depura); s->lpVtbl->put_IsStatusBarEnabled(s, FALSE); s->lpVtbl->put_IsZoomControlEnabled(s, FALSE);
+    ICoreWebView2Settings3 *s3 = 0; if (!s->lpVtbl->QueryInterface(s, &IID_ICoreWebView2Settings3, (void **)&s3)) { s3->lpVtbl->put_AreBrowserAcceleratorKeysEnabled(s3, FALSE); s3->lpVtbl->Release(s3); } s->lpVtbl->Release(s); }
+  EventRegistrationToken t; wv->lpVtbl->add_ContainsFullScreenElementChanged(wv, (void *)&naCheia, &t); wv->lpVtbl->add_WindowCloseRequested(wv, (void *)&naSaida, &t); wv->lpVtbl->add_NewWindowRequested(wv, (void *)&naOutra, &t); wv->lpVtbl->add_NavigationStarting(wv, (void *)&naIda, &t); wv->lpVtbl->add_ProcessFailed(wv, (void *)&naQueda, &t);
+  ajusta(); wv->lpVtbl->Navigate(wv, url); ctl->lpVtbl->MoveFocus(ctl, COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC); return S_OK;
+}
+OUVE(noMotor) { ICoreWebView2Environment *e = b; if (FAILED((HRESULT)(LONG_PTR)a) || !e || e->lpVtbl->CreateCoreWebView2Controller(e, J, (void *)&naJanela)) { falhou = 1; PostMessageW(J, WM_APP, 0, 0); } return S_OK; }
+static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
+  switch (m) {
+    case WM_SIZE: if (ctl) ctl->lpVtbl->put_IsVisible(ctl, w != SIZE_MINIMIZED); ajusta(); return 0;
+    case WM_MOVE: if (ctl) ctl->lpVtbl->NotifyParentWindowPositionChanged(ctl); return 0;
+    case WM_SETFOCUS: if (ctl) ctl->lpVtbl->MoveFocus(ctl, COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC); return 0;
+    case WM_GETMINMAXINFO: ((MINMAXINFO *)l)->ptMinTrackSize = (POINT){640, 400}; return 0;
+    case WM_DPICHANGED: { RECT *r = (RECT *)l; if (!cheia) SetWindowPos(h, 0, r->left, r->top, r->right - r->left, r->bottom - r->top, SWP_NOZORDER | SWP_NOACTIVATE); return 0; }
+    case WM_PAINT: { PAINTSTRUCT p; HDC d = BeginPaint(h, &p); if (!ctl) { RECT r; GetClientRect(h, &r); SetBkMode(d, TRANSPARENT); SetTextColor(d, RGB(150, 190, 215)); DrawTextW(d, L"Abrindo o NEBULON...", -1, &r, DT_CENTER | DT_VCENTER | DT_SINGLELINE); } EndPaint(h, &p); return 0; }
+    case WM_APP: DestroyWindow(h); return 0;
+    case WM_CLOSE: if (ctl) { ctl->lpVtbl->Close(ctl); ctl = 0; wv = 0; } DestroyWindow(h); return 0;
+    case WM_DESTROY: PostQuitMessage(0); return 0;
+  } return DefWindowProcW(h, m, w, l);
+}
+// o arquivo pequeno que conversa com o WebView2 vai dentro do programa e é posto na pasta de dados
+static HMODULE motor(void) {
+  HRSRC r = FindResourceW(0, MAKEINTRESOURCEW(10), RT_RCDATA); if (!r) return 0; DWORD n = SizeofResource(0, r), k = 0; void *b = LockResource(LoadResource(0, r)); wchar_t p[4200]; swprintf(p, 4200, L"%ls\\WebView2Loader.dll", dados);
+  HANDLE f = CreateFileW(p, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0); if (f != INVALID_HANDLE_VALUE) { WriteFile(f, b, n, &k, 0); CloseHandle(f); } return LoadLibraryW(p);
+}
+// quem jogava na versão antiga (janela do navegador) continua de onde parou
+static void trazProgresso(void) {
+  static wchar_t de[4400], pa[4400], x[4400], y[4400]; swprintf(pa, 4400, L"%ls\\motor\\EBWebView", dados); swprintf(de, 4400, L"%ls\\janela\\Default\\Local Storage\\leveldb", dados); if (existe(pa) || !existe(de)) return;
+  const wchar_t *P[] = {L"motor", L"motor\\EBWebView", L"motor\\EBWebView\\Default", L"motor\\EBWebView\\Default\\Local Storage", L"motor\\EBWebView\\Default\\Local Storage\\leveldb"}; for (int i = 0; i < 5; i++) { swprintf(x, 4400, L"%ls\\%ls", dados, P[i]); CreateDirectoryW(x, 0); }
+  WIN32_FIND_DATAW d; swprintf(y, 4400, L"%ls\\*", de); HANDLE h = FindFirstFileW(y, &d); if (h == INVALID_HANDLE_VALUE) return;
+  do if (!(d.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && wcscmp(d.cFileName, L"LOCK")) { static wchar_t a[4700], b[4700]; swprintf(a, 4700, L"%ls\\%ls", de, d.cFileName); swprintf(b, 4700, L"%ls\\%ls", x, d.cFileName); CopyFileW(a, b, 1); } while (FindNextFileW(h, &d)); FindClose(h);
+}
+static int jogo(int p) {
+  typedef HRESULT(STDMETHODCALLTYPE * Cria)(PCWSTR, PCWSTR, void *, void *); HMODULE m = motor(); Cria cria = m ? (Cria)(void *)GetProcAddress(m, "CreateCoreWebView2EnvironmentWithOptions") : 0; if (!cria) return 0;
+  swprintf(url, 80, L"http://localhost:%d/", p); trazProgresso(); wchar_t d[4200]; swprintf(d, 4200, L"%ls\\motor", dados);
+  SetEnvironmentVariableW(L"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", depura ? L"--force_high_performance_gpu --autoplay-policy=no-user-gesture-required --remote-debugging-port=9333 --use-angle=swiftshader --enable-unsafe-swiftshader" : L"--force_high_performance_gpu --autoplay-policy=no-user-gesture-required");
+  HINSTANCE i = GetModuleHandleW(0); WNDCLASSEXW c = {sizeof c}; c.lpfnWndProc = proc; c.hInstance = i; c.hIcon = c.hIconSm = LoadIconW(i, MAKEINTRESOURCEW(1)); c.hCursor = LoadCursorW(0, (LPCWSTR)IDC_ARROW); c.hbrBackground = GetStockObject(BLACK_BRUSH); c.lpszClassName = L"NEBULON_janela"; RegisterClassExW(&c);
+  J = CreateWindowExW(0, L"NEBULON_janela", L"NEBULON", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, 1280, 760, 0, 0, i, 0); if (!J) return 0; BOOL sim = TRUE; DwmSetWindowAttribute(J, 20, &sim, sizeof sim); ShowWindow(J, SW_SHOWMAXIMIZED); UpdateWindow(J);
+  if (FAILED(cria(0, d, 0, &noMotor))) { DestroyWindow(J); falhou = 1; }
+  MSG g; while (GetMessageW(&g, 0, 0, 0) > 0) { TranslateMessage(&g); DispatchMessageW(&g); } return !falhou;
+}
 
 int WINAPI wWinMain(HINSTANCE a, HINSTANCE b, LPWSTR arg, int m) {
   GetModuleFileNameW(0, eu, 32768); if (!indice()) { diz(L"O arquivo do jogo veio incompleto. Baixe o NEBULON de novo."); return 1; }
-  depura = !!wcsstr(arg, L"--depura");
-  if (wcsstr(arg, L"--so-servidor")) { if (!serve(48713)) return 1; Sleep(INFINITE); }
-  HANDLE u = CreateMutexW(0, 0, L"Local\\NEBULON_jogo"); if (u && GetLastError() == ERROR_ALREADY_EXISTS) { HANDLE p = janela(48713); if (p) CloseHandle(p); return 0; }
+  depura = !!wcsstr(arg, L"--depura"); if (wcsstr(arg, L"--so-servidor")) { if (!serve(48713)) return 1; Sleep(INFINITE); }
+  if (FAILED(CoInitializeEx(0, COINIT_APARTMENTTHREADED)) || !pastas()) return 1;
+  wchar_t la[4200]; swprintf(la, 4200, L"%ls\\NEBULON.exe", casa); int calado = !!wcsstr(arg, L"-calado"), emCasa = !_wcsicmp(eu, la);
+  HANDLE u = CreateMutexW(0, 0, L"Local\\NEBULON_jogo"); int aberto = u && GetLastError() == ERROR_ALREADY_EXISTS;
+  if (aberto) { HWND h = FindWindowW(L"NEBULON_janela", 0); if (h && !calado) { if (IsIconic(h)) ShowWindow(h, SW_RESTORE); SetForegroundWindow(h); } if (!emCasa && !calado) diz(L"O NEBULON já está aberto. Feche o jogo e abra este arquivo de novo para instalar."); return calado; }
+  if (wcsstr(arg, L"--desinstala")) { if (!calado && MessageBoxW(0, L"Tirar o NEBULON deste computador?\n\nO seu progresso fica guardado.", L"NEBULON", MB_YESNO | MB_ICONQUESTION) != IDYES) return 0; desinstala(); if (!calado) diz(L"O NEBULON foi removido."); return 0; }
+  if (!emCasa && !depura) {
+    if (!calado && MessageBoxW(0, L"Instalar o NEBULON neste computador?\n\nEle ganha um ícone na área de trabalho e no menu Iniciar, e joga sem internet.", L"NEBULON", MB_YESNO | MB_ICONQUESTION) != IDYES) return 0;
+    HWND h = calado ? 0 : avisoInstala(); int ok = instala(la); if (h) DestroyWindow(h); if (!ok) { if (!calado) diz(L"Não consegui instalar. Veja se há 400 MB livres no disco e tente de novo."); return 1; }
+    CloseHandle(u); if (!calado) corre(la, L""); return 0; }
   if (!serve(48713)) { diz(L"Não consegui abrir o jogo neste computador. Reinicie o Windows e tente de novo."); return 1; }
-  HANDLE p = janela(porta);
-  if (!p) { wchar_t e[80]; swprintf(e, 80, L"http://localhost:%d/", porta); ShellExecuteW(0, L"open", e, 0, 0, SW_SHOW); diz(L"O jogo abriu no seu navegador.\n\nDeixe esta mensagem aberta enquanto joga e clique em OK só quando terminar."); return 0; }
-  WaitForSingleObject(p, INFINITE);
-  // se o navegador passou a janela para outro processo, espera ela fechar
-  for (int f = 0; f < 3;) { int v = 0; EnumWindows(ve, (LPARAM)&v); f = v ? 0 : f + 1; Sleep(1000); }
+  if (jogo(porta)) return 0;
+  // só em Windows 10 muito antigo ou alterado: falta a peça do próprio Windows que desenha a janela
+  wchar_t e[80]; swprintf(e, 80, L"http://localhost:%d/", porta);
+  if (MessageBoxW(0, L"Falta uma peça do Windows (WebView2) para abrir a janela do jogo. Atualize o Windows, ou instale o \"WebView2 Runtime\" da Microsoft.\n\nQuer jogar no navegador desta vez?", L"NEBULON", MB_YESNO | MB_ICONWARNING) == IDYES) { ShellExecuteW(0, L"open", e, 0, 0, SW_SHOW); diz(L"Deixe esta mensagem aberta enquanto joga e clique em OK só quando terminar."); }
   return 0;
 }
