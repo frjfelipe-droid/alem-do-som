@@ -12,10 +12,12 @@ float xTr=0.,xBo=0.;`;
 const ZERO=()=>({uBp:{value:new T.Vector4()},uBn:{value:new T.Vector4()},uBr:{value:new T.Vector4(9,0,0,0)}});
 const pat=(m,bt,me)=>{const a=m.material;if(!a?.onBeforeCompile||a.bat_)return;const b=a.clone(),um={value:me};b.bat_=1;b.onBeforeCompile=(s,r)=>{a.onBeforeCompile(s,r);Object.assign(s.uniforms,bt,{uBm:um});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VP).replace('#include <begin_vertex>',`#include <begin_vertex>
- vBq=position;if(position.y>1.44&&uBn.w>.001){vec3 e_=position-uBp.xyz;float r_=length(e_),h_=smoothstep(1.44,1.50,position.y),k_=exp(-uBr.x*${me?'5.':'2.6'});transformed+=(uBn.xyz*(exp(-r_*r_*${me?'520.':'330.'})*${me?'.013':'.024'}+exp(-r_*r_*70.)*${me?'.002':'.009'})*k_*uBn.w+objectNormal*ondaB(position,${me?'1.':'0.'})*${me?'.0024':'.0062'})*h_;}`);
+ vBq=position;if(position.y>1.44&&uBn.w>.001){vec3 e_=position-uBp.xyz;float r_=length(e_),h_=smoothstep(1.44,1.50,position.y),k_=exp(-uBr.x*${me?'5.':'2.6'});${me?'transformed+=(uBn.xyz*(exp(-r_*r_*520.)*.013+exp(-r_*r_*70.)*.002)*k_*uBn.w+objectNormal*ondaB(position,1.)*.0024)*h_;':`
+ // pele: a bochecha afunda macio, vai com o soco e balança de volta, sem ondas no rosto nem no cabelo
+ float s_=smoothstep(0.,.03,uBr.x),b_=exp(-uBr.x*5.)*cos(uBr.x*21.);transformed+=uBn.xyz*(exp(-r_*r_*300.)*.0085+exp(-r_*r_*60.)*.0060*b_)*max(b_*.4+k_*.6,-.3)*s_*uBn.w*h_;`}}`);
  let f=s.fragmentShader.replace('#include <common>','#include <common>\n'+FP);
  // o relevo da onda e das trincas entra na luz
- f=f.replace('#include <lights_physical_fragment>',`if(vBq.y>1.44&&(uBn.w>.001||uBr.y>.01)){float h_=ondaB(vBq,uBm)*mix(.0050,.0034,uBm);if(uBm>.5&&uBr.y>.01){float r_=length(vBq-uBp.xyz),ra_=uBr.y*.17;if(r_<ra_*1.3){vec3 t_=trinca(vBq*46.);float b_=smoothstep(ra_,ra_*.35,r_+t_.y*.02);float w_=max(fwidth(t_.x),.004);xTr=(1.-smoothstep(.035,.035+w_*1.5,t_.x))*b_;xBo=(1.-smoothstep(.035,.14,t_.x))*b_*(1.-xTr);h_+=(t_.y-.5)*.0032*b_-xTr*.002;if(uBr.y>.55&&r_<(uBr.y-.45)*.115&&t_.z>.34)discard;}}
+ f=f.replace('#include <lights_physical_fragment>',`if(uBm>.5&&vBq.y>1.44&&(uBn.w>.001||uBr.y>.01)){float h_=ondaB(vBq,uBm)*.0034*uBm;if(uBm>.5&&uBr.y>.01){float r_=length(vBq-uBp.xyz),ra_=uBr.y*.17;if(r_<ra_*1.3){vec3 t_=trinca(vBq*46.);float b_=smoothstep(ra_,ra_*.35,r_+t_.y*.02);float w_=max(fwidth(t_.x),.004);xTr=(1.-smoothstep(.035,.035+w_*1.5,t_.x))*b_;xBo=(1.-smoothstep(.035,.14,t_.x))*b_*(1.-xTr);h_+=(t_.y-.5)*.0032*b_-xTr*.002;if(uBr.y>.55&&r_<(uBr.y-.45)*.115&&t_.z>.34)discard;}}
  vec3 x_=dFdx(-vViewPosition),y_=dFdy(-vViewPosition),R1=cross(y_,normal),R2=cross(normal,x_);float D_=dot(x_,R1);vec3 g_=sign(D_)*(dFdx(h_)*R1+dFdy(h_)*R2);normal=normalize(max(abs(D_),1e-9)*normal-g_);}
  #include <lights_physical_fragment>`);
  f=f.replace('#include <opaque_fragment>','outgoingLight*=1.-.92*xTr;outgoingLight+=vec3(.20,.20,.21)*xBo*xBo*clamp(1.-uBr.x*.15,.4,1.);\n#include <opaque_fragment>');s.fragmentShader=f};

@@ -63,3 +63,43 @@ def curto(o,C,FI,TF,cc,oy,oz,dz,Peca):
     for c in range(n):
         q=object.__new__(Peca);q.mat='fios';h=(c+.7)/n*(.10+.20*alto);q.p=C.p[i]+(C.n[i]+[0,0,.35]*alto[:,None])*(h*np.clip(k[i]*1.5,0,1)*dz)[:,None];q.n=C.n[i];q.W=C.W[i];q.m=[d[i]*0 for d in C.m];q.ao=np.full(len(i),.42+.58*c/(n-1));q.T=inv.reshape(-1,3).astype('uint32')
         a=X[i];b=z[i]+1.9;e=y[i]-1.9;R=np.sqrt(a*a+b*b+e*e);az=np.arctan2(a,b+1e-4)/np.pi;q.uv=np.c_[np.clip(.375+az*.37,.004,.746),np.clip(.03+R*.20,.004,.746)];FI.append(q)
+# ---- barba e bigode fio por fio: cada pelo é uma lâmina fina que nasce na pele, cai e afina; a raiz é pintada na pele
+def pelos(zona,C,AT,FI,TF,cc,oy,oz,dz,Peca,n=1000,comp=.17,larg=.0115,lado=0.,semente=3,junta_=0.,solta=.34,raiz=.62):
+    from relevo_pele import posicoes
+    r=np.random.default_rng(semente);O=np.nan_to_num(posicoes(C,*AT.shape[:2]),nan=9.);ok=np.abs(O[...,1]-oy)<4*dz;M=np.zeros(AT.shape[:2],'f4');M[ok]=zona(O[ok]);M=cv2.GaussianBlur(M,(0,0),2.2)
+    g=cv2.GaussianBlur(r.random(AT.shape[:2]).astype('f4'),(0,0),.8);g=(g-g.min())/(g.max()-g.min());k=(M*raiz*(.55+.75*g)).clip(0,.85)[...,None];AT[...]=np.clip(AT*(1-k)+(np.array(cc[::-1],float)*.8+AT*.12)*k,0,255)
+    co=np.random.default_rng(2).random((1,256,1))*.9+.45;v=np.linspace(.75,1.55,256)[:,None,None];TF[512:768,768:,:3]=np.clip((np.array(cc[::-1],float)+[7,8,10])*co*v,0,255);TF[512:768,768:,3]=255
+    t=C.T;a,b,c=C.p[t[:,0]],C.p[t[:,1]],C.p[t[:,2]];zt=zona((a+b+c)/3)+zona(a)+zona(b)+zona(c);ar=np.linalg.norm(np.cross(b-a,c-a),axis=1)*(zt>.02);
+    if ar.sum()<=0:return
+    f=r.choice(len(t),n*6,p=ar/ar.sum());u=r.random((n*6,2));m=u.sum(1)>1;u[m]=1-u[m];w=np.c_[1-u.sum(1),u];P=(w[:,:,None]*np.stack([a[f],b[f],c[f]],1)).sum(1);z=zona(P);s=np.nonzero(z>r.random(n*6)*.85+.06)[0][:n];f,w,P,z=f[s],w[s],P[s],z[s];n=len(s);I=t[f];N=(w[:,:,None]*C.n[I]).sum(1);N/=np.linalg.norm(N,axis=1,keepdims=True);W=C.W[I[np.arange(n),w.argmax(1)]];D=[(w[:,:,None]*d[I]).sum(1) for d in C.m]
+    X=P[:,0]/dz;ru=np.sin(X*31+P[:,1]/dz*19)*.16+np.sin(X*67+2)*.10;d=np.c_[np.clip(X*lado*3,-1.5,1.5)-junta_*X+ru+(r.random(n)-.5)*.34,-np.ones(n),np.zeros(n)];d-=N*(d*N).sum(1)[:,None];d/=np.maximum(np.linalg.norm(d,axis=1,keepdims=True),1e-6);L=comp*dz*(.55+.45*z)*(.72+.56*r.random(n));wd=larg*dz*(.75+.5*r.random(n));sd=np.cross(N,d);sd+=N*(r.random(n)-.5)[:,None]*1.2;sd/=np.linalg.norm(sd,axis=1,keepdims=True)
+    V,UV,TT=[],[],[];uu=.755+.24*r.random(n)
+    for j,(e,h) in enumerate(((0,1.),(.38,.92),(.74,.58),(1,0))):
+        q=P-N*.0004+(d*e+N*(solta*e-.30*e*e*solta/.34)+np.array([0,-.12,0])*e*e)*L[:,None]
+        for l in((1,-1) if j<3 else (0,)):V.append(q+sd*(wd*h*l*.5)[:,None]);UV.append(np.c_[uu,np.full(n,.506+.24*e)])
+    k=np.arange(n);tr=lambda *i:np.stack([k+n*x for x in i],1);q=object.__new__(Peca);q.mat='fios';q.p=np.concatenate(V);q.T=np.concatenate([tr(0,1,2),tr(1,3,2),tr(2,3,4),tr(3,5,4),tr(4,5,6)]).astype('uint32');q.uv=np.concatenate(UV);q.n=np.tile(N,(7,1));q.W=np.tile(W,(7,1));q.m=[np.tile(x,(7,1)) for x in D];q.ao=np.repeat([.42,.42,.70,.70,.92,.92,1.],n);FI.append(q)
+S_=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+def zbigode(x,y,z,my):# faixa fina que acompanha o lábio, falha no meio e afina nas pontas
+    e=y-my-.27+.30*x*x+1.3*np.clip(x-.42,0,1);return np.exp(-(e/(.082-.05*np.clip(x-.2,0,.4)))**2)*S_(.60,.44,x)*(.35+.65*S_(.0,.07,x))*(z>-.1)
+def zqueixo(x,y,z,my,tipo=1):
+    a=S_(1.12,.55,np.hypot(x/.27,(y-my+.56)/.26))*S_(my-.21,my-.30,y);b=S_(1.1,.5,np.hypot(x/.055,(y-my+.27)/.07));c=np.exp(-((x-.56+.30*np.clip(my-.1-y,0,1))/.055)**2)*S_(my+.14,my+.02,y)*S_(my-.66,my-.5,y)*(tipo==2)*.8;return np.maximum(np.maximum(a,b*.7),c)*(z>-.35)
+# ---- sobrancelha fio por fio, nascendo onde o desenho da base diz; o desenho fica só como sombra na pele
+def sobrancelha(S,TF,FI,cc,oy,dz,Peca,fem=0):
+    r=np.random.default_rng(6);AL=TF[:256,768:,3].astype(float).copy();al=AL/255
+    t=S.T;a,b,c=S.p[t[:,0]],S.p[t[:,1]],S.p[t[:,2]];ar=np.linalg.norm(np.cross(b-a,c-a),axis=1);m=5200;f=r.choice(len(t),m,p=ar/ar.sum());u=r.random((m,2));k=u.sum(1)>1;u[k]=1-u[k];w=np.c_[1-u.sum(1),u];uv=(w[:,:,None]*S.uv[t[f]]).sum(1);x=np.clip(((uv[:,0]-.75)*1024).astype(int),0,255);y=np.clip((uv[:,1]*1024).astype(int),0,255);v=al[y,x];s=np.nonzero(v>.30+.5*r.random(m))[0][:(420 if fem else 560)];n=len(s)
+    if n<40:return
+    f,w=f[s],w[s];I=t[f];P=(w[:,:,None]*S.p[I]).sum(1);N=(w[:,:,None]*S.n[I]).sum(1);N/=np.linalg.norm(N,axis=1,keepdims=True);W=S.W[I[np.arange(n),w.argmax(1)]];D=[(w[:,:,None]*d[I]).sum(1) for d in S.m]
+    X=np.abs(P[:,0]);sg=np.sign(P[:,0]);q0,q1=np.quantile(X,[.02,.98]);e=np.clip((X-q0)/(q1-q0),0,1);yy=np.zeros(n)
+    for k in range(8):
+        g=(e>=k/8)&(e<=(k+1)/8)
+        if g.sum()>3:o=P[g,1];yy[g]=(o-o.mean())/max(o.std(),1e-6)
+    d=np.c_[sg*np.interp(e,[0,.25,.6,1],[.35,.9,1,1]),np.interp(e,[0,.25,.6,1],[1.,.55,.10,-.28])-.34*np.clip(yy,-1.4,1.4)*(e>.18)+(r.random(n)-.5)*.30,np.zeros(n)];d-=N*(d*N).sum(1)[:,None];d/=np.linalg.norm(d,axis=1,keepdims=True)
+    L=dz*(.085 if fem else .105)*(.7+.6*r.random(n))*np.interp(e,[0,.3,1],[.8,1,.85]);wd=dz*(.0062 if fem else .0080)*(.75+.5*r.random(n));sd=np.cross(N,d)+N*(r.random(n)-.5)[:,None]*.8;sd/=np.linalg.norm(sd,axis=1,keepdims=True)
+    if TF[512:768,768:,3].max()==0:
+        co=np.random.default_rng(2).random((1,256,1))*.9+.45;z=np.linspace(.75,1.55,256)[:,None,None];TF[512:768,768:,:3]=np.clip((np.array(cc[::-1],float)+[7,8,10])*co*z,0,255);TF[512:768,768:,3]=255
+    TF[:256,768:,3]=np.clip(cv2.GaussianBlur(AL.astype('f4'),(0,0),5)*.42,0,255).astype('uint8')
+    V,UV=[],[];uu=.755+.24*r.random(n)
+    for j,(g,h) in enumerate(((0,1.),(.5,.85),(1,0))):
+        q=P+N*.0002+(d*g+N*(.16*g-.12*g*g))*L[:,None]
+        for l in((1,-1) if j<2 else (0,)):V.append(q+sd*(wd*h*l*.5)[:,None]);UV.append(np.c_[uu,np.full(n,.506+.16*g)])
+    k=np.arange(n);tr=lambda *i:np.stack([k+n*x for x in i],1);q=object.__new__(Peca);q.mat='fios';q.p=np.concatenate(V);q.T=np.concatenate([tr(0,1,2),tr(1,3,2),tr(2,3,4)]).astype('uint32');q.uv=np.concatenate(UV);q.n=np.tile(N,(5,1));q.W=np.tile(W,(5,1));q.m=[np.tile(x,(5,1)) for x in D];q.ao=np.repeat([.7,.7,.9,.9,1.],n);FI.append(q)

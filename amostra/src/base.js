@@ -90,7 +90,7 @@ export const MAIS={fp:'',luz:'',mat:'',u:{}};
 export const LE=`bool ruim(vec3 c){uvec3 q=floatBitsToUint(c)&uvec3(0x7f800000u);return q.x==0x7f800000u||q.y==0x7f800000u||q.z==0x7f800000u;}vec3 le(sampler2D t,vec2 q){vec3 c=texture2D(t,q).rgb;if(ruim(c)){vec2 e=3./vec2(textureSize(t,0));c=texture2D(t,q+e).rgb;if(ruim(c))c=texture2D(t,q-e*2.).rgb;if(ruim(c))c=vec3(.15);}return c;}`;
 // aplica a luz dos postes e a neblina em qualquer material padrão
 export function liga(m,o={}){const k=o.k||'x';m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,MAIS.u,o.u||{});
-  s.vertexShader=GLV+(o.vp||'')+'\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n#ifdef USE_INSTANCING\n vWP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\n vWP=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif\n'+(o.v||''));
+  s.vertexShader=GLV+(o.vp||'')+'\n'+(o.vi?s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+o.vi):s.vertexShader).replace('#include <fog_vertex>','#include <fog_vertex>\n#ifdef USE_INSTANCING\n vWP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\n vWP=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif\n'+(o.v||''));
   let f=s.fragmentShader;const t=(a,b)=>{if(!f.includes(a))throw new Error('trecho '+a);f=f.replace(a,b)};
   t('#include <common>','#include <common>\n'+GLF+MAIS.fp+(o.fp||'')+'vec3 xE=vec3(0.);float xAO=1.,xNv=0.;vec3 xFa=vec3(.02);vec3 xN,xM=vec3(0.);');
   if(o.cor)t('#include <map_fragment>',o.cor);if(o.rug)t('#include <roughnessmap_fragment>',o.rug);if(o.met)t('#include <metalnessmap_fragment>',o.met);if(o.nor||o.nev)t('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(o.nor||'')+(o.apg?MEL+COBRE(1,o.rua):o.nev?COBRE(0,0):''));
