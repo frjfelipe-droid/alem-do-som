@@ -191,13 +191,21 @@ static void trazProgresso(void) {
   WIN32_FIND_DATAW d; swprintf(y, 4400, L"%ls\\*", de); HANDLE h = FindFirstFileW(y, &d); if (h == INVALID_HANDLE_VALUE) return;
   do if (!(d.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && wcscmp(d.cFileName, L"LOCK")) { static wchar_t a[4700], b[4700]; swprintf(a, 4700, L"%ls\\%ls", de, d.cFileName); swprintf(b, 4700, L"%ls\\%ls", x, d.cFileName); CopyFileW(a, b, 1); } while (FindNextFileW(h, &d)); FindClose(h);
 }
+// opções do motor: placa de vídeo forte, som sem esperar clique
+static const wchar_t *args_; typedef struct Op { const void *const *v; } Op;
+static HRESULT txt(LPWSTR *p, const wchar_t *t) { size_t n = (wcslen(t) + 1) * 2; if (!(*p = CoTaskMemAlloc(n))) return E_OUTOFMEMORY; memcpy(*p, t, n); return S_OK; }
+static HRESULT STDMETHODCALLTYPE pQ(Op *o, REFIID r, void **p) { if (IsEqualIID(r, &IID_IUnknown) || IsEqualIID(r, &IID_ICoreWebView2EnvironmentOptions)) { *p = o; return S_OK; } *p = 0; return E_NOINTERFACE; }
+static ULONG STDMETHODCALLTYPE pR(Op *o) { return 1; } static HRESULT STDMETHODCALLTYPE pPoe(Op *o, void *v) { return S_OK; }
+static HRESULT STDMETHODCALLTYPE pArg(Op *o, LPWSTR *p) { return txt(p, args_); } static HRESULT STDMETHODCALLTYPE pLin(Op *o, LPWSTR *p) { return txt(p, L"pt-BR"); }
+static HRESULT STDMETHODCALLTYPE pVer(Op *o, LPWSTR *p) { return txt(p, L"100.0.1185.39"); } static HRESULT STDMETHODCALLTYPE pNao(Op *o, BOOL *p) { *p = FALSE; return S_OK; }
+static const void *const PV[] = {pQ, pR, pR, pArg, pPoe, pLin, pPoe, pVer, pPoe, pNao, pPoe}; static Op op = {PV};
 static int jogo(int p) {
   typedef HRESULT(STDMETHODCALLTYPE * Cria)(PCWSTR, PCWSTR, void *, void *); HMODULE m = motor(); Cria cria = m ? (Cria)(void *)GetProcAddress(m, "CreateCoreWebView2EnvironmentWithOptions") : 0; if (!cria) return 0;
   swprintf(url, 80, L"http://localhost:%d/", p); trazProgresso(); wchar_t d[4200]; swprintf(d, 4200, L"%ls\\motor", dados);
-  SetEnvironmentVariableW(L"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", depura ? L"--force_high_performance_gpu --autoplay-policy=no-user-gesture-required --remote-debugging-port=9333 --use-angle=swiftshader --enable-unsafe-swiftshader" : L"--force_high_performance_gpu --autoplay-policy=no-user-gesture-required");
+  args_ = depura ? L"--force_high_performance_gpu --autoplay-policy=no-user-gesture-required --remote-debugging-port=9333 --use-angle=swiftshader --enable-unsafe-swiftshader" : L"--force_high_performance_gpu --autoplay-policy=no-user-gesture-required";
   HINSTANCE i = GetModuleHandleW(0); WNDCLASSEXW c = {sizeof c}; c.lpfnWndProc = proc; c.hInstance = i; c.hIcon = c.hIconSm = LoadIconW(i, MAKEINTRESOURCEW(1)); c.hCursor = LoadCursorW(0, (LPCWSTR)IDC_ARROW); c.hbrBackground = GetStockObject(BLACK_BRUSH); c.lpszClassName = L"NEBULON_janela"; RegisterClassExW(&c);
   J = CreateWindowExW(0, L"NEBULON_janela", L"NEBULON", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, 1280, 760, 0, 0, i, 0); if (!J) return 0; BOOL sim = TRUE; DwmSetWindowAttribute(J, 20, &sim, sizeof sim); ShowWindow(J, SW_SHOWMAXIMIZED); UpdateWindow(J);
-  HRESULT r = cria(0, d, 0, &noMotor); reg("inicio", r); if (FAILED(r)) { DestroyWindow(J); falhou = 1; }
+  HRESULT r = cria(0, d, &op, &noMotor); reg("inicio", r); if (FAILED(r)) { DestroyWindow(J); falhou = 1; }
   MSG g; while (GetMessageW(&g, 0, 0, 0) > 0) { TranslateMessage(&g); DispatchMessageW(&g); } return !falhou;
 }
 
