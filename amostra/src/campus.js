@@ -1,7 +1,7 @@
 // a universidade: gramado, espelho d'água, prédios de tijolo, árvores e o salão do experimento
 import {T,U,LUG,SAL,GLF,cl,mix,suav,hash,sorte,liga} from './base.js';
 import {Malha,OPC,matCid} from './cidade.js';
-import {loteDe} from './ver.js';
+import {loteDe,copaLonge} from './ver.js';
 import {pecas,PERTO_} from './vida.js';
 import {peca} from './vespa.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cor=(r,g,b)=>[r,g,b];
@@ -57,7 +57,7 @@ export const matCeuDia=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,un
  c+=uSoC*smoothstep(.99930,.99962,dot(v,uSol))*(uNoi>.5?2.5:9.)*(1.-nu*.6);
  // morros e prédios ao longe
  float a=atan(v.x,v.z)*28.,i=floor(a),h=hs(vec3(i,2.,5.)),al=.018+.05*h*h*(.4+.6*rn(vec2(a*.13,4.)))*step(.22,h),mo=.014+.030*rn(vec2(a*.10+3.,1.))+.010*rn(vec2(a*.5,8.));vec3 far=mix(uHz,uZe,.45)*.62+uSoC*s8*.12;if(v.y<mo)c=mix(far*.85,uHz,.25);if(v.y<al&&fract(a)>.04+.2*h){c=mix(far*.72,uHz,.12);vec2 w=vec2(fract(a)*9.,v.y*420.);float li=step(.72-.28*uNoi,hs(vec3(floor(w)+i*17.,6.)))*step(.3,fract(w.x))*step(.35,fract(w.y));li=mix(li,.02+.03*uNoi,smoothstep(.3,1.,fwidth(v.y)*420.));c+=vec3(1.,.66,.34)*li*(.10+.55*uNoi);}
- if(v.y<0.)c=mix(uHz*.55,vec3(.05,.06,.03),.6);c+=halo(uPt[0],uPc[0],v,300.)+halo(uPt[1],uPc[1],v,300.);gl_FragColor=vec4(min(c,vec3(12.)),1.);}`});
+ if(v.y<0.)c=mix(c,mix(uHz,uSoC*.55,s2*s2*.6),smoothstep(.0,.004,-v.y));c+=halo(uPt[0],uPc[0],v,300.)+halo(uPt[1],uPc[1],v,300.);gl_FragColor=vec4(min(c,vec3(12.)),1.);}`});
 // ---- prédios de tijolo com galeria coberta
 function bloco(G,D,x0,z0,cx,cz,fl,L,tin,se,gal){const x1=x0+cx*3,z1=z0+cz*3,TE=4.2,H=TE+fl*3,pe=cor(1.02,.96,.86);
  for(const[a,b,c,d,n]of[[x0,z1,x1,z1,cx],[x1,z0,x0,z0,cx],[x1,z1,x1,z0,cz],[x0,z0,x0,z1,cz]]){const nx=d===b?0:(d<b?1:-1),nz=c===a?0:(c>a?1:-1);G.parede(a,b,c,d,0,TE,0,n,0,1,[L[2],L[0],1,se],tin);G.parede(a,b,c,d,TE,H,0,n,0,fl,[L[0],L[1],1,se+3],tin);
@@ -143,7 +143,7 @@ function bairro(D){const tn=[cor(1.05,1.0,.90),cor(.95,.80,.66),cor(.86,.90,.92)
   if(r<330)for(let i=0;i<6;i++){const k=hash(s,20+i),l=i%4;AR.push([l<2?mix(a+7,b-7,k):l===2?a+6.6:b-6.6,l<2?(l?c+6.6:d-6.6):mix(c+7,d-7,k),5.5+hash(s,40+i)*4])}else for(let i=0;i<2;i++)AR.push([mix(x0,x1,hash(s,i)),Z,8+hash(s,50+i)*4])}
  return AR}
 export function montaCampus(cena){const G=new Malha(),D=new Malha(),br=[cor(1.08,.92,.84),cor(1,.9,.86),cor(1.12,1.0,.90)];
- for(const s of[-1,1]){const x=s>0?37:-55;bloco(G,D,x,4,6,8,2,s>0?[4,5,11]:[3,5,11],br[s>0?0:1],s*7+30,-s);bloco(G,D,x,36,6,9,s>0?3:2,s>0?[5,3,11]:[4,4,11],br[2],s*9+50,-s)}bloco(G,D,-54,-72,15,4,3,[5,4,11],br[1],77,0);bloco(G,D,10,-76,15,4,4,[3,5,11],br[0],87,0);const LG_=new Malha(),AB=bairro(LG_);{const o=new T.Mesh(LG_.geo(),matCid);o.frustumCulled=false;C.g.add(o);const O=pecas(),n=new T.InstancedMesh(O.arvoreL.geometry||O.arvoreL,O.arvoreI.material,AB.length),m=new T.Matrix4(),q=new T.Quaternion(),k=new T.Color();AB.forEach(([x,z,e],i)=>{n.setMatrixAt(i,m.compose(V(x,0,z),q.setFromAxisAngle(V(0,1,0),hash(i,3)*6.28),V(e,e,e)));const g=.55+hash(i,8)*.4;n.setColorAt(i,k.setRGB(g,g,g*.85))});n.frustumCulled=false;C.g.add(n)}
+ for(const s of[-1,1]){const x=s>0?37:-55;bloco(G,D,x,4,6,8,2,s>0?[4,5,11]:[3,5,11],br[s>0?0:1],s*7+30,-s);bloco(G,D,x,36,6,9,s>0?3:2,s>0?[5,3,11]:[4,4,11],br[2],s*9+50,-s)}bloco(G,D,-54,-72,15,4,3,[5,4,11],br[1],77,0);bloco(G,D,10,-76,15,4,4,[3,5,11],br[0],87,0);const LG_=new Malha(),AB=bairro(LG_);{const o=new T.Mesh(LG_.geo(),matCid);o.frustumCulled=false;C.g.add(o);const O=pecas(),n=new T.InstancedMesh(O.arvoreL.geometry||O.arvoreL,O.arvoreI.material,AB.length),m=new T.Matrix4(),q=new T.Quaternion(),k=new T.Color();AB.forEach(([x,z,e],i)=>{n.setMatrixAt(i,m.compose(V(x,0,z),q.setFromAxisAngle(V(0,1,0),hash(i,3)*6.28),V(e,e,e)));const g=.55+hash(i,8)*.4;n.setColorAt(i,k.setRGB(g,g,g*.85))});n.frustumCulled=false;C.g.add(n);const l=loteDe(n,0,copaLonge(O.arvoreI.geometry,.15,2.4),95);LOTES.push(l);C.fora=[n,l.l]/* o espelho d'água não alcança o bairro */}
  // muro e portão da entrada
  for(const s of[-1,1]){const a=s>0?7:-58,b=s>0?58:-7;D.caixa(a,b,0,1.1,69.6,70.1,6,cor(1,.92,.86));D.caixa(a-.1,b+.1,1.1,1.25,69.5,70.2,17,cor(1,.95,.86),1);for(let x=a;x<=b+.1;x+=(b-a)/12)D.caixa(x-.35,x+.35,0,2.4,69.4,70.3,17,cor(1,.95,.86));for(let x=a;x<b;x+=.42)D.viga(V(x,1.2,69.85),V(x,2.15,69.85),.015,14,cor(.3,.32,.34));D.viga(V(a,2.1,69.85),V(b,2.1,69.85),.025,14,cor(.3,.32,.34));bate(a,b,69.5,70.2,2.4);D.caixa(s*7-.9,s*7+.9,0,5.2,69,70.7,17,cor(1,.95,.86));bate(s*7-.9,s*7+.9,69,70.7,5.2)}D.caixa(-8.4,8.4,5.2,6.5,69.1,70.6,17,cor(1,.95,.86),1);bate(-7,7,69.9,70.1,3);for(let x=-6;x<=6;x+=.36)D.viga(V(x,.1,70),V(x,4.4,70),.018,14,cor(.3,.32,.34));
  // borda do espelho d'água
