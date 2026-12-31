@@ -39,12 +39,26 @@ def amassa(P,corpo,cT,nm,sobra=.05,quadros=26,J=None,tam=1024,rigido=0.,forma=.6
         su=np.zeros_like(no);ct=np.zeros(n);np.add.at(su,ed[:,0],no[ed[:,1]]);np.add.at(su,ed[:,1],no[ed[:,0]]);np.add.at(ct,ed.ravel(),1);no=no*.6+su/np.maximum(ct,1)[:,None]*.4
     me.vertices.foreach_set('co',no.ravel().astype('f4'));me.update()
     # a malha do jogo acompanha o volume novo (os primeiros vértices da malha dividida são os originais)
-    bx=no[:nv][:,[0,2,1]]*[1,1,-1];V2=V+(bx-V)*np.where(np.linalg.norm(bx-V,axis=1,keepdims=True)<.04,forma,0);P.p=V2[inv].astype(P.p.dtype)
+    bx=no[:nv][:,[0,2,1]]*[1,1,-1];V2=V+(bx-V)*np.where(np.linalg.norm(bx-V,axis=1,keepdims=True)<.04,forma,0);
+    # a pele nunca fura o pano: o que ficou rente ao corpo é empurrado para fora
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    if forma>0:
+        bt=BVHTree.FromPolygons([tuple(map(float,q)) for q in corpo],cT.tolist());ne=0
+        for _ in range(2):
+            for i,q in enumerate(V2):
+                h=bt.find_nearest(Vector(map(float,q)),.06)
+                if h[0] is None:continue
+                e=(Vector(map(float,q))-h[0]).dot(h[1])
+                if e<.014:V2[i]=q+np.array(h[1])*(.014-e)*.9;ne+=1
+        print('   empurrados',ne,flush=True)
+    P.p=V2[inv].astype(P.p.dtype)
     # normais lisas, juntando a costura
     # roupa de duas camadas fica com a malha original (forma=0), senão a de dentro fura a de fora
     fn=np.cross(V2[F[:,1]]-V2[F[:,0]],V2[F[:,2]]-V2[F[:,0]]);N=np.zeros_like(V2)
     for e in range(3):np.add.at(N,F[:,e],fn)
-    P.n=(N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9))[inv]
+    le=np.linalg.norm(N,axis=1);ru=~np.isfinite(le)|(le<1e-7);print('   sem normal',int(ru.sum()),'n2 ruim',int((~np.isfinite(N)).sum()),flush=True)
+    P.n=np.where(ru[inv][:,None],P.n,(N/np.maximum(le[:,None],1e-9))[inv])
     b=_obj('baixa',V2,F,UV[T].reshape(-1,2));c.hide_render=False
     ma=bpy.data.materials.new('a');ma.use_nodes=True;nt=ma.node_tree;tx=nt.nodes.new('ShaderNodeTexImage');tx.image=_im('nm',nm,False);mp=nt.nodes.new('ShaderNodeNormalMap');mp.uv_map='u';mp.inputs['Strength'].default_value=1.;nt.links.new(tx.outputs[0],mp.inputs['Color']);bs=[q for q in nt.nodes if q.type=='BSDF_PRINCIPLED'][0];nt.links.new(mp.outputs[0],bs.inputs['Normal']);a.data.materials.append(ma)
     mb=bpy.data.materials.new('b');mb.use_nodes=True;tb=mb.node_tree.nodes.new('ShaderNodeTexImage');mb.node_tree.nodes.active=tb;b.data.materials.append(mb)
@@ -55,7 +69,7 @@ def amassa(P,corpo,cT,nm,sobra=.05,quadros=26,J=None,tam=1024,rigido=0.,forma=.6
         i=bpy.data.images.new(t,tam,tam,float_buffer=True);i.colorspace_settings.name='Non-Color';i.generated_color=(.5,.5,1,1) if t=='NORMAL' else (1,1,1,1);tb.image=i;sc.cycles.samples=sa;c.hide_render=True;b.hide_render=t=='AO' and False
         bpy.ops.object.bake(type=t);p=np.zeros(tam*tam*4,'f4');i.pixels.foreach_get(p);p=p.reshape(tam,tam,4)[::-1,:,:3][:,:,::-1];R.append(p)
     # onde o raio não achou o pano (punho dobrado) o ponto sai preto: fica o relevo original, sem sombra
-    fo=cv2.dilate((R[0].sum(2)<.35).astype('uint8'),np.ones((5,5),'uint8'))>0;R[1][fo]=1.
+    fo=cv2.dilate((R[0][...,0]<.56).astype('uint8'),np.ones((5,5),'uint8'))>0;R[1][fo]=1.
     n_=np.clip(R[0]*255,0,255);n_[fo]=cv2.resize(nm,(tam,tam))[fo];ao=cv2.GaussianBlur(R[1][...,0],(0,0),1.2);print('   pano',nv,'->',n,'pontos; dobra média %.1f mm'%(np.linalg.norm(no-co,axis=1).mean()*1000),flush=True);return n_.astype('uint8'),ao
 
 def acaba(T,F,uv,cl):
