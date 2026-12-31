@@ -1,0 +1,41 @@
+# monta o NEBULON.exe, abre num Windows de verdade, espera o menu, começa o jogo e confere se fecha. Roda só quando algo de amostra/windows muda ou à mão.
+name: Programa do Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['amostra/windows/**', '.github/workflows/windows.yml']
+permissions: {contents: read}
+jobs:
+  monta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install ziglang pillow && export PATH=/tmp/v/bin:$PATH
+          mkdir -p /tmp/n && cd /tmp/n && npm i --silent three@0.170 esbuild@0.24 @dimforge/rapier3d-compat@0.14 && cd -
+          export MODS=/tmp/n/node_modules; bash amostra/montar.sh; bash amostra/dia/montar.sh
+          ZIG="python3 -m ziglang" bash amostra/windows/montar.sh amostra/site /tmp/s
+      - uses: actions/upload-artifact@v4
+        with: {name: programa, path: /tmp/s/NEBULON.exe, retention-days: 1}
+  abre:
+    needs: monta
+    strategy: {fail-fast: false, matrix: {maquina: [windows-2022, windows-2025]}}
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 30
+    defaults: {run: {shell: pwsh}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v4
+        with: {name: programa, path: 'jogo com espaço'}
+      - name: Abrir, jogar e fechar
+        run: |
+          $e = (Resolve-Path 'jogo com espaço/NEBULON.exe').Path; (Get-Item $e).VersionInfo | Format-List FileDescription,FileVersion
+          $p = Start-Process $e '--depura' -PassThru; Start-Sleep 8; "aberto: $(-not $p.HasExited)"
+          curl.exe -s -o NUL -w "pagina %{http_code}`n" http://localhost:48713/; curl.exe -s -o NUL -w "outro nome %{http_code}`n" http://127.0.0.1:48713/; curl.exe -s -o NUL -w "nao existe %{http_code}`n" http://localhost:48713/nada
+          curl.exe -s http://localhost:48713/jogo.js -o j.js; "jogo.js igual ao tamanho: $((Get-Item j.js).Length)"
+          node amostra/windows/teste.mjs; $r = $LASTEXITCODE
+          for ($i = 0; $i -lt 25 -and -not $p.HasExited; $i++) { Start-Sleep 1 }; "fechou sozinho: $($p.HasExited)"
+          if (-not $p.HasExited) { $r = 1 }; exit $r
