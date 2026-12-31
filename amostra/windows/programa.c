@@ -174,10 +174,12 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
     case WM_GETMINMAXINFO: ((MINMAXINFO *)l)->ptMinTrackSize = (POINT){640, 400}; return 0;
     case WM_DPICHANGED: { RECT *r = (RECT *)l; if (!cheia) SetWindowPos(h, 0, r->left, r->top, r->right - r->left, r->bottom - r->top, SWP_NOZORDER | SWP_NOACTIVATE); return 0; }
     case WM_PAINT: { PAINTSTRUCT p; HDC d = BeginPaint(h, &p); if (!ctl) { RECT r; GetClientRect(h, &r); SetBkMode(d, TRANSPARENT); SetTextColor(d, RGB(150, 190, 215)); DrawTextW(d, L"Abrindo o NEBULON...", -1, &r, DT_CENTER | DT_VCENTER | DT_SINGLELINE); } EndPaint(h, &p); return 0; }
-    case WM_TIMER: KillTimer(h, 1); SendMessageW(h, WM_CLOSE, 1, 0); return 0;
+    case WM_TIMER: {// espera a página sair de verdade (até 10 s) e mais um pouco, para o motor gravar
+      static int n, fora; LPWSTR u = 0; if (wv && wv->lpVtbl->get_Source(wv, &u) == S_OK && u) { if (wcsstr(u, L"LICENCAS")) fora++; CoTaskMemFree(u); } if (++n < 50 && fora < 4) return 0; }
+      KillTimer(h, 1); SendMessageW(h, WM_CLOSE, 1, 0); return 0;
     case WM_APP: DestroyWindow(h); return 0;
     // sai da página antes de fechar: sem isso o jogo acharia que caiu e abriria mais leve na próxima vez
-    case WM_CLOSE: if (wv && !saindo) { saindo = 1; ShowWindow(h, SW_HIDE); wv->lpVtbl->Navigate(wv, L"about:blank"); SetTimer(h, 1, 900, 0); return 0; } if (saindo && ctl && w != 1) return 0; if (ctl) { ctl->lpVtbl->Close(ctl); ctl = 0; wv = 0; } DestroyWindow(h); return 0;
+    case WM_CLOSE: if (wv && !saindo) { saindo = 1; ShowWindow(h, SW_HIDE); ctl->lpVtbl->put_IsVisible(ctl, FALSE); { wchar_t v[120]; swprintf(v, 120, L"%lsLICENCAS.txt", url); wv->lpVtbl->Navigate(wv, v); } SetTimer(h, 1, 200, 0); return 0; } if (saindo && ctl && w != 1) return 0; if (ctl) { ctl->lpVtbl->Close(ctl); ctl = 0; wv = 0; } DestroyWindow(h); return 0;
     case WM_DESTROY: PostQuitMessage(0); return 0;
   } return DefWindowProcW(h, m, w, l);
 }
