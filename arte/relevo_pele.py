@@ -1,4 +1,5 @@
 # relevo fino do rosto: poros, linhas da testa, rugas entre as sobrancelhas, pés de galinha, sulco do nariz à boca e lábios.
+# Os poros ficam no programa da placa (REGIAO, gente.js): na textura viravam riscos onde ela estica.
 # Tudo é desenhado no espaço da cabeça (em distâncias entre os olhos) e gravado como mapa de normais na textura da pele.
 import numpy as np,cv2
 def posicoes(P,HA,LA):
@@ -26,12 +27,12 @@ def relevo(P,HA,LA,oy,oz,dz,my,idade=.3,bravo=0.,forca=1.,homem=1,tam=None):
     for a in(-.38,-.12,.14,.40):# canto dos olhos
         dx=x-.80;h+=(.0005+.038*I)*linha(y+.02-a*dx-.02*np.sin(dx*9),.013)*np.clip(dx/.08,0,1)*np.clip((.42-dx)/.2,0,1)*fr
     h+=(.004+.058*I)*linha(y+.29+.30*(x-.45)**2-.10*(x-.45),.026)*np.exp(-((x-.42)/.24)**2)*fr# bolsa dos olhos
-    t=np.clip((-.62-y)/(abs(my)-.50),0,1.25);h+=(.003+.075*I+.02*bravo)*linha(x-(.27+.36*t**1.15),.030+.02*t)*np.clip((-.60-y)/.10,0,1)*np.clip((y-my+.12)/.20,0,1)*fr# nariz até a boca
+    t=np.clip((-.62-y)/(abs(my)-.50),0,1.25);h+=(.080*max(I-.14,0)+.02*bravo)*linha(x-(.27+.36*t**1.15),.030+.02*t)*np.clip((-.60-y)/.10,0,1)*np.clip((y-my+.12)/.20,0,1)*fr# nariz até a boca
     h+=(.001+.055*I+.02*bravo)*linha(x-(.40+.10*np.clip(my-y,0,1)),.03)*np.clip((my-.05-y)/.08,0,1)*np.clip((y-my+.55)/.2,0,1)*fr
     la=np.clip(1-((x/.44)**2+((y-my)/.17)**2),0,1);h+=.012*np.sqrt(la)*np.sin(X*70+4*on)*(.4+.6*ruido(X,y,z,9))# lábios
     e=lambda A,ax:np.linalg.norm(np.gradient(A,axis=ax),axis=-1);mx=cv2.GaussianBlur(np.where(ok,e(O,1),0).astype('f4'),(0,0),2);mY=cv2.GaussianBlur(np.where(ok,e(O,0),0).astype('f4'),(0,0),2);md=np.median(mx[ok]);pr=np.clip(1.9-np.maximum(mx,mY)/md*.62,0,1);mx=np.clip(mx,md*.5,md*3);mY=np.clip(mY,md*.5,md*3)
     po=np.clip(ruido(X,y,z,26)*1.5-.62,0,1);lz=np.clip(1-la*4,0,1);tz=.45+.9*g(.0,-.45,.35,.5)+.8*g(.42,-.60,.26,.3)
-    h+=(-(.017 if homem else .009)*po*tz+.004*(ruido(X,y,z,48,3)-.5)+.006*(ruido(X,y,z,8,2)-.5)*(1 if homem else .6))*lz*pr
+    h+=-(.017 if homem else .009)*po*tz*lz*pr*np.clip(I*1.6-.25,0,.8)
     h+=(.012*I)*linha(((y*2.2+.6*np.abs(X)**1.4)%1.)-.5,.06)*(y<-2.6)*fr
     h*=dz*forca*.72;h=np.where(ok,h,0)
     # normal no espaço da textura: metros por ponto medidos na própria malha
