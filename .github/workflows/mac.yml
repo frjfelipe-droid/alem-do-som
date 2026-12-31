@@ -10,7 +10,7 @@ jobs:
   mac:
     strategy: {fail-fast: false, matrix: {maquina: [macos-15, macos-15-intel]}}
     runs-on: ${{ matrix.maquina }}
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Montar
@@ -32,8 +32,8 @@ jobs:
           swiftc -O amostra/mac/le.swift -o /tmp/le
           tecla() { osascript -e "tell application \"System Events\" to key code $1" || true; }
           foto() { screencapture -x /tmp/t$1.png; /tmp/le /tmp/t$1.png; }
-          for i in 1 2 3 4; do foto $i; sleep 12; done
-          tecla 125; tecla 36; for i in 5 6 7; do sleep 12; foto $i; done
+          for i in $(seq 1 24); do foto $i | tee /tmp/l; date +%T; grep -q 'Passeio livre' /tmp/l && break; sleep 12; done
+          tecla 125; tecla 36; for i in 31 32 33; do sleep 12; foto $i; done
           pgrep -lf NEBULON.app; ps aux | grep -i "webkit.*\(GPU\|WebContent\)" | grep -v grep | awk '{print $3,$4,$11}'; ls ~/Library/Logs/DiagnosticReports | head
       - uses: actions/upload-artifact@v4
         if: always()
