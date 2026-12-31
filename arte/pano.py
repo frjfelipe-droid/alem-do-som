@@ -7,7 +7,7 @@ def _obj(n,v,F,uv=None):
     o=bpy.data.objects.new(n,me);bpy.context.collection.objects.link(o);return o
 def _im(n,a,cor):
     h,w=a.shape[:2];i=bpy.data.images.new(n,w,h,float_buffer=not cor);i.colorspace_settings.name='Non-Color';p=np.ones((h,w,4),'f4');p[...,:3]=a[::-1,:,::-1]/255.;i.pixels.foreach_set(p.ravel());return i
-def amassa(P,corpo,cT,nm,sobra=.05,quadros=26,J=None,tam=1024,rigido=0.):
+def amassa(P,corpo,cT,nm,sobra=.05,quadros=26,J=None,tam=1024,rigido=0.,forma=.6):
     """P: peça da roupa (metros, pose de descanso); corpo: malha do corpo; nm: relevo original. Devolve relevo e sombra (tam x tam)."""
     bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
     vi,ini,inv=np.unique(P.vi,return_index=True,return_inverse=True);V=P.p[ini];F=inv[P.T];UV=P.uv.copy();UV[:,1]=1-UV[:,1]/.8;boa=(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2]);T=P.T[boa];F=F[boa]
@@ -39,8 +39,9 @@ def amassa(P,corpo,cT,nm,sobra=.05,quadros=26,J=None,tam=1024,rigido=0.):
         su=np.zeros_like(no);ct=np.zeros(n);np.add.at(su,ed[:,0],no[ed[:,1]]);np.add.at(su,ed[:,1],no[ed[:,0]]);np.add.at(ct,ed.ravel(),1);no=no*.6+su/np.maximum(ct,1)[:,None]*.4
     me.vertices.foreach_set('co',no.ravel().astype('f4'));me.update()
     # a malha do jogo acompanha o volume novo (os primeiros vértices da malha dividida são os originais)
-    bx=no[:nv][:,[0,2,1]]*[1,1,-1];V2=V.copy();V2[:]=np.where(np.linalg.norm(bx-V,axis=1,keepdims=True)<.04,bx,V);P.p=V2[inv].astype(P.p.dtype)
+    bx=no[:nv][:,[0,2,1]]*[1,1,-1];V2=V+(bx-V)*np.where(np.linalg.norm(bx-V,axis=1,keepdims=True)<.04,forma,0);P.p=V2[inv].astype(P.p.dtype)
     # normais lisas, juntando a costura
+    # roupa de duas camadas fica com a malha original (forma=0), senão a de dentro fura a de fora
     fn=np.cross(V2[F[:,1]]-V2[F[:,0]],V2[F[:,2]]-V2[F[:,0]]);N=np.zeros_like(V2)
     for e in range(3):np.add.at(N,F[:,e],fn)
     P.n=(N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9))[inv]
@@ -50,10 +51,12 @@ def amassa(P,corpo,cT,nm,sobra=.05,quadros=26,J=None,tam=1024,rigido=0.):
     sc.render.engine='CYCLES';sc.render.bake.use_selected_to_active=True;sc.render.bake.cage_extrusion=.012;sc.render.bake.max_ray_distance=.03;sc.render.bake.margin=10;wd=bpy.data.worlds.new('w');sc.world=wd;wd.light_settings.distance=.05
     for o in bpy.context.selected_objects:o.select_set(False)
     a.select_set(True);b.select_set(True);bpy.context.view_layer.objects.active=b;R=[]
-    for t,sa in(('NORMAL',4),('AO',24)):
+    for t,sa in(('NORMAL',4),('AO',14)):
         i=bpy.data.images.new(t,tam,tam,float_buffer=True);i.colorspace_settings.name='Non-Color';i.generated_color=(.5,.5,1,1) if t=='NORMAL' else (1,1,1,1);tb.image=i;sc.cycles.samples=sa;c.hide_render=True;b.hide_render=t=='AO' and False
         bpy.ops.object.bake(type=t);p=np.zeros(tam*tam*4,'f4');i.pixels.foreach_get(p);p=p.reshape(tam,tam,4)[::-1,:,:3][:,:,::-1];R.append(p)
-    n_=np.clip(R[0]*255,0,255);ao=cv2.GaussianBlur(R[1][...,0],(0,0),1.2);print('   pano',nv,'->',n,'pontos; dobra média %.1f mm'%(np.linalg.norm(no-co,axis=1).mean()*1000),flush=True);return n_.astype('uint8'),ao
+    # onde o raio não achou o pano (punho dobrado) o ponto sai preto: fica o relevo original, sem sombra
+    fo=cv2.dilate((R[0].sum(2)<.35).astype('uint8'),np.ones((5,5),'uint8'))>0;R[1][fo]=1.
+    n_=np.clip(R[0]*255,0,255);n_[fo]=cv2.resize(nm,(tam,tam))[fo];ao=cv2.GaussianBlur(R[1][...,0],(0,0),1.2);print('   pano',nv,'->',n,'pontos; dobra média %.1f mm'%(np.linalg.norm(no-co,axis=1).mean()*1000),flush=True);return n_.astype('uint8'),ao
 
 def acaba(T,F,uv,cl):
     """tinta por igual (a sombra vem da simulação), costuras nas emendas e desgaste do jeans"""

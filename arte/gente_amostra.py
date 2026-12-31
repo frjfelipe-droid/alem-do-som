@@ -32,7 +32,7 @@ r("(512,512),interpolation=3);tt=cv2","(512,512),interpolation=3);te=te.astype(f
 # roupa simulada (pano.py): dobras no relevo e na sombra
 r("    assa(PC);MM=",'''    if vest and not os.environ.get('LISO'):
         import pano;F,uv,cl=FR
-        cp=(pv-[0,mi,0])*es;cT=tri(corpoF)[0];T_r,qr=tex['roupa'];N_r,qn=tex['roupaN'];n2,ao=pano.amassa(vest[0],cp,cT,N_r[:1024],**o.get('pano',{}));N_r[:1024]=n2;ao=np.clip((ao-.30)/.62,0,1)[...,None];T_r[:1024]=np.clip(pano.acaba(T_r[:1024].astype(float),F,uv,cl)*(.50+.55*ao),0,255)
+        cp=(pv-[0,mi,0])*es;cT=tri(corpoF)[0];T_r,qr=tex['roupa'];N_r,qn=tex['roupaN'];n2,ao=pano.amassa(vest[0],cp,cT,N_r[:1024],**{**({} if o['roupa'] in(elenco.TM,elenco.TF) else dict(forma=0.) if o['roupa']==elenco.TL else dict(forma=0.,rigido=.10,sobra=.032)),**o.get('pano',{})});N_r[:1024]=n2;ao=np.clip((ao-.30)/.62,0,1)[...,None];T_r[:1024]=np.clip(pano.acaba(T_r[:1024].astype(float),F,uv,cl)*(.50+.55*ao),0,255)
     assa(PC);MM=''')
 # cabeça = pescoço e cabeça (ossos 3 e 4): é ela que tem as expressões e a pele em tamanho inteiro
 r("WG[q[0]][:,2].min()>.02","WG[q[0]][:,3:5].sum(1).min()>.02")
