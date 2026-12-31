@@ -14,6 +14,7 @@ import {VA,BUR as BUM} from './vale.js';
 import {abreBuraco,brasa,BIC,CASA} from './sitio.js';
 import {HIST,mao,ate,espera,AT,ator,poe,cabeca,filme,jogo,plano,perto,cabH,ombro,fala,escolha,meta,radio,poeH,F_,cel,plat,tempo,he,cam,cena,solta,ondaEm,cadaQuadro,corta,trocaHeroi} from './historia.js';
 import {largaCaderno,seguraCaderno} from './abraco.js';
+import {noColo,deitado} from './mole.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),t1=V(),t2=V(),t3=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),m4=new T.Matrix4(),R=(a=1,b)=>b==null?Math.random()*a:a+Math.random()*(b-a),PI=Math.PI;
 const cl_=document.body.classList,rumoA=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
 let lugar,fant,davi,EXT=[],seguem=0,rastro=[],cenario=null;
@@ -61,9 +62,9 @@ function mole(o,e,m){const k=Math.max(0,e);o.giro.scale.set(1-.24*cl(k,0,1.4),1+
 // o vale desta época: sem mel, sem torres
 const valeAntigo=()=>{VA.mudo=0;for(const o of[VA.torres,VA.canos,VA.colmeia,VA.tampa])if(o)o.visible=false};
 // deitado de costas
-export const noChao=(x,y,z,r)=>{poeH(x,y,z,r,'livre');H.arf=-PI/2;H.pose={A:{parado:1},arf:-PI/2,tr:30};H.livre=()=>{H.p.set(x,y,z)}};
+export const noChao=(x,y,z,r)=>{poeH(x,y,z,r,'livre');H.arf=-PI/2;H.pose={A:{parado:1},arf:-PI/2,tr:30};H.livre=()=>{H.p.set(x,y,z)};H.mov=(o,dt)=>deitado(o,dt,tempo*1.5)};
 // alguém leva o Davi desmaiado no colo
-export const colo=o=>{const cY=V(),cZ=V(),cX=V(),w=V(),qa=new T.Quaternion(),QY=new T.Quaternion().setFromAxisAngle(V(0,1,0),PI/2).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),-.62));H.livre=()=>{H.p.copy(o.raiz.position);H.v.set(0,0,0)};H.pose={A:{colo:1},arf:0,tr:30};H.arf=0;H.mov=h=>{o.raiz.updateMatrixWorld(true);o.raiz.getWorldQuaternion(qa);cX.set(1,0,0).applyQuaternion(qa);cY.set(0,1,0).applyQuaternion(qa);cZ.set(0,0,1).applyQuaternion(qa);o.B[2].getWorldPosition(w);h.giro.quaternion.identity();h.giro.position.set(0,.95,0);h.raiz.quaternion.copy(qa).multiply(QY);h.raiz.position.copy(w).addScaledVector(cX,-.16).addScaledVector(cY,-.06).addScaledVector(cZ,.36).add(cY.set(0,-1.0,0).applyQuaternion(h.raiz.quaternion));const s=Math.sin(tempo*3.9);h.mais({4:[-.42,.35,0],3:[-.10,.1,0],10:[.35+.05*s,0,-.25],11:[.30,0,0],14:[.10*s,0,0],18:[-.10*s,0,0]});h.raiz.updateMatrixWorld(true)};
+export const colo=o=>{const cY=V(),cZ=V(),cX=V(),w=V(),qa=new T.Quaternion(),QY=new T.Quaternion().setFromAxisAngle(V(0,1,0),PI/2).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),-.62));H.livre=()=>{H.p.copy(o.raiz.position);H.v.set(0,0,0)};H.pose={A:{colo:1},arf:0,tr:30};H.arf=0;H.mov=(h,dt)=>{o.raiz.updateMatrixWorld(true);o.raiz.getWorldQuaternion(qa);cX.set(1,0,0).applyQuaternion(qa);cY.set(0,1,0).applyQuaternion(qa);cZ.set(0,0,1).applyQuaternion(qa);o.B[2].getWorldPosition(w);h.giro.quaternion.identity();h.giro.position.set(0,.95,0);h.raiz.quaternion.copy(qa).multiply(QY);h.raiz.position.copy(w).addScaledVector(cX,-.16).addScaledVector(cY,-.06).addScaledVector(cZ,.36).add(cY.set(0,-1.0,0).applyQuaternion(h.raiz.quaternion));h.mais({4:[-.20,.30,0],3:[-.10,.1,0],2:[.10,0,0]});noColo(h,dt,cZ.setFromMatrixColumn(o.raiz.matrixWorld,2),{cab:.62})};
  o.mov=(q,dt)=>{q.sobre('leva',[5,6,7,8,9,10,11,12],1);q.raiz.updateMatrixWorld(true);he.B[14].getWorldPosition(w).add(he.B[18].getWorldPosition(cX)).multiplyScalar(.5);mao(q,6,w.x,w.y-.085,w.z,.9);he.B[2].getWorldPosition(w);mao(q,10,w.x,w.y-.13,w.z,.9)}};
 // lampião na mão, balançando com o passo
 const lampiao=o=>obj('lampiao','lampA');

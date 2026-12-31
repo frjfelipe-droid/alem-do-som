@@ -3,7 +3,7 @@ import {fala_na,monta} from './fala.js';
 import {ILH,TELA,T,U,LUG,BX,BZ,cl,mix,suav,volta} from './base.js';
 import {H,E,CAM,chaoEm} from './heroi.js';
 import {GR,PRACAS} from './cidade.js';
-import {boneco,PAI,dobra} from './gente.js';
+import {boneco,PAI,dobra,pronta} from './gente.js';
 import {PED,EXTRA,assusta,distante} from './vida.js';
 import {LEM,preparaLembranca} from './lembranca.js';
 import {HF,VESPAS,TIROS,TEMPO,chama,some,limpa,vivas,explode,passoVespas,peca} from './vespa.js';
@@ -15,6 +15,7 @@ import {FAZENDA} from './fazenda.js';
 import {FINAL,preparaFinal} from './final.js';
 import {NOITE,ligaPula,ligaFant} from './sacrificio.js';
 import {encosta} from './abraco.js';
+import {noColo} from './mole.js';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),t1=V(),t2=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),m4=new T.Matrix4(),EY=V(0,1,0);
 export const HIST={on:0,fase:-1,filme:0,alvo:null,log:[]};
 let cam,he,cena,solta,ondaEm,tempo=0,fila=[],pula=0,toque=0,plano_=null,mistura=0,mp=V(),mq=new T.Quaternion(),mf=60,quadroF=null,rad=0,geracao=0;
@@ -23,7 +24,7 @@ class Parou extends Error{constructor(){super('parou');this.parou=1}}
 const ate=f=>new Promise((ok,no)=>{const g=geracao;fila.push(()=>{if(g!==geracao){no(new Parou());return 1}let r;try{r=f()}catch(e){no(e);return 1}if(r){ok();return 1}})});
 const espera=s=>{const t=tempo+s;return ate(()=>tempo>=t||HIST.filme&&pula)};
 // ---- atores
-const AT={};async function ator(n,modelo=n){const g=geracao;if(!AT[n]){const o=await boneco(modelo);o.raiz.visible=false;if(modelo==='livia')o.raiz.scale.setScalar(.945);cena.add(o.raiz);distante(o);AT[n]=Object.assign(o,{A:{parado:1},rumo:0,fala:0,g:0,R0:{},anda_:null,tr:7,ft:Math.random()*9})}await 0;if(g!==geracao)throw new Parou();return AT[n]}
+const AT={};async function ator(n,modelo=n){const g=geracao;if(!AT[n]){const o=await boneco(modelo);o.raiz.visible=false;if(modelo==='livia')o.raiz.scale.setScalar(.945);cena.add(o.raiz);distante(o);AT[n]=Object.assign(o,{A:{parado:1},rumo:0,fala:0,g:0,R0:{},anda_:null,tr:7,ft:Math.random()*9})}await pronta(modelo);await 0;if(g!==geracao)throw new Parou();return AT[n]}
 const poe=(o,x,z,rumo=0,y)=>{const p=o.raiz.position,sa=!o.raiz.visible||o.preso||Math.hypot(p.x-x,p.z-z)>.4;p.set(x,y??chaoEm(x,z,3).h,z);if(sa){o.corte();o.rv=rumo}o.cg=null;o.rumo=rumo;o.raiz.visible=true;o.anda_=null;o.A={parado:1};o.R0={};o.olho=null;o.solta();o.preso=0};
 const cabeca=(o,v=V())=>o.B[4].getWorldPosition(v).add(t2.set(0,.07,0));
 function passoAtores(dt){for(const n in AT){const o=AT[n];if(!o.raiz.visible)continue;const r=o.raiz;let rit=o.ritmo||0,A=o.A;
@@ -40,8 +41,10 @@ const GE=[// gestos de quem fala: mão que explica, duas mãos abertas, mão no 
 function gesto(o){const g=o.g;if(!(g>.01)||o.preso)return;let an=0;for(const n in o.w)if(/^(anda|trota|corre)/.test(n))an+=o.w[n];const f=o.ft,k=suav(0,1,g)*(1-suav(.05,.6,an));o.mais(GE[o.gt||0](k,f));o.mais({4:[.05*Math.sin(f*2.3)*g,.05*Math.sin(f*1.3)*g,.03*Math.sin(f*1.7)*g],2:[0,.05*Math.sin(f*1.1)*g,0]})}
 const falou=(o,tx)=>{let h=0;for(let i=0;i<tx.length;i+=3)h=h*7+tx.charCodeAt(i)|0;const n=[0,1,3,4,2][(h>>>2)%5];o.gt=/\b(eu|meu|minha|obrigad|amo|desculp|perd[ãa]o|cora[çc][ãa]o)/i.test(tx)&&h%3?2:n}
 // ---- filme
-const filme=()=>{if(!HIST.filme){mistura=1;mp.copy(cam.position);mq.copy(cam.quaternion);mf=cam.fov}HIST.filme=1;pula=0;document.body.classList.add('filme');H.semMarca=1;H.semDano=1;$('obj').textContent='';if(H.est==='chao'){const v=Math.hypot(H.v.x,H.v.z);H.v.multiplyScalar(v>2.4?2.4/v:1)}H.vida=100;for(const o of PED)o.longe=1};
-const jogo=()=>{if(HIST.filme){mistura=1;mp.copy(cam.position);mq.copy(cam.quaternion);mf=cam.fov}HIST.filme=0;pula=0;plano_=null;document.body.classList.remove('filme');$('leg').textContent='';$('quem').textContent='';H.semMarca=0;H.semDano=0;CAM.dd=null;CAM.ini=0;TEMPO.k=1;for(const n in AT)AT[n].fala=0;he.fala_=0};
+// na cena, o cursor volta para a tela (escolhas, Pular cena); no jogo, a câmera pega o mouse de novo sozinha
+let tinhaMouse=0;const soltaMouse=()=>{if(document.pointerLockElement){tinhaMouse=1;document.exitPointerLock?.()}},pegaMouse=()=>{if(!tinhaMouse)return;tinhaMouse=0;try{document.getElementById('tela')?.requestPointerLock?.()?.catch?.(()=>0)}catch{}};
+const filme=()=>{soltaMouse();if(!HIST.filme){mistura=1;mp.copy(cam.position);mq.copy(cam.quaternion);mf=cam.fov}HIST.filme=1;pula=0;document.body.classList.add('filme');H.semMarca=1;H.semDano=1;$('obj').textContent='';if(H.est==='chao'){const v=Math.hypot(H.v.x,H.v.z);H.v.multiplyScalar(v>2.4?2.4/v:1)}H.vida=100;for(const o of PED)o.longe=1};
+const jogo=()=>{pegaMouse();if(HIST.filme){mistura=1;mp.copy(cam.position);mq.copy(cam.quaternion);mf=cam.fov}HIST.filme=0;pula=0;plano_=null;document.body.classList.remove('filme');$('leg').textContent='';$('quem').textContent='';H.semMarca=0;H.semDano=0;CAM.dd=null;CAM.ini=0;TEMPO.k=1;for(const n in AT)AT[n].fala=0;he.fala_=0};
 // plano: câmera de a até b em d segundos, olhando de o até p
 const pega=v=>typeof v==='function'?v():v;
 // num corte, o herói que acabou de pousar já aparece de pé
@@ -55,7 +58,7 @@ async function fala(o,nome,tx,d){for(const n in AT)AT[n].fala=0;he.fala_=0;if(o)
 const viaja=async(r=H.rumo,{tx='',s=3,sobe=.45,max=95,frente=0}={})=>{filme();meta('');const c=Math.cos(sobe),d=V(Math.sin(r)*c,Math.sin(sobe),Math.cos(r)*c),p0=H.p.clone(),q=V();let v=4,t=0;if(H.est==='chao'){som.salto(1);ondaEm(p0,6,.9)}H.ga=null;H.est='livre';H.rumo=r;let hv=0;H.livre=dt=>{t+=dt;v=Math.min(max,v+dt*(t<.5?16:46));H.rumo=r;/* na cidade sobe reto até passar dos telhados */const vao=LUG.n||Math.max(chaoEm(H.p.x+Math.sin(r)*14,H.p.z+Math.cos(r)*14,1e9).h,chaoEm(H.p.x+Math.sin(r)*34,H.p.z+Math.cos(r)*34,1e9).h)+4<H.p.y?1:0;hv=mix(hv,vao,1-Math.exp(-5*dt));H.v.set(d.x*v*hv,mix(v,d.y*v,hv),d.z*v*hv);H.p.addScaledVector(H.v,dt);if(t<.7)H.p.y+=dt*7;H.pose={A:{turbo:suav(26,60,v),voa:1-suav(26,60,v)},arf:-mix(1.15,sobe,hv)*suav(0,.5,t),rol:Math.sin(t*1.3)*.08,tr:7}};corta();const lado=V(Math.cos(r),0,-Math.sin(r));plano(frente?()=>q.copy(H.p).addScaledVector(d,5.2-t*.35).addScaledVector(lado,2.6-t*.5).setY(H.p.y+1.5-t*.2):()=>q.copy(p0).lerp(H.p,suav(0,1.2,t)*.90).addScaledVector(d,-5.4).addScaledVector(lado,2.0).setY(p0.y*(1-suav(0,1.2,t)*.90)+H.p.y*suav(0,1.2,t)*.90+1.9),null,()=>t1.copy(H.p).setY(H.p.y+.8),null,s+2,52);som.vento(.8);if(tx)$('leg').textContent=tx;await espera(s);if(tx)$('leg').textContent='';H.livre=H.pose=null};
 // chega voando e pousa em p, com a câmera ao lado
 const aterra=async(x,y,z,r,s=2.2)=>{filme();H.est='chao';HIST.pousa=1;poeH(x,y,z,r);corta();const f=V(Math.sin(r),0,Math.cos(r)),l=V(f.z,0,-f.x),g=(a,b,h)=>V(x+f.x*a+l.x*b,y+h,z+f.z*a+l.z*b);plano(g(4.6,3.2,1.5),g(3.8,2.6,1.4),()=>he.raiz.position.clone().add(t2.set(0,.9,0)),null,s+1,46);await espera(s)};
-async function escolha(L){$('quem').textContent='Davi';const c=$('esc');c.innerHTML='';let r=-1;L.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();r=i};c.append(b)});HIST.escolhe=i=>r=i;await ate(()=>r>=0||pula);c.innerHTML='';HIST.escolhe=null;$('quem').textContent='';return Math.max(0,r)}
+async function escolha(L){$('quem').textContent='Davi';soltaMouse();const c=$('esc');c.innerHTML='';let r=-1;L.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();r=i};if(!cel){b.dataset.n=i+1;b.onpointerenter=()=>marca(i)}c.append(b)});let q=0;const marca=i=>{q=(i+L.length)%L.length;[...c.children].forEach((b,k)=>b.classList.toggle('sel',k===q))};if(!cel)marca(0);const te=e=>{const n=/^(?:Digit|Numpad)(\d)$/.exec(e.code);if(n&&+n[1]>=1&&+n[1]<=L.length)r=n[1]-1;else if(/^(ArrowRight|ArrowDown|KeyD|KeyS)$/.test(e.code))marca(q+1);else if(/^(ArrowLeft|ArrowUp|KeyA|KeyW)$/.test(e.code))marca(q-1);else if(/^(Enter|NumpadEnter|Space|KeyE)$/.test(e.code)&&!e.repeat)r=q;else return;e.preventDefault();e.stopPropagation()};addEventListener('keydown',te,true);HIST.escolhe=i=>r=i;try{await ate(()=>r>=0||pula)}finally{removeEventListener('keydown',te,true);c.innerHTML='';HIST.escolhe=null}$('quem').textContent='';return Math.max(0,r)}
 // ---- textos pequenos no canto: objetivo e rádio
 let ma_='';const meta=(tx,alvo=null)=>{const k=tx.replace(/[\d:]+/g,'');if(k&&k!==ma_)som.sinal();ma_=k;$('obj').textContent=tx;HIST.alvo=alvo};
 const radio=(quem,tx,d)=>{som.radio();$('rad').textContent=quem+': '+tx;rad=tempo+(d||tx.length*.07+2);HIST.log.push('(rádio) '+quem+': '+tx)};
@@ -84,7 +87,7 @@ const carrega=o=>{H.leva=1;o.anda_=o.chega=null;o.preso=1;o.semPe=1;o.A={colo:1}
   cQ.copy(q1).multiply(q2.setFromAxisAngle(EY,Math.PI/2));cP.copy(w).addScaledVector(cX,-.06).addScaledVector(cY,-1.06+c.b).addScaledVector(cZ,.34);o.raiz.quaternion.slerpQuaternions(c.q,cQ,k);o.raiz.position.copy(c.p).add(H.p).lerp(cP,k);o.raiz.updateMatrixWorld(true);
   const j=suav(.35,1,c.t);if(j<=0)return;o.B[14].getWorldPosition(cA).add(o.B[18].getWorldPosition(cP)).multiplyScalar(.5).addScaledVector(cY,-.085).addScaledVector(cZ,.05);mao(he,6,cA.x,cA.y,cA.z,j);
   o.B[2].getWorldPosition(cA).addScaledVector(cY,-.13).addScaledVector(cZ,.07).addScaledVector(cX,.03);mao(he,10,cA.x,cA.y,cA.z,j);
-  he.B[3].getWorldPosition(cA).addScaledVector(cY,.02).addScaledVector(cZ,-.09).addScaledVector(cX,.07);mao(o,6,cA.x,cA.y,cA.z,j);o.B[1].getWorldPosition(cA).addScaledVector(cY,.16).addScaledVector(cZ,.02).addScaledVector(cX,.16);mao(o,10,cA.x,cA.y,cA.z,j)};
+  he.B[3].getWorldPosition(cA).addScaledVector(cY,.02).addScaledVector(cZ,-.09).addScaledVector(cX,.07);mao(o,6,cA.x,cA.y,cA.z,j);noColo(o,dt,cZ,{cab:.30,k:j})};
  ondaEm(H.p.clone().setY(H.p.y+1),2,.4);som.pano(1);som.vento(.5)};
 // põe a pessoa de pé na frente dele, sem pular; depois ela pode andar até [x,z] e virar para r
 const desce=(o,vai,r)=>{const leva=o.mov,p=o.raiz.position,p0=V(),d=V(),qa=new T.Quaternion(),qb=new T.Quaternion();let t=-.32,ru=0;H.abx=1.25;o.R0={sorri:.4,sobe:.4};som.pano(.8);
