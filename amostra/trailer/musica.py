@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
-import sys
+import sys,os
 R=44100;B=60/100;C=4*B;T=72;N=int(T*R);rg=np.random.default_rng(7)
 sec=np.zeros((N,2));mol=np.zeros((N,2))  # seco e o que vai para a sala
 def filt(x,f,t='low',o=2):return sosfilt(butter(o,np.array(f)/(R/2),t,output='sos'),x)
@@ -95,6 +95,20 @@ for k,m,d in((24,74,2.9),(24.75,78,.95),(25,81,3.8),(26,78,1.9),(26.5,83,1.9),(2
 estouro(c(24),1);prato(c(24),.14);estouro(c(26),.7);sobe(c(27),C*.95,.30)
 estouro(c(28),1.15);prato(c(28),.16,3.2)
 for m,p in zip((38,50,54,57,62,66,69,74),(0,-.3,.3,-.5,.5,-.2,.2,0)):metal(m,c(28),2.6,.075,p);cordas(m+12,c(28),3.0,.045,.05,1.4,3600,-p);coro(m+12 if m<60 else m,c(28),3.0,.05,p)
+# efeitos no tempo da imagem: soco (carne e grave), vidro e entulho, vento de passagem, raio
+def soco(t,v=1):
+    n=int(.5*R);q=np.arange(n)/R;x=np.sin(2*np.pi*(55*q+60*(1-np.exp(-q*30))/30))*np.exp(-q*11)*1.3+filt(rg.standard_normal(n),[300,2600],'band')*np.exp(-q*38)*2.4;poe(np.tanh(x*2),t,v,0,.3)
+def entulho(t,d,v):
+    n=int(d*R);x=np.zeros(n)
+    for _ in range(int(130*d)):
+        i=int(rg.beta(1,2.4)*(n-4000));m=int(rg.uniform(400,3800));q=np.arange(m)/R;x[i:i+m]+=filt(rg.standard_normal(m),[rg.uniform(300,1500),rg.uniform(2500,8000)],'band')*np.exp(-q*rg.uniform(40,120))*rg.uniform(.3,1.4)
+    poe(x,t,v,rg.uniform(-.2,.2),.35)
+def vento(t,d,v,pan=0):
+    n=int(d*R);k=np.linspace(-1,1,n);w=np.exp(-(k*2.6)**2);x=rg.standard_normal(n);poe((filt(x,[180,900],'band')+filt(x,[900,3200],'band')*w*.7)*w,t,v,pan,.35)
+def raio(t,d,v):
+    n=int(d*R);q=np.arange(n)/R;x=np.tanh(serra(92,n,3,.02,.0)*3+filt(rg.standard_normal(n),[800,5000],'band')*(.5+.5*np.sign(np.sin(2*np.pi*31*q)))*.8);poe(filt(x,4200)*env(n,.03,.25),t,v,.1,.4)
+for l in os.environ.get('EF','').split():
+    nm,*a=l.split(',');globals()[nm](*map(float,a))
 # sala grande
 n=int(3.0*R);q=np.arange(n)/R;out=sec.copy()
 for ch in(0,1):

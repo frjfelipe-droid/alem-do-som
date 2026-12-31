@@ -1,8 +1,9 @@
+# monta o trailer: cenas filmadas por testes/trailer.js + textos (cart.js) + trilha (musica.py)
 import cv2,numpy as np,subprocess,os,sys
 S=os.environ['S']+'/tr/';W,H=1920,1080;h=816;y0=(H-h)//2;F=25
 # início, quadros, cena, primeiro quadro, velocidade
-C=[(75,'campus',0),(60,'lindo',0),(75,'nasce',0),(45,'buraco',0),(45,'queda',0),(60,'planta',0),(60,'noitefre',0),(60,'vale',0),(60,'zcara',0),(45,'ceifa',0),(45,'rainha',0),(45,'sentcu',0),(45,'regente',0),
- (60,'rem1',0),(60,'diafre',0),(60,'luta',0),(60,'raj',0),(60,'rem2',0),(30,'noitevoo',0),(90,'furo',0),(60,'vai',0),(90,'prom',0),(90,'aug',0),(60,'lev',0),(360,'menu',0)]
+C=[(75,'campus',0),(60,'lindo',0),(75,'nasce',0),(45,'buraco',0),(45,'queda',0),(60,'planta',0),(45,'noitefre',0),(15,'noitevoo',15),(60,'vale',0),(60,'zcara',0),(45,'ceifa2',0),(45,'rainha',0),(45,'sentcu',0),(45,'regente',0),
+ (60,'rem4',0),(60,'diafre',0),(60,'luta2',0),(60,'raj',0),(55,'rem2',0),(15,'rem1',10),(30,'noitevoo',0),(90,'furo',0),(50,'vai',0),(90,'prom',0),(90,'aug',0),(60,'amo',0),(360,'menu',0)]
 TX=[('t1',18,72),('t2',138,206),('t3',303,358),('t4',423,478),('t5',483,538),('q1',1206,1284),('q2',1296,1374),('nome',1680,1800),('sub',1705,1800)]
 IM={k:cv2.imread(f'{S}ct/{k}.png',-1).astype(np.float32)/255 for k,_,_ in TX}
 FL={360:.55,720:.8,1440:.7,1680:.55};N=1800

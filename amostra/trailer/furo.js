@@ -1,0 +1,2 @@
+await J(()=>{window.ROBO=1;window.SEMDIA=window.SEMEXTRA=1;document.getElementById('pnoi').click()});await passa(40);
+await J(([k,t])=>{if(t)window.TIPO_=t;const A=__A,L=A.PRED.filter(p=>!p.y0&&!p.bx&&p.h>17&&p.h<40&&p.x1-p.x0>11);const p=L[k*7%L.length],z=(p.z0+p.z1)/2,H=A.H;zera();H.est='voo';const s=p.B.f===1?-1:1;H.p.set((p.x0+p.x1)/2,9,s>0?p.z0-66:p.z1+66);H.rumo=s>0?0:Math.PI;A.CAM.yaw=H.rumo+Math.PI;A.CAM.pit=.1;H.v.set(0,0,50*s);H.sp=50;H.vida=100;window.PF=s;window.PX=(p.x0+p.x1)/2;window.PZ=s>0?p.z1:p.z0},[+process.env.K||0,process.env.TIPO||'escritorio']);

@@ -1,0 +1,8 @@
+// fotos dirigidas da missão
+await J(()=>{window.ROBO=1;window.SEMDIA=1;window.PULO=7;document.getElementById('con').click()});
+await g.waitForFunction(()=>/Marina|meta/.test(document.getElementById('rad')?.textContent||'')&&__A.HIST.log.some(l=>/Sentinelas/.test(l)),null,{timeout:60000,polling:200}).catch(()=>0);
+const PF=async(cond,n=400)=>{for(let i=0;i<n;i++){const r=await J(c=>{passa(3);if(__A.HIST.filme&&window.TOCA)__A.HIST.toca();return eval(c)},cond);if(r)return r;await J(()=>new Promise(r=>setTimeout(r,0)))}log('não veio',cond)};
+log('pronto',performance.now()/1000|0);if(process.env.INTRO){await PF("document.getElementById('leg').textContent.startsWith('Univ')");await passa(50);await (async()=>0)('fila');await passa(170);await (async()=>0)('davi');await J(()=>{window.TOCA=1});await PF("/ligadas/.test(document.getElementById('leg').textContent)");await J(()=>{window.TOCA=0});await passa(40);await (async()=>0)('estatua');await J(()=>{window.TOCA=1});await PF("/quatro travas/.test(document.getElementById('leg').textContent)");await J(()=>{window.TOCA=0});await passa(30);await (async()=>0)('nucleo');await J(()=>{window.TOCA=1});
+}await J(()=>{window.TOCA=1});
+await PF("!__A.HIST.filme&&__A.VESPAS.some(e=>e.tipo==='senti')");await passa(20);await (async()=>0)('acorda');
+await PF("(__A.H.vida=100,__A.VESPAS.some(e=>e.modo==='rajada'&&e.bo>.8))");await J(()=>{const e=__A.VESPAS.find(e=>e.modo==='rajada'),H=__A.H;H.p.set(e.p.x+Math.sin(e.at.rv+.25)*9,.2,e.p.z+Math.cos(e.at.rv+.25)*9);__A.CAM.yaw=Math.atan2(H.p.x-e.p.x,H.p.z-e.p.z)+.5;__A.CAM.pit=.05;__A.CAM.solto=0;__A.CAM.ini=0;H.v.set(0,0,0);H.est='chao'});
