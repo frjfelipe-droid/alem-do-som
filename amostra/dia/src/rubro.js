@@ -44,7 +44,7 @@ const equipo=()=>liga(new T.MeshStandardMaterial(),{k:'equipo',...PECA,fp:PECA.f
 // roupa solta: folga pequena nas mangas, no tronco e nas pernas
 const f_=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},folga=(x,y,z)=>{x=Math.abs(x);const m=f_(.21,.25,x)*f_(.440,.40,x)*f_(1.02,1.1,y),t=(1-f_(.17,.21,x))*f_(1.0,1.05,y)*f_(1.30,1.2,y),p=f_(.17,.22,y)*f_(.86,.80,y);return .0055*Math.max(m,t*.6,p)};
 export async function rubro(){const o=await boneco('fant');corpoLimpo(o,n=>pano(o.J,n==='cabeca'?1:0),folga);await pecas(o,'dia/arte/rubro.bin',equipo());forte(o,{om:.026,bra:.30,ant:.22,cox:.15,can:.15,pei:1,pes:.14});o.rubro=1;{// mão de lançar teia: duas formas a mais na malha, uma por mão
-  const c=o.corpo.children.find(m=>m.name==='corpo'),g=c.geometry,[e,d]=gestos((await modelo('fant')).G.corpo);g.morphAttributes={position:[...g.morphAttributes.position,e[0],d[0]],normal:[...g.morphAttributes.normal,e[1],d[1]]};c.updateMorphTargets();o.gesto=(l,k)=>{const f=c.morphTargetInfluences;f[0]=Math.max(f[0],k);f[1]=l?0:k;f[2]=l?k:0}}
+  const c=o.corpo.children.find(m=>m.name==='corpo'),g=c.geometry,nb=g.morphAttributes.position.length,[e,d]=gestos((await modelo('fant')).G.corpo);g.morphAttributes={position:[...g.morphAttributes.position,e[0],d[0]],normal:[...g.morphAttributes.normal,e[1],d[1]]};c.updateMorphTargets();o.gesto=(l,k)=>{const f=c.morphTargetInfluences;f[0]=Math.max(f[0],k);f[nb]=l?0:k;f[nb+1]=l?k:0}}
  
  const c=await fetch('dia/assets/modelo.json').then(r=>r.ok?r.json():null).catch(()=>null);if(c?.glb)try{await usaGlb(o,c.glb,c)}catch(e){console.warn('modelo não abriu, fica o boneco: '+(e?.message||e))}return o}
 // ---- encaixe do seu modelo: qualquer .glb com esqueleto humano (nomes do Mixamo ou os de modelo.json)

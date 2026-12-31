@@ -24,6 +24,7 @@ const mostra=()=>cb.remove('intro');
 // corpo: peito firme e braços que se abrem devagar, palmas para a frente
 const abre=o=>{const k=suv(2.6,8.2,te),r=Math.sin(te*.55),a=mx(.26,1.36,k)+.025*r,L=.555,x=Math.sin(a)*L,y=-Math.cos(a)*L;o.mais({1:[-.02,0,0],2:[-.03,0,0],3:[-.09-.012*r,0,0],4:[mx(.02,-.05,k),mx(-.10,0,k),0],13:[-.10-.02*r,0,0],14:[.20,0,0],15:[.42,0,0],17:[.03,0,0],18:[.10+.02*r,0,0],19:[.50,0,0]});
  maosEm(o,[6,10].map(b=>[b,b,[x,y,mx(.05,-.02,k)],[mx(.25,.05,k),mx(-.2,-.9,k),-1],[mx(.25,1,k),mx(-1,-.10,k),mx(.10,.12,k)],[mx(-1,.0,k),mx(0,.42,k),mx(.15,1,k)]]))};
+const palma=k=>O.he().raiz.traverse(m=>{if(m.name==='corpo'&&m.morphTargetInfluences?.length>1)m.morphTargetInfluences[1]=k});
 function camera(cam,dt,tela){const v=Math.min(dt,.05);if(te<FIM)te=Math.min(FIM+1e-3,te+v*(pres?3.2:1));else te+=v;const pe=tela<1,r=H.rumo,sx=Math.sin(r),sz=Math.cos(r),rx=-sz,rz=sx,k=suv(2.8,FIM-.9,te),ini=Math.min(te,4);
  // volta: do peito, um pouco de baixo, até as costas, cada vez mais longe
  const an=mx(.80-.05*ini,Math.PI+.05*Math.sin(Math.max(0,te-FIM)*.09),k),di=mx(1.75+.06*ini,pe?12.5:9.4,suv(3.2,FIM,te))+(te>FIM?.35*(1-Math.cos((te-FIM)*.06)):0),c=Math.cos(an),s=Math.sin(an),al=mx(1.16,1.12,k),y0=H.p.y;
@@ -33,10 +34,10 @@ function camera(cam,dt,tela){const v=Math.min(dt,.05);if(te<FIM)te=Math.min(FIM+
  if(te>FIM-2.6)mostra();
  // o sol nasce na beirada da Terra, bem atrás dele. A Terra vem inclinada para a beirada ficar na altura do peito
  const lz=mx(.55,1,suv(.2,3.2,te)),so=.012,el=mx(-.012,.030,suv(5,FIM+2,te)),dp=Math.acos(1/1.064)-.012;SO_.set(sx+rx*so,el,sz+rz*so).normalize();CM.uDi.value.copy(SO_);CM.uSo.value=mx(.35,1,suv(2,8,te));CM.uCe.value.set(sx*Math.sin(dp),-Math.cos(dp),sz*Math.sin(dp)).multiplyScalar(1.064);
- O.sol.set(sx+rx*mx(-.55,so,k),mx(.34,.10,k),sz+rz*mx(-.55,so,k)).normalize();O.lua.color.setRGB(1,.84,.66);O.lua.intensity=mx(2.6,7,k)*lz;O.hemi.color.setRGB(.35,.55,1);O.hemi.groundColor.setRGB(1,.6,.3);O.hemi.intensity=.05;O.cena.environmentIntensity=mx(.10,.05,k);
- if(H.pose)H.pose.punho=1-suv(3.6,6.6,te);H.v.set(0,0,0);H.p.y=ALT+.05*Math.sin(te*.45);H.neb=0;const he=O.he();he.molho=.12;he.vai=null;abre(he);passoCapaMenu(he,te*.8+3,SO_)}
+ O.sol.set(sx+rx*mx(-.55,so,k),mx(.34,.10,k),sz+rz*mx(-.55,so,k)).normalize();O.lua.color.setRGB(1,.84,.66);O.lua.intensity=mx(2.6,3.6,k)*lz;O.hemi.color.setRGB(.35,.55,1);O.hemi.groundColor.setRGB(1,.6,.3);O.hemi.intensity=.05;O.cena.environmentIntensity=mx(.10,.05,k);
+ if(H.pose)H.pose.punho=1-suv(3.4,5.6,te);H.v.set(0,0,0);H.p.y=ALT+.05*Math.sin(te*.45);H.neb=0;const he=O.he();he.molho=.12;he.vai=null;abre(he);palma(.9*suv(4.4,7.4,te));passoCapaMenu(he,te*.8+3,SO_)}
 export const cenaMenu=()=>{const novo=!ja++&&!window.ROBO&&(!/[?&]teste/.test(location.search)||/[?&]intro/.test(location.search))&&!matchMedia('(prefers-reduced-motion:reduce)').matches;MENU.on=1;pres=0;te=novo?0:FIM-2.6;O.lugar(2,'');O.ceu.material=matCeuMenu;cb.add('esp');cb.toggle('intro',novo);capaMenu();H.chega=null;H.p.set(0,ALT,0);H.v.set(0,0,0);H.rumo=H.rv=.6;H.est='livre';H.pose={A:{altivo:1},tr:5};H.cam=camera;const he=O.he();he.raiz.visible=true;H.mov=()=>{};he.corte?.();som.clima(0)};
-export function saiCena(livre){document.activeElement?.blur?.();MENU.on=0;cb.remove('esp','intro');tiraCapaMenu();const he=O.he();he.molho=1;H.mov=null;if(O.LUG.n===2)O.lugar(0);const b=HIST.P.ini;H.cam=H.pose=null;H.neb=0;if(H.est==='livre')H.est='chao';poeH(b.x,b.h+.62,b.z,b.r);if(livre){poeH(30,.16,8,Math.PI/2);som.clima(0)}}
+export function saiCena(livre){document.activeElement?.blur?.();MENU.on=0;cb.remove('esp','intro');tiraCapaMenu();const he=O.he();he.molho=1;H.mov=null;palma(0);if(O.LUG.n===2)O.lugar(0);const b=HIST.P.ini;H.cam=H.pose=null;H.neb=0;if(H.est==='livre')H.est='chao';poeH(b.x,b.h+.62,b.z,b.r);if(livre){poeH(30,.16,8,Math.PI/2);som.clima(0)}}
 export const antesMenu=()=>{if(MENU.on)E.x=E.y=E.pula=E.voa=E.desce=E.golpe=0};
 // ---- telas
 export const cap=f=>f>=NC4?'6: O Último Voo':f>=NC3?'5: Meio-Dia':f>=NC2?'4: O Vale Calado':f>=NC1?'3: A Primeira Noite':f>=NCF?'2: A Fazenda':'1: O Evento';
