@@ -133,7 +133,7 @@ static HWND avisoInstala(void) {
 }
 
 // ---------- a janela do jogo
-static HWND J; static ICoreWebView2Controller *ctl; static ICoreWebView2 *wv; static int falhou, cheia; static WINDOWPLACEMENT antes_ = {sizeof antes_}; static wchar_t url[80];
+static HWND J; static ICoreWebView2Controller *ctl; static ICoreWebView2 *wv; static int falhou, cheia, saindo; static WINDOWPLACEMENT antes_ = {sizeof antes_}; static wchar_t url[80];
 // todo aviso do WebView2 tem a mesma forma: quem fala e o que aconteceu
 typedef struct Ouve { const void *const *v; HRESULT (*f)(void *, void *); const IID *q; } Ouve;
 static HRESULT STDMETHODCALLTYPE oQ(Ouve *o, REFIID r, void **p) { if (IsEqualIID(r, &IID_IUnknown) || IsEqualIID(r, o->q)) { *p = o; return S_OK; } *p = 0; return E_NOINTERFACE; } static ULONG STDMETHODCALLTYPE oR(Ouve *o) { return 1; }
@@ -174,8 +174,10 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
     case WM_GETMINMAXINFO: ((MINMAXINFO *)l)->ptMinTrackSize = (POINT){640, 400}; return 0;
     case WM_DPICHANGED: { RECT *r = (RECT *)l; if (!cheia) SetWindowPos(h, 0, r->left, r->top, r->right - r->left, r->bottom - r->top, SWP_NOZORDER | SWP_NOACTIVATE); return 0; }
     case WM_PAINT: { PAINTSTRUCT p; HDC d = BeginPaint(h, &p); if (!ctl) { RECT r; GetClientRect(h, &r); SetBkMode(d, TRANSPARENT); SetTextColor(d, RGB(150, 190, 215)); DrawTextW(d, L"Abrindo o NEBULON...", -1, &r, DT_CENTER | DT_VCENTER | DT_SINGLELINE); } EndPaint(h, &p); return 0; }
+    case WM_TIMER: KillTimer(h, 1); SendMessageW(h, WM_CLOSE, 1, 0); return 0;
     case WM_APP: DestroyWindow(h); return 0;
-    case WM_CLOSE: if (ctl) { ctl->lpVtbl->Close(ctl); ctl = 0; wv = 0; } DestroyWindow(h); return 0;
+    // sai da página antes de fechar: sem isso o jogo acharia que caiu e abriria mais leve na próxima vez
+    case WM_CLOSE: if (wv && !saindo) { saindo = 1; ShowWindow(h, SW_HIDE); wv->lpVtbl->Navigate(wv, L"about:blank"); SetTimer(h, 1, 900, 0); return 0; } if (saindo && ctl && w != 1) return 0; if (ctl) { ctl->lpVtbl->Close(ctl); ctl = 0; wv = 0; } DestroyWindow(h); return 0;
     case WM_DESTROY: PostQuitMessage(0); return 0;
   } return DefWindowProcW(h, m, w, l);
 }

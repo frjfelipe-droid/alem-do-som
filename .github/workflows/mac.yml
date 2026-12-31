@@ -34,7 +34,9 @@ jobs:
           foto() { screencapture -x /tmp/t$1.png; /tmp/le /tmp/t$1.png; }
           for i in $(seq 1 24); do foto $i | tee /tmp/l; date +%T; grep -q 'Passeio livre' /tmp/l && break; sleep 12; done
           tecla 125; tecla 36; for i in 31 32 33; do sleep 12; foto $i; done
-          pgrep -lf NEBULON.app; ps aux | grep -i "webkit.*\(GPU\|WebContent\)" | grep -v grep | awk '{print $3,$4,$11}'; ls ~/Library/Logs/DiagnosticReports | head
+          osascript -e 'tell application "NEBULON" to quit' || true; sleep 5; pgrep -lf NEBULON.app || echo "fechou"
+          find ~/Library/WebKit ~/Library/Containers -name 'localstorage.sqlite3' 2>/dev/null | while read f; do sqlite3 "$f" "select key from ItemTable" | tr '\n' ' '; done; echo "(nebulon-viva não pode aparecer aqui)"
+          open /Applications/NEBULON.app; sleep 15; pgrep -lf NEBULON.app; ps aux | grep -i "webkit.*\(GPU\|WebContent\)" | grep -v grep | awk '{print $3,$4,$11}'; ls ~/Library/Logs/DiagnosticReports | head
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'fotos-${{ matrix.maquina }}', path: '/tmp/t*.png', retention-days: 3}

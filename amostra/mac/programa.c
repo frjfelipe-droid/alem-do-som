@@ -118,6 +118,11 @@ static void pronto(id o, SEL s, id n) {
   M1(janela, "setContentView:", vista); M1(janela, "makeFirstResponder:", vista); M0(janela, "center"); M1(janela, "makeKeyAndOrderFront:", 0); MB(app, "activateIgnoringOtherApps:", 1);
   abre(); (void)tela; if (!getenv("NEBULON_JANELA")) M1(janela, "toggleFullScreen:", 0);
 }
+// avisa a página que o jogo está fechando e espera meio segundo: sem isso ele acharia que caiu e abriria mais leve na próxima vez
+static void saindo(id o, SEL s, id n) {
+  if (!vista) return; ((void (*)(id, SEL, id, id))env)(vista, S("evaluateJavaScript:completionHandler:"), txt("dispatchEvent(new Event('pagehide'))"), 0);
+  M1(M0(classe("NSRunLoop"), "currentRunLoop"), "runUntilDate:", ((id(*)(id, SEL, double))env)(classe("NSDate"), S("dateWithTimeIntervalSinceNow:"), .6));
+}
 static void aviso(const char *t) { id a = M0(classe("NSAlert"), "new"); M1(a, "setMessageText:", txt(t)); M0(a, "runModal"); }
 static void *acha(void *l, const char *n) { void *f = dlsym(l, n); if (!f) { fprintf(stderr, "falta %s\n", n); exit(1); } return f; }
 int main(void) {
@@ -133,7 +138,7 @@ int main(void) {
   item(m0, "Ocultar NEBULON", "hide:", "h"); item(m0, "Encerrar NEBULON", "terminate:", "q"); { id f = item(m1, "Tela cheia", "toggleFullScreen:", "f"); ML(f, "setKeyEquivalentModifierMask:", (1 << 18) | (1 << 20)); } item(m1, "Minimizar", "performMiniaturize:", "m");
   M1(i0, "setSubmenu:", m0); M1(i1, "setSubmenu:", m1); M1(b, "addItem:", i0); M1(b, "addItem:", i1); M1(app, "setMainMenu:", b);
   id c = nova(classe("NSObject"), "NebulonApp", 0);
-  poe(c, S("applicationDidFinishLaunching:"), (void *)pronto, "v@:@"); poe(c, S("applicationShouldTerminateAfterLastWindowClosed:"), (void *)sim, "c@:@"); poe(c, S("applicationSupportsSecureRestorableState:"), (void *)sim, "c@:@"); poe(c, S("webViewWebContentProcessDidTerminate:"), (void *)caiu, "v@:@");
+  poe(c, S("applicationDidFinishLaunching:"), (void *)pronto, "v@:@"); poe(c, S("applicationShouldTerminateAfterLastWindowClosed:"), (void *)sim, "c@:@"); poe(c, S("applicationWillTerminate:"), (void *)saindo, "v@:@"); poe(c, S("applicationSupportsSecureRestorableState:"), (void *)sim, "c@:@"); poe(c, S("webViewWebContentProcessDidTerminate:"), (void *)caiu, "v@:@");
   poe(c, S("_webViewDidRequestPointerLock:completionHandler:"), (void *)prende, "v@:@@?"); poe(c, S("_webViewDidLosePointerLock:"), (void *)solta, "v@:@");
   const char *P[] = {"NSApplicationDelegate", "WKUIDelegate", "WKNavigationDelegate"}; for (int i = 0; i < 3; i++) { id p = protocolo(P[i]); if (p) adota(c, p); }
   registra(c); M1(app, "setDelegate:", M0(c, "new")); M0(app, "run"); return 0;
