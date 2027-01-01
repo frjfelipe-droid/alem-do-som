@@ -1,0 +1,5 @@
+// clima de cinema em cada lugar do jogo, com o herói no chão. Por livre.cjs: QUEM=cidade,uni,uninoite,manha,chuva,sol,lua,poente,neve,deserto  SO=1 também tira sem o clima
+const L={cidade:[0,'',84,99,Math.PI],uni:[1,'tarde',0,44,Math.PI],uninoite:[1,'noite',0,44,Math.PI],manha:[3,'manha',-132,40,-.6],chuva:[3,'chuva',-20,-205,Math.PI],sol:[3,'sol',150,28,-2.4],lua:[3,'lua',150,28,-2.4],poente:[4,'poente',84,99,Math.PI],neve:[4,'neve',84,99,Math.PI],dia:[4,'dia',84,99,Math.PI],deserto:[5,'deserto',0,0,0]};
+await J(()=>document.getElementById('pnoi').click());await passa(20);
+for(const q of process.env.QUEM.split(',')){await J(async v=>{const A=__A;if(v[0]===3)await A.vale();if(v[0]>3)await A.fim();A.lugar(v[0],v[1]);const H=A.H;H.p.set(v[2],A.chaoEm(v[2],v[3],300).h,v[3]);H.v.set(0,0,0);H.est='chao';H.rumo=v[4];A.CAM.yaw=v[4]+Math.PI;A.CAM.ini=0},L[q]);await passa(40);await foto(q);
+ if(process.env.SO){await J(()=>{const A=__A,U=A.U;A.CIN.fixo=1;U.uCi.value=U.uFm.value=0});await passa(1);await foto(q+'_sem');await J(()=>{__A.CIN.fixo=0;__A.CIN.t=null})}}
