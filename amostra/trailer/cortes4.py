@@ -6,7 +6,7 @@ C=[('p0',20,None,0,G),('ch1',60,'chao',4,G),('ch2',60,'chao',70,G),('ch3',65,'ch
 ('ronin',45,'v_ronin',0,G),('brasa',45,'v_brasa',0,G),('justo',45,'v_justo',0,G),('zangao',45,'v_zangao',0,G),('masc',45,'v_masc',0,G),('regente',45,'v_regente',0,G),('senti',45,'v_senti',0,G),('c2',45,'cerco',160,G),('k3',25,None,0,G),
 ('r1',45,'correm',0,G),('r2',36,'correm',152,G),('r3',56,'correm',199,G),('ab1',58,'abracos',0,G),('ab2',50,'abracos',62,G),('ab3',42,'abracos',122,G),('tr',50,'treino',10,G),('am',54,'amigos',20,G),('k4',15,None,0,G),
 ('cg1',74,'chegam',4,G),('cg2',36,'chegam',82,G),('sam',45,'a_sam',0,G),('neb',45,'a_neb',0,G),('sent',30,'a_sam',45,G),('soco',60,'soco',0,G),('c3',90,'cerco2',20,G),('k5',14,None,0,G),
-('fazenda',36,'l_fazenda',0,G),('campus',34,'l_campus',0,G),('campo',34,'l_campo',0,G),('vila',34,'l_vila',0,G),('represa',34,'l_represa',0,G),('cidade',34,'l_cidade',0,G),('tel',120,'telhado',120,V),('k6',18,None,0,G),
+('fazenda',36,'l_fazenda',0,G),('campus',34,'l_campus',0,G),('campo',34,'l_campo',0,G),('vila',34,'l_vila',0,G),('represa',34,'l_represa',0,G),('cidade',34,'l_cidade',0,G),('tel',50,'telhado',20,G),('tel2',70,'telhado',70,G),('k6',18,None,0,G),
 ('c4',180,'cerco2',130,G),('k7',16,None,0,G),('menu',330,'menu',30,O)]
 I={};N=0
 for k,l,*_ in C:I[k]=N;N+=l

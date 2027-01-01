@@ -10,7 +10,7 @@ for c in C:
     for i in range(c[1]):CL[n_+i]=(c,i)
     n_+=c[1]
 FL={I['soco']+22:.5,I['c4']+95:.5,N-132:.55}
-ENT={'ch1':24,'id':8,'ab1':14,'menu':20,'tel':6};SAI={'ch3':12,'am':10,'tel':12,'id':6,'m2':4,'c3':4}
+ENT={'ch1':24,'id':8,'ab1':14,'menu':20,'tel':6};SAI={'ch3':12,'am':10,'tel2':12,'id':6,'m2':4,'c3':4}
 def pesa(i):# cenas antigas: a mesma cor pesada das novas
     l=(i@LB)[...,None];i=l+(i-l)*.74;i=i*.55+.45*(i*i*(3-2*i));s=np.clip(1-l*2,0,1);k=np.clip(l*1.6-.35,0,1);return np.clip(i*.92+s*np.float32([.020,.012,-.004])+k*np.float32([-.07,-.010,.038]),0,1)
 def rosto(i):# soco: a luz do poste deixava a pele laranja
