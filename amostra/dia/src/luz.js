@@ -33,7 +33,7 @@ if(uDia>5.5&&uMol>.01){vec3 wu=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;float up=smoot
 MAIS.u=LZ;
 // tudo que muda entre o dia e o fim de tarde
 export const CEUX={fp:'',m:'',u:{}};// o espaço entra aqui (espaco.js)
-export const HORAS=[{sol:SOL,u:.595,hz:[.47,.62,.84],sc:[1.5,1.36,1.16],cor:[1,.90,.76],f:4.6,am:.95,neb:1,ex:.92,nz:.63,ze:[.2,.42,.8]},{sol:SOLT,u:.6072,hz:[.30,.29,.33],sc:[2.5,.92,.26],cor:[1,.51,.21],f:7.4,am:1.0,neb:.50,ex:.98,nz:.70,ze:[.16,.20,.30]}];
+export const HORAS=[{sol:SOL,u:.595,hz:[.47,.62,.84],sc:[1.5,1.36,1.16],cor:[1,.90,.76],f:4.6,am:1.12,neb:1,ex:.92,nz:.63,ze:[.2,.42,.8]},{sol:SOLT,u:.6072,hz:[.30,.29,.33],sc:[2.5,.92,.26],cor:[1,.51,.21],f:7.4,am:2.3,neb:.50,ex:1.04,nz:.70,ze:[.24,.28,.40]}];
 export let HR=HORAS[0];const LIDO=[];
 export async function preparaLuz(re){await Promise.all(['dia','tarde'].map(async(n,i)=>{const[ct,vb]=await Promise.all([baixa(`dia/arte/${n}_ceu.webp`,'blob').then(b=>createImageBitmap(b,{colorSpaceConversion:'none',imageOrientation:'flipY'})),baixa(`dia/arte/${n}_luz.bin`,'arrayBuffer')]);
  const t=new T.Texture(ct);t.flipY=false;t.wrapS=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;re.initTexture(t);
