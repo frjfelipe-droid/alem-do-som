@@ -56,7 +56,10 @@ export function mira(o){const v=RM.e?.at;if(!v)return;if(!RM.on||RM.solto&&RM.t>
  {const H_=v.B[4];hx.set(0,0,1).transformDirection(H_.matrixWorld);if(hx.y<-.08){dr.copy(hx).setY(0).normalize().setY(-.08).normalize();qa.setFromUnitVectors(hx,dr);qh.identity().slerp(qa,suav(0,RM.T1,t));H_.getWorldQuaternion(qw).premultiply(qh);H_.parent.getWorldQuaternion(qa).invert();H_.quaternion.copy(qa.multiply(qw));H_.updateMatrixWorld(true)}}
  // lado do rosto que recebe: o de onde o golpe vem
  hx.set(1,0,0).transformDirection(v.B[4].matrixWorld);const sx=Math.sign(-G.s*hx.dot(RM.l))||1,L=G.tp==='cabeca'?[.043*sx,G.pe?-.060:-.040]:G.tp==='queixo'?[.012*sx,-.100]:[.026*sx,-.046];
- cT.copy(pele_(v,...L)).applyMatrix4(v.B[4].matrixWorld);o.B[G.o].getWorldPosition(b);dr.copy(cT).sub(b);if(G.tp==='cabeca')dr.addScaledVector(RM.l,G.s*.10);dr.normalize();
+ cT.copy(pele_(v,...L)).applyMatrix4(v.B[4].matrixWorld);
+ // soco com o braço quase esticado: o corpo dele fica para trás, fora do quadro
+ if(!G.pe){const S=o.B[G.o-2].getWorldPosition(P),bl=o.J[G.o].distanceTo(o.J[G.o-1])+o.J[G.o-1].distanceTo(o.J[G.o-2])+.07,f=cl(bl*.95-P.distanceTo(cT),0,.26)*suav(0,RM.T2,t);if(f>0){o.raiz.position.addScaledVector(RM.u,-f);o.raiz.updateMatrixWorld(true)}}
+ o.B[G.o].getWorldPosition(b);dr.copy(cT).sub(b);if(G.tp==='cabeca')dr.addScaledVector(RM.l,G.s*.10);dr.normalize();
  // entra macio na bochecha e fica encostado enquanto o rosto vira
  // a outra mão dele e os braços de quem apanha descem: nada passa na frente do rosto
  {const w=suav(RM.T1*.6,RM.T2,t);if(w>.01){const baixa=(p,i,fr)=>{p.B[i-2].getWorldPosition(c);p.B[i].getWorldPosition(P);Q.copy(c).addScaledVector(RM.u,fr);Q.y-=.40;P.lerp(Q,w);dobra(p.B[i-2],p.B[i-1],p.B[i],P.x,P.y,P.z);p.raiz.updateMatrixWorld(true)};if(!G.pe)baixa(o,20-G.o,-.16);if(!v.la?.visible||1){baixa(v,8,-.14);baixa(v,12,-.14)}}}
@@ -76,7 +79,7 @@ function camera(cm,_,){if(!RM.on){entrega(cm);return}const{t,T1,T2,T3,T4,u,l,s,G
   const k=suav(0,T2,t);if(G.pe){a.copy(H.p).lerp(e.p,.5);a.y=H.p.y+1.12;a.lerp(F,suav(.30,.95,k));P.copy(a).addScaledVector(l,s*mix(1.75,.72,k)).addScaledVector(u,mix(-.7,-.22,k));P.y=mix(H.p.y+.75,F.y-.08,k);poeCam(cm,P,a,s*mix(.10,.03,k),mix(50,38,k));pF.copy(F);return}const r=mix(1.40,.60,k);P.copy(Q).addScaledVector(l,s*r).addScaledVector(u,mix(-.34,-.10,k));P.y=Math.max(P.y+mix(.16,.02,k),H.p.y+1.15);a.copy(Q);a.y=Math.max(a.y,H.p.y+1.2);a.addScaledVector(u,mix(.05,.10,k)).lerp(F,suav(.35,1,k)*.55);poeCam(cm,P,a,s*mix(.10,.03,k),mix(46,36,k));pF.copy(F)}
  else if(t<T3+.10){// o rosto, de perto, enquanto a onda corre
   const k=suav(T2,T3,t);pF.lerp(F,.12);const w=mix(.66,.86,k),r=mix(.66,.58,k);// quase de frente e firme: o impacto entra pelo lado do quadro
-  P.copy(pF).addScaledVector(l,s*r*Math.cos(w)).addScaledVector(u,-r*Math.sin(w));P.y+=mix(.02,-.09,k);a.copy(pF).addScaledVector(u,-.05);poeCam(cm,P,a,s*mix(.03,-.05,k),mix(36,32,k))}
+  P.copy(pF).addScaledVector(l,s*r*Math.cos(w)).addScaledVector(u,-r*Math.sin(w));P.y+=mix(.02,-.09,k);a.copy(pF).addScaledVector(u,G.pe?-.05:.02);poeCam(cm,P,a,s*mix(.03,-.05,k),mix(36,32,k))}
  else{// abre para baixo e longe: o corpo voa
   const k=suav(T3+.1,T4,t),r=mix(1.9,3.4,k);P.copy(H.p).addScaledVector(l,s*r).addScaledVector(u,mix(-.2,-.9,k));P.y=chaoEm(P.x,P.z,H.p.y+.6).h+mix(.62,1.05,k);for(const c of PERTO_.car||[])if(Math.abs(c[0]-P.x)<(c[2]?1.3:2.8)&&Math.abs(c[1]-P.z)<(c[2]?2.8:1.3))P.y=Math.max(P.y,H.p.y+2.1);a.copy(e.p).sub(H.p).setY(0);{const d=a.length()||1;a.multiplyScalar(Math.min(d*.5,1.5)/d)}a.add(H.p);a.y=mix(H.p.y+1.05,cl(e.p.y,H.p.y+.7,H.p.y+2),.4);poeCam(cm,P,a,s*.05*(1-k),mix(50,56,k))}
  if(t>=T4||E.golpe&&RM.solto&&t>T3+.75||(E.pula||E.voa)&&RM.solto&&t>T3+.45){acaba();entrega(cm)}}
