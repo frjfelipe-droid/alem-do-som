@@ -179,7 +179,7 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - **Corpo mole** (`mole.js`): quem é carregado ou está deitado (`deitado`). `testes/helena.js` fotografa a cama e mede a mão da Helena.
 - **Mouse nas escolhas**: `soltaMouse` e `pegaMouse` (`historia.js`) soltam o ponteiro quando aparecem as respostas. Teste: `testes/escolha.js`.
 - **Harpista**: presa em cordas de luz diante da igreja submersa (`prisao`, `extras.js`); o sino quebra as cordas.
-- Mudou a DLC: `VD` está em 5 (`livre.js`).
+- Mudou a DLC: `VD` está em 6 (`livre.js`).
 - **Ajustes em tela baixa**: linha a mais empurra Voltar para fora da tela (`max-height:460px` em `faixa.css`). Teste: `testes/menu.cjs 852x393`.
 - **Roteiro revisado** (PDF do dono): a ordem não muda; as falas ligam as partes. Fixo: na fazenda foram cinco meses (cento e cinquenta noites); a orquestra eram cinco músicos e um maestro, e o quinto, o professor Ivo (violino, missão do incêndio), fugiu; Zanetti deu ao Regente uma lasca do primeiro buraco; meteoritus e o corpo do Davi mudaram no mesmo buraco; cores: azul adaptação, vermelho coragem, roxo proteção, dourado confiança (`U.uOur` acende no túnel do capítulo 5). A semente abriu o caminho da pedra, a música a chamou e o núcleo das Sentinelas a segurava.
 - **Última apresentação** (`concerto.js`, lugar `palco` em `oculto.js`): lembrança antes da luta com o Regente. Plateia em `palma` (0 sentada, 1 de pé), `som.palma`; roupa dos músicos tingida só nas cópias `mus1` a `mus5`.
