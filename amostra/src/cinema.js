@@ -1,7 +1,7 @@
 // lutas com cara de filme, sempre com o jogador no controle: desvio em câmera lenta, contra-ataque por cima do inimigo,
 // agarrão (apertar para se soltar) e carros que sobem na contraluz e são arremessados
 import {T,U,LUG,cl,mix,suav} from './base.js';
-import {H,E,CAM,chaoEm,fere} from './heroi.js';
+import {H,E,CAM,chaoEm,fere,balanca} from './heroi.js';
 import {VESPAS,TEMPO,chamaExtra,some,faisca,brilha,explode,queima} from './vespa.js';
 import {PD,pulso} from './poder.js';
 import {HIST,he,cena,solta,ondaEm} from './historia.js';
@@ -26,7 +26,7 @@ const melhor=(f,voltas=[0])=>{let m=null,me=1e9;for(const[i,w]of voltas.entries(
 // devolve a câmera ao jogador de onde ela está, sem pulo
 export const entrega=cm=>{a.copy(H.p);b.copy(cm.position).sub(a);const r=Math.max(b.length(),2);CAM.yaw=Math.atan2(b.x,b.z);CAM.pit=cl(Math.asin(cl((b.y-1.1)/r,-1,1)),-.4,.6);CAM.al.copy(a).setY(a.y+1.15);CAM.d=CAM.dd=r;CAM.fov=cm.fov;CAM.solto=0;solta_()};
 const ergue=(v,m=.35)=>{const g=chaoEm(v.x,v.z,v.y+1).h+m;if(v.y<g)v.y=g;return v};
-export const poeCam=(cm,p,al,rol,fov)=>{cm.position.copy(ergue(p));cm.up.set(0,1,0);cm.lookAt(al);if(rol)cm.rotateZ(rol);if(CAM.treme>.004){cm.rotateX(R(-.12,.12)*CAM.treme);cm.rotateY(R(-.12,.12)*CAM.treme)}CAM.treme*=.9;cm.fov=fov;cm.updateProjectionMatrix();CAM.fov=fov};
+export const poeCam=(cm,p,al,rol,fov)=>{cm.position.copy(ergue(p));cm.up.set(0,1,0);cm.lookAt(al);if(rol)cm.rotateZ(rol);balanca(cm,.7);cm.fov=fov;cm.updateProjectionMatrix();CAM.fov=fov};
 // ================= desvio: gira em volta dos dois, com o tempo quase parado
 export function giro(acro,e){if(LC.cd>0||HIST.filme||H.cam)return;LC.cd=4.5;if(H.est==='ar'||H.est==='voo'||H.est==='luta'){H.est='ar';H.t=0;H.plan=0;H.semp=.5;acro(Math.random()<.6)}TEMPO.le=.22;som.vento(.9);som.coracao?.(.5);H.inv=Math.max(H.inv,.6);B.add('cine_');
  let t=0;const w0=Math.atan2(H.p.x-e.p.x,H.p.z-e.p.z),dur=1.0;let s=H.parS||1,k=0,me=1e9;const s0=s;for(const s_ of[1,-1])for(let k_=0;k_<3;k_++){let n=R(.25)+(s_===s0?0:.1);for(const u of[0,.5,1]){const an=w0+s_*(k_===2?mix(.5,1.5,u):mix(1.75,.75,u)),r=mix(3.0,4.4,u);n+=tapado(H.p.x+Math.sin(an)*r,H.p.z+Math.cos(an)*r,k_===1?2.2:1.2)}if(n<me){me=n;k=k_;s=s_}}const y0=k===1?2.6:.25;LC.cam=1;

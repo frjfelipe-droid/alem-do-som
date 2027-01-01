@@ -125,7 +125,7 @@ export async function veste(o,kind){const C=CO[kind],u={uK:{value:V(...C.k)},uQ:
  if(kind==='veu2'||kind==='rubra'){const w={...u,uK:{value:V(.46,.07,.05)}};o.la=naMao(o,12,espadaV(w))}
  if(kind==='ronin'||kind==='ronin2'){o.la=naMao(o,12,katana(u));for(const m of o.corpo.children)if(m.isSkinnedMesh&&m.name==='cabeca')m.material=molhada(m.material)}
  if(kind==='brasa'){o.la=naMao(o,12,cutelo(u));o.lb=naMao(o,8,cutelo(u))}
- if(kind==='arcano'){o.pun=naMao(o,12,punhal(u));o.liv=livro(u);o.raiz.add(o.liv);o.la=new T.Group();capa(o,{w:.31,c:1.20,dentro:[.10,.008,.006],luz:[0,0,0],rasgo:.13})}
+ if(kind==='arcano'){o.pun=naMao(o,12,punhal(u));o.liv=livro(u);o.raiz.add(o.liv);o.liv.visible=false;o.liv.position.set(.46,1.22,.40);o.la=new T.Group();capa(o,{w:.31,c:1.20,dentro:[.10,.008,.006],luz:[0,0,0],rasgo:.13})}
  if(kind==='senti')o.la=new T.Group();
  if(kind==='justo'){o.la=new T.Group();capa(o,{w:.27,c:1.05,fora:[.034,.035,.040],dentro:[.030,.030,.034],rasgo:.02})}
  if(kind==='maquina'){o.la=naMao(o,12,fuzil(u));o.fz=1}

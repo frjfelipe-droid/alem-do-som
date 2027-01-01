@@ -1,7 +1,7 @@
 // capítulo 1: motor de filme (planos, falas na faixa preta, escolhas) e as missões
 import {fala_na,monta} from './fala.js';
 import {ILH,TELA,T,U,LUG,BX,BZ,cl,mix,suav,volta} from './base.js';
-import {H,E,CAM,chaoEm} from './heroi.js';
+import {H,E,CAM,chaoEm,balanca} from './heroi.js';
 import {GR,PRACAS} from './cidade.js';
 import {boneco,PAI,dobra,pronta} from './gente.js';
 import {PED,EXTRA,assusta,distante} from './vida.js';
@@ -224,7 +224,7 @@ let ceu_=null;export function depois(dt){tempo+=dt;if(!cena)return;if(HIST.on&&!
 // luz de cinema nos rostos: chave de um lado, contorno do outro; a cor vem da hora do dia
 const LZ_={noite:[[.30,.46,.80],[.30,.25,.21]],dia:[[.9,.82,.68],[.30,.27,.23]],esp:[[.55,.70,1.],[.34,.33,.36]]};
 function luzFilme(dt){const f=HIST.filme?1:0;U.uFil.value=mix(U.uFil.value,f,1-Math.exp(-(f?14:3)*dt));if(!f)return;const d=U.uDia.value,L=LUG.n===2?LZ_.esp:d>.5&&LUG.h!=='noite'&&LUG.h!=='lua'?LZ_.dia:LZ_.noite;U.uCon.value.fromArray(L[0]);U.uChv.value.fromArray(L[1]);if(L===LZ_.dia&&U.uSol){t1.copy(U.uSol.value).transformDirection(cam.matrixWorldInverse);U.uLad.value=t1.x>0?-1:1}}
-export function cameraFilme(dt){luzFilme(dt);U.uOb.value.w=HIST.filme?0:H.duelo||H.limpa>0?1:-1;H.limpa=(H.limpa||0)-1;if(HIST.filme&&plano_){const p=plano_;p.t+=dt;const k=suav(0,1,p.t/p.d),a=pega(p.a),b=pega(p.b),o=pega(p.o).clone(),q=pega(p.p).clone();t1.copy(a).lerp(b,k);cam.position.copy(t1);{const y=(LUG.n>2?Math.max(LUG.chao(cam.position.x,cam.position.z),LUG.agua?LUG.agua(cam.position.x,cam.position.z):-99):0)+.35;if(cam.position.y<y)cam.position.y=y}o.lerp(q,k);U.uOb.value.set(o.x,o.y,o.z,1);cam.up.set(0,1,0);cam.lookAt(o);const re=TELA.w/TELA.h;{const Hh=TELA.h,ft=AFT,fb=AFB,vis=(Hh-ft-fb)/Hh,tg=Math.tan(p.f*.00873)/Math.pow(vis,.8)*(re<1?p.f>=40?1.95:1.18:1);cam.fov=Math.min(88,Math.atan(tg)*114.59);cam.rotateX(-Math.atan((fb-ft)/Hh*Math.tan(cam.fov*.00873)))}const s=performance.now()*.001;cam.rotateX(Math.sin(s*.9)*.0016+Math.sin(s*37)*CAM.treme*.5);cam.rotateY(Math.sin(s*.7+1)*.0018+Math.sin(s*33)*CAM.treme*.4);cam.updateProjectionMatrix()}
+export function cameraFilme(dt){luzFilme(dt);U.uOb.value.w=HIST.filme?0:H.duelo||H.limpa>0?1:-1;H.limpa=(H.limpa||0)-1;if(HIST.filme&&plano_){const p=plano_;p.t+=dt;const k=suav(0,1,p.t/p.d),a=pega(p.a),b=pega(p.b),o=pega(p.o).clone(),q=pega(p.p).clone();t1.copy(a).lerp(b,k);cam.position.copy(t1);{const y=(LUG.n>2?Math.max(LUG.chao(cam.position.x,cam.position.z),LUG.agua?LUG.agua(cam.position.x,cam.position.z):-99):0)+.35;if(cam.position.y<y)cam.position.y=y}o.lerp(q,k);U.uOb.value.set(o.x,o.y,o.z,1);cam.up.set(0,1,0);cam.lookAt(o);const re=TELA.w/TELA.h;{const Hh=TELA.h,ft=AFT,fb=AFB,vis=(Hh-ft-fb)/Hh,tg=Math.tan(p.f*.00873)/Math.pow(vis,.8)*(re<1?p.f>=40?1.95:1.18:1);cam.fov=Math.min(88,Math.atan(tg)*114.59);cam.rotateX(-Math.atan((fb-ft)/Hh*Math.tan(cam.fov*.00873)))}balanca(cam,.8);cam.updateProjectionMatrix()}
  if(mistura>0&&mp.distanceTo(cam.position)>26)mistura=0;
  if(mistura>0){mistura=Math.max(0,mistura-dt*1.25);const k=suav(0,1,mistura);cam.position.lerp(mp,k);cam.quaternion.slerp(mq,k);cam.fov=mix(cam.fov,mf,k);cam.updateProjectionMatrix()}}
 // seta e distância do objetivo
