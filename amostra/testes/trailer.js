@@ -10,5 +10,6 @@ if(re){await J(m=>{window.ROBO=1;window.SEMDIA=1;if(m!=='')window.PULO=+m;else w
  log(ok?'achou '+ok:'NAO ACHOU '+await J(()=>document.getElementById('obj').textContent+'|'+document.getElementById('leg').textContent+'|'+__A.HIST.fase))}
 await J(()=>zera());if(process.env.ESP)await passa(Math.round(process.env.ESP*30));
 if(process.env.POR)await J(f=>{new Function('i','A',f)(0,__A);passa(1,null,.002)},process.env.POR);// some com a mira antes do primeiro quadro
-for(let i=0;i<N;i++){const u=await J(([i,dt,c,f])=>{if(f)new Function('i','A',f)(i,__A);if(!c){passa(1,null,dt);return 0}__A.quadro(dt);return document.getElementById('tela').toDataURL('image/jpeg',.93)},[i,1/FPS,i%CADA===0,process.env.POR||'']);if(u)fs_.writeFileSync(process.argv[3]+String(i).padStart(4,'0')+'.jpg',Buffer.from(u.split(',')[1],'base64'))}
+const FX=(process.env.FAIXA||'').split(',').filter(Boolean).map(a=>a.split('-').map(Number)),quer=i=>!FX.length||FX.some(([a,b])=>i>=a&&i<=b);// FAIXA=0-46,150-260: só esses quadros são desenhados
+for(let i=0;i<N;i++){const u=await J(([i,dt,c,f])=>{if(f)new Function('i','A',f)(i,__A);if(!c){passa(1,null,dt);return 0}__A.quadro(dt);return document.getElementById('tela').toDataURL('image/jpeg',.93)},[i,1/FPS,i%CADA===0&&quer(i),process.env.POR||'']);if(u)fs_.writeFileSync(process.argv[3]+String(i).padStart(4,'0')+'.jpg',Buffer.from(u.split(',')[1],'base64'))}
 log('filmou',N);

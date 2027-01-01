@@ -221,6 +221,12 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - **Investida da Sentinela** (`sentinelas.js`) e salto do ninja no duelo também usam `bote`. Teste: `QUEM=investe testes/sentinelas.js`.
 - **Ponto inválido na foto do reflexo** escurece o lugar inteiro no iPhone (era o facho dos postes, `vida.js`: `1.-y` um pouco negativo na borda). Conferir cada lugar com `NAN=1 QUEM=... testes/clima.js`: tem de sair igual a sem `NAN`.
 - **Trailer do dono** (`trailer/cenas.js`, `cortes3.py`, `monta3.py`, `musica3.py`, `t3.json`; 167,8 s): a ordem das cenas e as frases são dele, não mudar. A cena `cerco` em câmera lenta aparece cortada três vezes e só termina no fim. `trailer/c.sh` filma uma cena (`P= RES= CADA=`): não editar o script com filmagem em andamento, porque ele recomeça. No máximo 5 navegadores abertos ao todo, senão falta memória e algum cai.
+- **Alisar movimentos** (`arte/alisa.py`): tira a vibração das gravações e o soluço no ponto em que andar e correr recomeçam. Roda por último, uma vez, depois de `movimento.py`, `poses.py`, `endireita.py` e `luta.py`. `testes/treme.js` mede o tremor dos ossos e da câmera sem desenhar.
+- **Trailer com narração** (pedido do dono, no ritmo de um trailer de referência; `trailer/cortes4.py`, `monta4.py`, `musica4.py`, `t4.json`; 105,4 s, Full HD): a narração em inglês é dele (`VOZ=`, não fica no git), com legenda em português na faixa preta. **Câmera travada**: `TRAVA` em `trailer/cenas.js` guarda os enquadramentos; os personagens se mexem dentro do quadro e não saem dele. Quase sem desfoque (`DESF`, `HIST.foco`). `FAIXA=` em `testes/trailer.js` desenha só alguns quadros.
+- **Falas fora de cena** (pedido do dono): nada de fala no canto; `radio` mostra embaixo, no meio, como legenda de vídeo, entre o controle e os botões ou logo acima deles (`poeRad`, `historia.js`). No canto fica só a tarefa.
+- **Noite para manhã**: quando a hora muda no mesmo lugar durante uma cena, a imagem de antes se desfaz na nova (`funde`, `main.js`). Nos testes só com `&funde`.
+- **Luz do jogo** (pedido do dono: estava escuro): de dia manda o sol, de noite a lua. A cor pesada de `cine.js` é fraca no jogo; no trailer, `cerco` e as outras cenas têm a própria.
+- **Chute no golpe final**: o tornozelo só estica, junto com a canela (`mira`, `remate.js`), senão o pé torce.
 
 ## Situação
 

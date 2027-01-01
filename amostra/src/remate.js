@@ -68,11 +68,14 @@ export function mira(o){const v=RM.e?.at;if(!v)return;if(!RM.on||RM.solto&&RM.t>
  if(!G.pe){// o soco entra na linha do antebraço: pulso reto
   c.copy(b).lerp(a,k);dobra(o.B[G.o-2],o.B[G.o-1],o.B[G.o],c.x,c.y,c.z);o.raiz.updateMatrixWorld(true);dr.copy(cT).sub(o.B[G.o-1].getWorldPosition(P)).normalize();a.copy(cT).addScaledVector(dr,fundo-mao)}
  if(G.pe){dr.copy(RM.u).multiplyScalar(.55).addScaledVector(RM.l,G.s*.83).normalize();a.copy(cT).addScaledVector(dr,fundo-.055);a.y-=.055}
- b.lerp(a,k);dobra(o.B[G.o-2],o.B[G.o-1],o.B[G.o],b.x,b.y,b.z);
+ if(G.pe){// o peito do pé encosta: a canela manda na direção e o tornozelo só estica
+  const pe=()=>{const B=o.B[G.o];qh.setFromAxisAngle(EIX,.72*k);B.quaternion.slerp(qh,k);B.updateMatrixWorld(true)};hx.copy(b);c.copy(b).lerp(a,k);dobra(o.B[G.o-2],o.B[G.o-1],o.B[G.o],c.x,c.y,c.z);pe();
+  for(let i=0;i<2;i++){P.set(0,-.035,.085).applyMatrix4(o.B[G.o].matrixWorld).sub(o.B[G.o].getWorldPosition(Q));a.copy(cT).addScaledVector(dr,fundo-.045).sub(P);c.copy(hx).lerp(a,k);dobra(o.B[G.o-2],o.B[G.o-1],o.B[G.o],c.x,c.y,c.z);pe()}}
+ else{b.lerp(a,k);dobra(o.B[G.o-2],o.B[G.o-1],o.B[G.o],b.x,b.y,b.z)}
  if(!G.pe){// o pulso fica reto: os nós dos dedos apontam para o rosto
   const B=o.B[G.o];B.updateWorldMatrix(true,true);B.getWorldQuaternion(qw);hx.copy(MAO_);if(G.o===12)hx.x*=-1;hx.normalize().applyQuaternion(qw);qa.setFromUnitVectors(hx,dr);const g=2*Math.acos(cl(Math.abs(qa.w),0,1));qh.identity().slerp(qa,k*Math.min(1,1.1/Math.max(g,.01)));qw.premultiply(qh);B.parent.getWorldQuaternion(qa).invert();B.quaternion.copy(qa.multiply(qw));B.updateMatrixWorld(true)}
  if(pelado)encosta(v,cT,dr,fundo,G.pe?.056:.045,suav(.02,.5,k)*(fundo>.0005?1:0))}
-const P=V(),Q=V(),F=V(),pF=V();
+const EIX=V(1,0,0),P=V(),Q=V(),F=V(),pF=V();
 function camera(cm,_,){if(!RM.on){entrega(cm);return}const{t,T1,T2,T3,T4,u,l,s,G,e}=RM,dt=TEMPO.d0||.016;rosto(F);{const o=e.at,q=o.boca_;if(q){// centro do rosto de verdade (entre os olhos e a boca), mesmo com a cabeça baixa
   o.B[21].getWorldPosition(P).add(o.B[22].getWorldPosition(b)).multiplyScalar(.5);b.set(q[0]-o.J[4].x,q[1]-o.J[4].y,q[2]-o.J[4].z);b.applyMatrix4(o.B[4].matrixWorld);F.copy(P).lerp(b,.55)}}he.B[G.o].getWorldPosition(Q);
  if(t<T2){// ao lado do punho, indo com ele até o rosto
