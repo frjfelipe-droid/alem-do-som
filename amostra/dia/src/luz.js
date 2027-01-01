@@ -1,5 +1,5 @@
 // luz do dia: sol com sombra perto (mapa que segue o herói) e longe (mapa fixo da ilha inteira), céu fotografado e a luz que volta dos prédios
-import {T,U,MAIS,GLF,baixa} from '../../src/base.js';
+import {limpaCubo,T,U,MAIS,GLF,baixa} from '../../src/base.js';
 import {PX,PZ,SOL,SOLT} from './planta.js';
 export const L=new T.Vector3(...SOL);const HM=130,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export const LZ={uCeu:{value:null},uSmb:{value:null},uVol3:{value:null},uChu:{value:0},uMol:{value:0},uNuT:{value:null},uNuK:{value:new T.Vector4(0,0,.62,0)},uSR:{value:new T.Vector4(SOL[0]/SOL[1],SOL[2]/SOL[1],Math.atan2(SOL[0],SOL[2]),.595)}};// uSR: quanto a sombra anda por metro de altura (xy), rumo do sol (z) e onde ele está na foto do céu (w)
@@ -57,4 +57,4 @@ export function montaCeu(cena){const s=new T.Mesh(new T.SphereGeometry(2200,48,2
 export function ambiente(re,s,cena){const pm=new T.PMREMGenerator(re),c=new T.Scene(),cr=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:false}),cc=new T.CubeCamera(.3,4000,cr);const p=s.parent;c.add(s);s.position.set(0,0,0);
  // metade de baixo: cidade borrada, para o reflexo não ficar azul embaixo
  const b=new T.Mesh(new T.CylinderGeometry(60,60,26,48,1,true).translate(0,1,0),new T.MeshBasicMaterial({side:T.BackSide,vertexColors:true}));{const q=b.geometry.attributes.position,k=new Float32Array(q.count*3);for(let i=0;i<q.count;i++){const a=Math.atan2(q.getX(i),q.getZ(i)),e=.5+.5*Math.sin(a*9)*Math.sin(a*4+1);const f=.5+.5*Math.cos(a-LZ.uSR.value.z+Math.PI),w=U.uTar.value?[.10+.85*f*e,.08+.36*f*e,.08+.10*f*e]:[.20+.16*e,.18+.13*e,.16+.10*e];k.set(w,i*3)}b.geometry.setAttribute('color',new T.BufferAttribute(k,3))}const f=new T.Mesh(new T.CircleGeometry(60,32).rotateX(-Math.PI/2).translate(0,-6,0),new T.MeshBasicMaterial({color:new T.Color(.12,.12,.12)}));c.add(b,f);
- cc.position.set(0,0,0);cc.update(re,c);cena.environment=LIDO[HORAS.indexOf(HR)].e=pm.fromCubemap(cr.texture).texture;cena.environmentIntensity=HR.am;pm.dispose();cr.dispose();p.add(s)}
+ cc.position.set(0,0,0);cc.update(re,c);cena.environment=LIDO[HORAS.indexOf(HR)].e=pm.fromCubemap(limpaCubo(re,cr)).texture;cena.environmentIntensity=HR.am;pm.dispose();cr.dispose();p.add(s)}
