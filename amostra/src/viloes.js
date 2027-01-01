@@ -93,7 +93,8 @@ export function capa(o,{w=.30,c=1.18,fora=[.018,.017,.020],dentro=[.018,.017,.02
 // ---- armas
 const forma=(pts,e=.007)=>{const s=new T.Shape(pts.map(p=>new T.Vector2(...p)));const g=new T.ExtrudeGeometry(s,{depth:e*.6,bevelEnabled:true,bevelThickness:e*.7,bevelSize:.006,bevelSegments:2,curveSegments:8});g.translate(0,0,-e*.3);return g};
 const cabo=(l,r=.014)=>new T.Mesh(new T.CylinderGeometry(r,r*1.1,l,12),liga(new T.MeshStandardMaterial(),{k:'vilCabo',vp:'varying vec3 vQp;',v:'vQp=position;',fp:'varying vec3 vQp;',cor:'{float w=atan(vQp.x,vQp.z);float t=smoothstep(.2,.5,abs(fract(vQp.y*42.+w*.32)-.5));diffuseColor.rgb=mix(vec3(.012),vec3(.05,.018,.016),t);}',rug:'float roughnessFactor=.8;'}));
-const naMao=(o,b,L)=>{const g=new T.Group();for(const m of L){m.castShadow=true;g.add(m)}g.rotation.x=PI/2;const h=o.J[b],pu=o.J[b-1],d=V().subVectors(h,pu).normalize();g.position.copy(d).multiplyScalar(.075);o.B[b].add(g);return g};
+const naMao=(o,b,L,reto)=>{const g=new T.Group();for(const m of L){m.castShadow=true;g.add(m)}// o cabo passa por dentro do punho fechado, na linha dos dedos dobrados
+ const l=b===12?1:-1;if(reto)g.rotation.x=PI/2;else g.quaternion.setFromUnitVectors(V(0,0,1),V(.40*l,.40,.82).normalize()).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),PI/2));g.position.set(-.0277*l,-.0589,.0664);o.B[b].add(g);return g};
 const espadaV=u=>{const lam=new T.Mesh(forma([[-.013,.08],[.013,.08],[.016,.45],[.010,.78],[-.030,.92],[-.022,.74],[-.014,.40]],.004),luzM(u,'vilL1','diffuseColor.rgb=vec3(.45,.50,.55);xE*=.30+.9*smoothstep(.004,.016,abs(p.x+.002+.02*max(0.,p.y-.6)));'));const g=new T.Mesh(new T.CylinderGeometry(.034,.034,.010,18),luzM({...u,uQ:{value:.05}}));g.position.y=.075;return[lam,g,cabo(.22)]};
 // pele molhada de suor e chuva: brilho por zonas e gotas miúdas
 const MOL=new Map(),molhada=a=>{if(MOL.has(a))return MOL.get(a);const b=a.clone();b.onBeforeCompile=(s,r)=>{a.onBeforeCompile(s,r);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSu=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
@@ -128,7 +129,7 @@ export async function veste(o,kind){const C=CO[kind],u={uK:{value:V(...C.k)},uQ:
  if(kind==='arcano'){o.pun=naMao(o,12,punhal(u));o.liv=livro(u);o.raiz.add(o.liv);o.liv.visible=false;o.liv.position.set(.46,1.22,.40);o.la=new T.Group();capa(o,{w:.31,c:1.20,dentro:[.10,.008,.006],luz:[0,0,0],rasgo:.13})}
  if(kind==='senti')o.la=new T.Group();
  if(kind==='justo'){o.la=new T.Group();capa(o,{w:.27,c:1.05,fora:[.034,.035,.040],dentro:[.030,.030,.034],rasgo:.02})}
- if(kind==='maquina'){o.la=naMao(o,12,fuzil(u));o.fz=1}
+ if(kind==='maquina'){o.la=naMao(o,12,fuzil(u),1);o.fz=1}
  if(kind==='sombra'||kind==='vazio')o.la=new T.Group();
  if(kind==='masc'){o.la=new T.Group();o.X_.uQ.value=1;// olhos vermelhos, só quando a máscara cai
   o.ov=[21,22].map(b=>{const m=new T.Mesh(new T.SphereGeometry(.0056,14,10).scale(1,1,.35),luzM({uK:{value:V(5,.25,.15)},uQ:{value:1},uB:{value:0}}));m.position.z=.0122;m.visible=false;o.B[b].add(m);return m})}
