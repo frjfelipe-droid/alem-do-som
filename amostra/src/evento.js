@@ -163,8 +163,9 @@ async()=>{limpaEvento();civil();lugar(2);he.raiz.visible=true;solto({A:{plana:1}
  dm=46;vd=6;som.vento(.8);som.clima(.7);let pu=0;H.livre=dt=>{const t=tempo-t0;pu=Math.min(1,pu+dt*.22);ru+=volta(PI-ru,6.2832)*(1-Math.exp(-1.5*dt));H.rumo=ru;H.v.set(0,0,-20*pu);H.p.set(Math.sin(t*2.1)*.06*pu,500+Math.sin(t*1.7)*.08,-pu*pu*1.2);H.pose={A:{plana:Math.max(0,.6-pu),cai:.4+.6*pu},arf:mix(ar,1.25,suav(0,.8,pu)),rol:Math.sin(t*1.3)*.2*pu,tr:4};CAM.treme=Math.max(CAM.treme,.004+pu*.012)};
  plano(()=>V(3.6,501.9,H.p.z+2.6),()=>V(3.0,501.4,H.p.z+1.6),()=>t1.copy(H.p).add(t3.set(0,.9,-.6)),null,9,50);ea=.12;await fala(he,'Davi','Está me puxando. Não... não, não, não!');ea=.55;ma=.35;som.vento(1);await espera(1.5);plano(()=>V(-2.8,500.6,H.p.z+3.4),()=>V(-2.2,500.8,H.p.z+4.2),()=>t1.set(0,501,H.p.z-4),null,6,56);ea=1.25;ma=.7;await fala(he,'Davi','O meu corpo... o que está acontecendo com o meu corpo?');
  // ele pequeno diante do disco; o rosto; a borda chegando; e só então a luz se fecha em volta
- dm=30;vd=3.2;he.R1={medo:1,sobe:.8,boca:.35};plano(()=>V(H.p.x+9.5,502.6,H.p.z+17),()=>V(H.p.x+6.0,501.9,H.p.z+12.5),()=>t1.set(H.p.x*.5,500.9,H.p.z-9),null,7,48);await espera(4.6);
- ma=.85;ea=.9;plano(()=>F_(H.p,ru,1.35,.55,1.35),()=>F_(H.p,ru,1.15,.40,1.38),()=>cabH(t1),null,6,36);await espera(2.8);
+ dm=30;vd=3.2;he.R1={medo:1,sobe:.8,boca:.35};plano(()=>V(H.p.x+4.4,H.p.y+2.5,H.p.z+6.6),()=>V(H.p.x+3.0,H.p.y+2.0,H.p.z+5.2),()=>t1.set(H.p.x-.5,H.p.y+.7,H.p.z-4),null,7,50);await espera(2.6);ea=.12;ma=.25;await espera(2.2);
+ // o rosto: a câmera fica à frente e um pouco abaixo, para onde ele está sendo puxado
+ plano(()=>cabH(t1).add(t3.set(.62,-.50,-.98)).clone(),()=>cabH(t1).add(t3.set(.44,-.42,-.92)).clone(),()=>cabH(t1),null,6,36);await espera(2.8);
  dm=13;vd=4.2;ea=1.4;plano(()=>V(H.p.x-2.4,H.p.y+2.2,H.p.z+6.2),()=>V(H.p.x-1.5,H.p.y+1.7,H.p.z+4.6),()=>t1.set(0,500.9,H.p.z-16),null,8,54);som.clima(.9);await espera(4.4);
  dm=.2;tuv=.75;tu=1;vd=9;som.explode(.5);CAM.treme+=.04;ea=1.7;plano(()=>V(-1.4,501.8,H.p.z+5.0),()=>V(-.7,501.4,H.p.z+6.4),V(0,500.9,-10),null,7,60);await espera(5.0);tuv=2.2;
  // o túnel, jogável: ali dentro ele não tem osso
