@@ -11,7 +11,8 @@ export const DIAS={dia:{sol:[.50,.62,-.46],so:[1.35,1.05,.70],hz:[.50,.56,.62],z
  areia:{sol:[.42,.50,-.62],so:[.80,.50,.26],hz:[.50,.31,.165],ze:[.33,.21,.12],lc:[1,.74,.46],li:1.1,ce:[.76,.56,.40],ch:[.50,.33,.18],hi:1.15,nb:13,tem:0},
  calma:{sol:[-.50,.40,-.52],so:[1.9,1.05,.50],hz:[.66,.45,.30],ze:[.12,.17,.34],lc:[1,.74,.46],li:3.3,ce:[.62,.64,.86],ch:[.52,.36,.21],hi:.85,nb:.40,tem:0},
  brasa:{sol:[-.45,.52,.40],so:[.95,.30,.10],hz:[.215,.076,.038],ze:[.034,.018,.030],lc:[1,.48,.26],li:1.35,ce:[.48,.32,.36],ch:[.32,.17,.12],hi:.88,nb:.72,tem:.36},
- aurora:{sol:[-.55,.30,.52],so:[1.7,1.05,.60],hz:[.70,.52,.40],ze:[.075,.19,.44],lc:[1,.80,.56],li:3.6,ce:[.62,.72,.98],ch:[.42,.34,.26],hi:1.15,nb:.45,tem:.05}};
+ aurora:{sol:[-.55,.30,.52],so:[1.7,1.05,.60],hz:[.70,.52,.40],ze:[.075,.19,.44],lc:[1,.80,.56],li:3.6,ce:[.62,.72,.98],ch:[.42,.34,.26],hi:1.15,nb:.45,tem:.05},
+ guerra:{sol:[-.40,.34,-.55],so:[.22,.15,.11],hz:[.058,.084,.098],ze:[.011,.019,.030],lc:[.56,.74,.95],li:.95,ce:[.34,.50,.64],ch:[.22,.13,.09],hi:.66,nb:1.0,tem:.80}};// guerra: sombra azul fria, para o fogo mandar na cor (referências do dono)
 // CLI: de um tempo para outro (t anda sozinho até 1, v por segundo); nev: neve no chão; cai: flocos no ar; ve: vento
 export const CLI={a:'dia',b:'dia',t:1,v:.1,nev:0,nevA:0,vn:.05,cai:0,caiA:0,ve:1.2,L:null};
 export const clima=(h,o={})=>{Object.assign(CLI,{a:h,b:h,t:1,nev:0,nevA:0,cai:0,caiA:0,ve:1.2},o)};
