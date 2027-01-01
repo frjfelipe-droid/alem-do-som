@@ -18,7 +18,7 @@ def quadro(n):
     i=cv2.imread(d+f'{q:04d}.jpg')
     if i is None:i=np.zeros((680,1600,3),np.uint8);cv2.putText(i,c,(600,340),0,3,(90,90,90),5)
     i=cv2.resize(i,(W,h),interpolation=cv2.INTER_LANCZOS4).astype(np.float32)/255
-    g=cv2.GaussianBlur(i,(0,0),1.2);i=i+(i-g)*.35
+    g=cv2.GaussianBlur(i,(0,0),1.2);i=i+(i-g)*.18
     # entrada do preto nas partes calmas
     e=1.
     if n<25:e=n/25

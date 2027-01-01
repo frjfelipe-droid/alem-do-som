@@ -12,7 +12,7 @@ export const VILA={x:-120,z:30},IGR={x:-196,z:16},PONTE={z:40},REP={z:-330,h:22}
 export const rio=z=>10+38*Math.sin(z*.0115+.9)+14*Math.sin(z*.027+2);
 export const ru=(x,z)=>ru_(x,z);const rd=(p,q)=>{let h=Math.imul(p,374761393)+Math.imul(q,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296},ru_=(x,z)=>{const i=Math.floor(x),j=Math.floor(z);let f=x-i,g=z-j;f=f*f*(3-2*f);g=g*g*(3-2*g);return mix(mix(rd(i,j),rd(i+1,j),f),mix(rd(i,j+1),rd(i+1,j+1),f),g)};
 // talhões: tipo 0 milho, 1 girassol, 2 trigo, 3 café
-export const TAL=[{t:0,x0:-156,x1:-34,z0:104,z1:236},{t:1,x0:-212,x1:-172,z0:112,z1:226},{t:2,x0:86,x1:244,z0:66,z1:214},{t:0,x0:78,x1:206,z0:-128,z1:-46},{t:3,x0:-318,x1:-236,z0:-108,z1:-14},{t:1,x0:84,x1:200,z0:246,z1:330},{t:4,x0:127,x1:146.6,z0:-2.4,z1:9.6}];// 4: horta
+export const TAL=[{t:0,x0:-156,x1:-34,z0:104,z1:236},{t:1,x0:-212,x1:-172,z0:112,z1:226},{t:2,x0:86,x1:244,z0:66,z1:214},{t:0,x0:78,x1:206,z0:-128,z1:-46},{t:3,x0:-306,x1:-226,z0:-112,z1:-64},{t:1,x0:84,x1:200,z0:246,z1:330},{t:4,x0:127,x1:146.6,z0:-2.4,z1:9.6}];// 4: horta
 // estradas de terra: listas de pontos
 export const EST=[[[-420,34],[-300,40],[-190,42],[-60,42],[20,40],[60,40],[150,34],[260,30],[430,10]],[[-120,-10],[-128,-90],[-104,-190],[-70,-290]],[[-164,60],[-166,150],[-160,244],[-60,262],[60,250],[72,150],[66,60]],[[-34,240],[-24,200],[-20,178]],[[-201,-16],[-207,-52],[-212,-92],[-200,-128]]];
 // pântano: uma baixada fechada entre os morros, atrás da igreja. BRJ é o centro e o nível da água; brD, a distância até a beira
