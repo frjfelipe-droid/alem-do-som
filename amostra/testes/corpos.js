@@ -1,0 +1,5 @@
+// dois inimigos vivos nunca dividem o mesmo corpo (o soco acertava o vazio). Por livre.cjs com LS='{"fantasma-historia2":"3"}'
+await J(()=>{document.getElementById('pnoi').click();window.ROBO=1});await J(()=>passa(20,()=>{},1/30));
+const r=await J(async()=>{const A=__A,out=[],conta=n=>{const V=A.VESPAS.filter(e=>e.tipo==='ninja'&&!e.morto).map(e=>e.at);out.push(`${n}: ${V.length} vivos, ${new Set(V).size} corpos  ${V.map(o=>Object.keys(A.HIST.AT).filter(k=>A.HIST.AT[k]===o))}`)};const limpa=()=>{for(const e of[...A.VESPAS])if(e.tipo==='ninja'){e.hp=0;e.morto=1;e.mt=2}passa(40,()=>{A.H.vida=100},1/30)};
+ limpa();for(let i=0;i<4;i++)await A.ninja(i*2,.2,5,{k:0});conta('mesmo pedido');limpa();await Promise.all([1,1,2,2,0].map((k,i)=>A.ninja(i*2,.2,5,{k})));conta('ao mesmo tempo');limpa();await A.ninja(0,.2,5,{k:1});for(let i=0;i<5;i++)await A.ninja(i*2,.2,7);conta('chefe e bando');limpa();return out});
+log(r.join('\n'));for(const l of r){const m=l.match(/(\d+) vivos, (\d+)/);if(m[1]!==m[2]||m[1]<4)throw Error('corpo repetido: '+l)}

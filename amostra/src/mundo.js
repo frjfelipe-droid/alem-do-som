@@ -59,7 +59,13 @@ function passoMet(e,dt){const M=e.M;M.m.X.uB.value=e.brilho;if(e.morto){cacos(e.
 // ================= ninjas do Véu Negro
 const GRU={t:1.5};const NX={};
 const TIPO={veu:k=>['ronin','ronin2','rubra'][k%3],maquina:()=>'maquina',sombra:k=>k%2?'vazio':'sombra',brasa:()=>'brasa',justo:()=>'justo',helix:()=>'masc'};
-export async function ninja(x,y,z,o={}){const kd=o.kd||W.cla||'veu',nx=o.k??((NX[kd]=(NX[kd]??-1)+1)%6),at=await vilao(`nin_${kd}${nx}`,TIPO[kd](nx));const p=V(x,y+1.02,z);{const c=CORPOS.find(c=>c.o===at);if(c)levaCorpo(c)}at.tempo=null;limpaBat(at);poe(at,x,z,0,y);at.semPe=0;at.preso=1;at.A={guarda:1};at.R0={brava:1};at.olho=()=>d.copy(H.p).setY(H.p.y+1.4);at.tr=11;at.raiz.scale.setScalar(.97);
+const PEG=new Set();
+export async function ninja(x,y,z,o={}){const kd=o.kd||W.cla||'veu',n0=o.k??((NX[kd]=(NX[kd]??-1)+1)%6),
+  // cada corpo é de um inimigo só: se o escolhido ainda está em uso, pega um livre (dois no mesmo corpo faziam o soco acertar o vazio)
+  dono=i=>{const o=HIST.AT[`nin_${kd}${i}`];return o&&VESPAS.find(e=>e.tipo==='ninja'&&e.at===o)},peg=i=>PEG.has(`nin_${kd}${i}`),
+  L=[n0,...[3,4,1,5,2,0].filter(i=>TIPO[kd](i)===TIPO[kd](n0)),0,1,2,3,4,5,6,7],nx=L.find(i=>i<6&&!peg(i)&&!dono(i))??L.find(i=>!peg(i)&&!(dono(i)&&!dono(i).morto))??n0,NM=`nin_${kd}${nx}`;
+ // só sobrou o corpo de quem acabou de cair: termina a queda dele já
+ {const q=dono(nx);if(q?.morto){VESPAS.splice(VESPAS.indexOf(q),1);q.fim?.(q)}}PEG.add(NM);let at;try{at=await vilao(NM,TIPO[kd](nx))}finally{PEG.delete(NM)}const p=V(x,y+1.02,z);{const c=CORPOS.find(c=>c.o===at);if(c)levaCorpo(c)}at.tempo=null;limpaBat(at);poe(at,x,z,0,y);at.semPe=0;at.preso=1;at.A={guarda:1};at.R0={brava:1};at.olho=()=>d.copy(H.p).setY(H.p.y+1.4);at.tr=11;at.raiz.scale.setScalar(.97);
  const e=chamaExtra({tipo:'ninja',kd_:kd,g:at.raiz,p,at,hp:8,est_:nx,r:.62,dist:R(6,10),esq:Math.random()<.5?-1:1,bt:R(1.2,3.4),peso:1.4,passo:passoN,vb:V(),nd:0,rl:0,leva(){},...o});at.raiz.visible=true;fumo(p,22);som.em(p,()=>som.vento(.7),24);return e}
 // quem cai fica no chão: o corpo assenta (na água, levanta areia e solta bolhas) e só some depois, fora da vista ou quando o mesmo ninja é chamado de novo
 const CORPOS=[];if(/[?&]teste/.test(location.search))window.CORPOS_=()=>CORPOS.map(c=>c.o);const bolha=p=>solta(p.x+R(-.2,.2),p.y+.3,p.z+R(-.2,.2),R(-.1,.1),R(.7,1.4),R(-.1,.1),R(.02,.05),.7,R(1,2),-.02,4);
