@@ -1,0 +1,6 @@
+// o bote dos ninjas no jogo: agacha, salta, abre os braços, golpeia e cai. KD=veu,sombra,brasa,justo,maquina DIST=6. Por livre.cjs com LS='{"fantasma-historia2":"15"}'
+const D=+process.env.DIST||6,N=+process.env.N||22,PA=+process.env.PASSO||4;
+await J(()=>{document.getElementById('pnoi').click();window.ROBO=1});await J(()=>passa(20,()=>{},1/30));
+await g.addStyleTag({content:'.hud,#esq,#mapa,#bus,#hab,#gem,#marc,.bt,#men,button{visibility:hidden!important}'});
+for(const kd of(process.env.KD||'veu,sombra').split(',')){const r0=await J(async([kd,D])=>{const A=__A,H=A.H;for(const e of A.VESPAS)if(e.tipo==='ninja'){e.hp=0;e.morto=1;e.mt=2}passa(10,()=>{},1/30);H.p.set(0,.2,0);H.v.set(0,0,0);H.est='chao';H.semDano=1;A.HIST.on=1;A.HIST.filme=0;for(const k in A.HIST.AT)if(!/^nin_/.test(k))A.HIST.AT[k].raiz.visible=false;const e=window.EB=await A.ninja(D,.2,0,{kd});e.calma=0;passa(6,()=>{},1/60);e.modo='investe';e.bo=0;e.sa=0;e.bk=0;e.bf=0;return Object.keys(e).join()},[kd,D]);
+ for(let i=0;i<N;i++){const s=await J(PA=>{const A=__A;const mx=[];passa(PA,()=>{const e=EB,x=e.p.x/2,z=e.p.z/2;A.fixa=[x,1.35,z+6.2,x,1.3,z]},1/60);return JSON.stringify({m:EB.modo,f:EB.bf&&+EB.bf.toFixed(2),w:+(EB.bw||0).toFixed(2),y:+EB.p.y.toFixed(2),la:EB.at.la.visible,n:EB.at.la.children.length})},PA);log(kd,i,s);await foto(kd+'_'+String(i).padStart(2,'0'))}}
