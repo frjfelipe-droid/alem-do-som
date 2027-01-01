@@ -1,11 +1,12 @@
 # monta o trailer: cenas filmadas por testes/trailer.js + textos (cart.js) + trilha (musica.py)
 import cv2,numpy as np,subprocess,os,sys
-S=os.environ['S']+'/tr/';W,H=2560,1440;h=1088;y0=(H-h)//2;F=25
+S=os.environ['S']+'/tr/';Z=int(os.environ.get('MEIO',1));W,H=2560//Z,1440//Z;h=1088//Z;  # MEIO=2: prévia na metade do tamanho
+y0=(H-h)//2;F=25
 # início, quadros, cena, primeiro quadro, velocidade
 C=[(75,'campus',0),(60,'lindo',0),(75,'nasce',0),(45,'buraco',0),(45,'queda',0),(60,'planta',0),(45,'noitefre',0),(15,'noitevoo',15),(60,'vale',0),(60,'zcara',0),(45,'ceifa2',0),(45,'rainha',0),(45,'sentcu',0),(45,'regente',0),
  (60,'rem4',0),(60,'diafre',0),(60,'luta2',0),(60,'raj',0),(55,'rem2',0),(15,'rem1',10),(30,'noitevoo',0),(90,'furo',0),(50,'vai',0),(90,'prom',0),(90,'aug',0),(60,'amo',0),(360,'menu',0)]
 TX=[('t1',18,72),('t2',138,206),('t3',303,358),('t4',423,478),('t5',483,538),('q1',1206,1284),('q2',1296,1374),('nome',1680,1800),('sub',1705,1800)]
-IM={k:cv2.imread(f'{S}{os.environ.get("CT","ct")}/{k}.png',-1).astype(np.float32)/255 for k in {f[:-4] for f in os.listdir(S+os.environ.get("CT","ct")) if f.endswith(".png")}}
+IM={k:cv2.resize(cv2.imread(f'{S}{os.environ.get("CT","ct")}/{k}.png',-1),(W,H),interpolation=cv2.INTER_AREA).astype(np.float32)/255 for k in {f[:-4] for f in os.listdir(S+os.environ.get("CT","ct")) if f.endswith(".png")}}
 FL={360:.55,720:.8,1440:.7,1680:.55};N=1800
 def cena(n):
     t=0
@@ -53,7 +54,7 @@ def quadro(n):
             if t=='nome':z=min(1,(n-a)/14);s=1.10-.10*(1-np.exp(-(n-a)/16))-.0
             else:s=1+.012*(n-a)/(b-a)
             if n>N-26:z*=(N-1-n)/25
-            m=cv2.warpAffine(m,np.float32([[s,0,W/2*(1-s)],[0,s,(920 if t=='nome' else H/2)*(1-s)]]),(W,H),flags=cv2.INTER_LINEAR)
+            m=cv2.warpAffine(m,np.float32([[s,0,W/2*(1-s)],[0,s,(920//Z if t=='nome' else H/2)*(1-s)]]),(W,H),flags=cv2.INTER_LINEAR)
             A=m[...,3:]*max(z,0);o=o*(1-A)+m[...,:3]*A
     return (np.clip(o,0,1)*255+.5).astype(np.uint8)
 def principal():
