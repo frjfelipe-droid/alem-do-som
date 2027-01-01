@@ -226,6 +226,7 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - **Falas fora de cena** (pedido do dono): nada de fala no canto; `radio` mostra embaixo, no meio, como legenda de vídeo, entre o controle e os botões ou logo acima deles (`poeRad`, `historia.js`). No canto fica só a tarefa.
 - **Noite para manhã**: quando a hora muda no mesmo lugar durante uma cena, a imagem de antes se desfaz na nova (`funde`, `main.js`). Nos testes só com `&funde`.
 - **Luz do jogo** (pedido do dono: estava escuro): de dia manda o sol, de noite a lua. A cor pesada de `cine.js` é fraca no jogo; no trailer, `cerco` e as outras cenas têm a própria.
+- **Foto do lugar como luz** (`limpaCubo`, `base.js`): um ponto inválido na foto apagava a luz do lugar inteiro (a universidade ficava quase preta). Toda `fromCubemap` passa por ela. Conferir claridade sempre com o jogo inteiro: `INTEIRO=1 ABRE=1200000 testes/clima.js`; com `?rap` o defeito não aparece.
 - **Chute no golpe final**: o tornozelo só estica, junto com a canela (`mira`, `remate.js`), senão o pé torce.
 - **Limite das juntas** (`junta`, `gente.js`): punho até 60 graus (70 quando a mão é levada a um ponto) e tornozelo até 70; mais que isso parece mão ou pé torto. Só nos movimentos com a mão no chão (`NOCHAO`) passa.
 
