@@ -219,6 +219,7 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - **Sobrancelha** em fios finos (`finos`, `veste.js`); o cabelo tem teto de luz por cor do fio (sol baixo o pintava de laranja).
 - **Cabelo crespo** (`mechasDe(...,1)` em `veste.js`; Tião, Zefa e Caio): cachinhos sobre a casca, com cor própria (`uCb.a` 2). **Tom da pele** (`arte/tom_pele.py`): em pele escura o corpo era mais claro que o rosto; rodar só nesses cinco, uma vez.
 - **Investida da Sentinela** (`sentinelas.js`) e salto do ninja no duelo também usam `bote`. Teste: `QUEM=investe testes/sentinelas.js`.
+- **Ponto inválido na foto do reflexo** escurece o lugar inteiro no iPhone (era o facho dos postes, `vida.js`: `1.-y` um pouco negativo na borda). Conferir cada lugar com `NAN=1 QUEM=... testes/clima.js`: tem de sair igual a sem `NAN`.
 - **Trailer do dono** (`trailer/cenas.js`, `cortes3.py`, `monta3.py`, `musica3.py`, `t3.json`; 167,8 s): a ordem das cenas e as frases são dele, não mudar. A cena `cerco` em câmera lenta aparece cortada três vezes e só termina no fim. `trailer/c.sh` filma uma cena (`P= RES= CADA=`): não editar o script com filmagem em andamento, porque ele recomeça. No máximo 5 navegadores abertos ao todo, senão falta memória e algum cai.
 
 ## Situação
