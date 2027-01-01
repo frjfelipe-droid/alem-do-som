@@ -18,9 +18,9 @@ echo "FF=36 ALVO='Rainha|colmeia' ESP=.3 DUR=1.8 POR='A.H.semMarca=1' bash $T/x.
 x prom 43 'Promete que volta' .1 3.6
 x aug 45 'por quem voltar. Olha' .1 3.6
 echo "FF=45 ALVO='Eu te amo. Vai' ESP=4.4 DUR=2.4 bash $T/x.sh amo"
-echo "ANTES=$T/remate.js G=sk1 K=0 DUR=1 bash $T/w.sh rem1"
-echo "ANTES=$T/remate.js G=b3 K=2 DUR=2.3 bash $T/w.sh rem2"
-echo "ANTES=$T/remate.js G=b5 K=1 DUR=2.4 bash $T/w.sh rem4"
+echo "ANTES=$T/remate.js G=sk1 K=0 DUR=2 bash $T/w.sh rem1"
+echo "ANTES=$T/remate.js G=b3 K=2 DUR=2.4 bash $T/w.sh rem2"
+echo "ANTES=$T/remate.js G=b3 K=0 DUR=2.6 bash $T/w.sh rem4"
 echo "ANTES=$T/remate.js G=sk1 LUTA=1 K=2 POR='A.E.golpe=i%9<3?1:0' ESP=0 DUR=2.4 bash $T/w.sh luta2"
 echo "DIA_=1 ANTES=$T/voa.js VO=206,30,180,3.14159,60 PRE='passa(40,()=>{__A.E.voa=1})' POR='A.E.voa=1;${K}K(2.5-i*.014,-1.1+i*.022,.35)' DUR=2.4 bash $T/w.sh diafre"
 echo "ANTES=$T/voa.js VO=0,14,-150,0,60 POR='A.E.voa=1' DUR=1.2 bash $T/w.sh noitevoo"
