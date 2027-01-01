@@ -1,7 +1,7 @@
 // o corpo que sente a luta: a pancada entra em um ponto e corre pelos ossos, um puxando o outro (cabeça, pescoço, peito, cintura, quadril),
 // os braços chegam atrasados, o joelho cede e os pés ficam no lugar. Também leva o punho até o rosto do outro e a mão até o braço que vem
 import {T,cl,suav} from './base.js';
-import {dobra} from './gente.js';
+import {dobra,CURA} from './gente.js';
 const V=()=>new T.Vector3(),p=V(),q=V(),pe=[V(),V()],q0=new T.Quaternion(),eu=new T.Euler();
 // osso: [força da mola, freio, quem puxa, quanto]
 const M={4:[120,6.5],3:[135,8,4,.45],2:[88,6.2,3,.62],1:[80,6.6,2,.60],0:[70,8,1,.35],6:[62,5],7:[70,5.5],10:[62,5],11:[70,5.5]},OS=[4,3,2,1,0,6,7,10,11];
@@ -15,7 +15,7 @@ const TAB={cabeca:s=>({4:[-3,-15*s,6*s],3:[-1,-6*s,2*s],2:[-1.5,-6.5*s,2.5*s],1:
 const nova=o=>o.re||(o.re={a:Object.fromEntries(OS.map(b=>[b,[0,0,0,0,0,0]])),y:[0,0],x:[0,0],vivo:0});
 export function pancada(o,tipo,s=1,f=1){const r=nova(o),t=(TAB[tipo]||TAB.peito)(s);for(const b of OS)if(t[b])for(let e=0;e<3;e++)r.a[b][e+3]+=t[b][e]*f;r.y[1]-=t.d*f*15;r.x[1]+=(t.x||0)*f*12;r.vivo=1.6}
 // soma as molas ao movimento do quadro; os pés ficam onde estavam
-export function molas(o,dt,pes=1){const r=o.re;if(!r||r.vivo<=0)return;r.vivo-=dt;const n=Math.max(1,Math.ceil(dt/.012)),h=Math.min(dt,.08)/n,A=r.a;for(let i=0;i<n;i++){for(const b of OS){const m=A[b],[K,D,pu,k]=M[b];for(let e=0;e<3;e++){let al=0;if(pu!=null)al=A[pu][e]*k*(b===2&&e===0?.8:1);else if(b>4)al=e===1?0:-A[2][e+3]*.055;m[e+3]+=((al-m[e])*K-m[e+3]*D)*h;m[e]=cl(m[e]+m[e+3]*h,-1.15,1.15)}}for(const m of[r.y,r.x]){m[1]+=(-m[0]*95-m[1]*11)*h;m[0]=cl(m[0]+m[1]*h,-.24,.10)}}
+export function molas(o,dt,pes=1){const r=o.re;if(!r||r.vivo<=0)return;if(!isFinite(r.a[4][0]+r.a[2][1]+r.a[1][2]+r.y[0]+r.x[0]+dt)){CURA('pancada');o.re=null;return}r.vivo-=dt;const n=Math.max(1,Math.ceil(dt/.012)),h=Math.min(dt,.08)/n,A=r.a;for(let i=0;i<n;i++){for(const b of OS){const m=A[b],[K,D,pu,k]=M[b];for(let e=0;e<3;e++){let al=0;if(pu!=null)al=A[pu][e]*k*(b===2&&e===0?.8:1);else if(b>4)al=e===1?0:-A[2][e+3]*.055;m[e+3]+=((al-m[e])*K-m[e+3]*D)*h;m[e]=cl(m[e]+m[e+3]*h,-1.15,1.15)}}for(const m of[r.y,r.x]){m[1]+=(-m[0]*95-m[1]*11)*h;m[0]=cl(m[0]+m[1]*h,-.24,.10)}}
  const f=suav(0,.35,r.vivo),B=o.B;o.raiz.updateMatrixWorld(true);if(pes)[15,19].forEach((b,i)=>pe[i].setFromMatrixPosition(B[b].matrixWorld));for(const b of OS){const a=A[b];B[b].quaternion.multiply(q0.setFromEuler(eu.set(a[0]*f,a[1]*f,a[2]*f,'XYZ')))}B[0].position.y+=r.y[0]*f;B[0].position.x+=r.x[0]*f;o.raiz.updateMatrixWorld(true);if(pes){dobra(B[13],B[14],B[15],pe[0].x,pe[0].y,pe[0].z);dobra(B[17],B[18],B[19],pe[1].x,pe[1].y,pe[1].z)}}
 export const quieta=o=>{if(o.re)o.re.vivo=0,o.re=null};
 // leva o punho (ombro 6 ou 10) até um ponto do outro: rosto, barriga ou peito
