@@ -1,6 +1,6 @@
 // guarda a página e o código do jogo, para abrir como aplicativo e sem internet. As artes ficam com src/guarda.js.
 // com internet, sempre usa o que está no site; sem internet, usa o guardado
-const N='nebulon-pagina',LISTA=["./","jogo.js?h=3ed6aa8b07","dia/","dia/jogo.js?h=53f8bf4f14","arquivos.json","app.webmanifest","icone192.png","arte/menu.webp","arte/menu_p.webp","dia/arte/c_escola.webp","dia/arte/c_normal.webp","dia/arte/c_rubro.webp","dia/arte/c_tita.webp","dia/arte/c_traje.webp","dia/arte/capa.webp","dia/arte/capa_p.webp"];
+const N='nebulon-pagina',LISTA=["./","jogo.js?h=8d50b5c356","dia/","dia/jogo.js?h=53f8bf4f14","arquivos.json","app.webmanifest","icone192.png","arte/menu.webp","arte/menu_p.webp","dia/arte/c_escola.webp","dia/arte/c_normal.webp","dia/arte/c_rubro.webp","dia/arte/c_tita.webp","dia/arte/c_traje.webp","dia/arte/capa.webp","dia/arte/capa_p.webp"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(N).then(c=>Promise.all(LISTA.map(u=>c.add(new Request(u,{cache:'no-cache'})).catch(()=>0)))))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const c=await caches.open(N),V=new Set(LISTA.map(u=>new URL(u,self.registration.scope).href));for(const k of await c.keys())if(/jogo\.js/.test(k.url)&&!V.has(k.url))await c.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||r.headers.has('range')||u.searchParams.has('teste')||(/\/arte\//.test(u.pathname)&&u.search))return;
