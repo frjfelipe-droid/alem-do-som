@@ -1,5 +1,6 @@
 // duelo no chão: golpe, reação, revide. Cada ninja tem um estilo, bloqueia quem aperta sem parar e emenda combos;
 // quem cai abre lugar para o próximo. Pular na hora do aviso desvia e deixa o inimigo aberto
+import {bote} from './bote.js';
 import {T,U,LUG,cl,mix,suav} from './base.js';
 import {freia,MC,H,E,CAM,GOLPES,chaoEm,bate} from './heroi.js';
 import {PERTO_,assusta} from './vida.js';
@@ -162,9 +163,10 @@ function corpoE(e,dt){if(DU.a?.s!=='some'&&DU.e===e)e.at.raiz.visible=true;const
  X.uQ.value=a.s==='avisa'||a.s==='golpe'&&!a.hit?3:1;
  o.punho=G==='box'||a.s==='golpe'||a.s==='avisa'?1:.15;
  if(a.anda){A={anda:.6,[G]:.4};rit=a.anda/1.41}
- if(a.s==='avisa'){const k=suav(.10,.42,a.t);A={agacha:.35*k,[G]:1-.35*k};tr=14}else if(a.s==='golpe'){const q=dobra_(a.g,a.v);A={[a.g]:1-q,agacha:q};tempo={[a.g]:a.v/GOLPES[a.g].d};tr=28;pe=!perna(a.g)}else if(a.s==='aberto'){A=a.du>.6?{cai3:.35,[G]:.65}:{[G]:1};tr=9}else if(a.s==='reage'){const v=a.k.length();A=v>.9?{anda:.55,box:.45}:{box:1};rit=-v/1.41;tr=14}else if(a.s==='bloqueia'){if(a.esq){const c=a.eq+(a.esq<0?'e':'');A={[c]:1};tempo={[c]:cl(a.t/.52,0,.999)};tr=24}else{const c=DU.h.om_=maoDe(DU.h.g)===10?'varree':'varre';A={[c]:1};tempo={[c]:cl((a.t+.03)/.42,0,.999)};tr=26}}else if(a.s==='some'){A={agacha:1};tr=20}else if(a.s==='recuo'){const t=a.t/.6;A=t<.16?{agacha:.6,salta:.4}:t<.78?{mortal:1}:{pousa:1};tr=16;pe=0}else if(a.s==='salto'){const t=a.t/.62;A=t<.25?{agacha:.6,salta:.4}:t<.72?{salta:.5,abre:.5}:{pousa:1};tr=14;pe=0}
+ if(a.s==='avisa'){const k=suav(.10,.42,a.t);A={agacha:.35*k,[G]:1-.35*k};tr=14}else if(a.s==='golpe'){const q=dobra_(a.g,a.v);A={[a.g]:1-q,agacha:q};tempo={[a.g]:a.v/GOLPES[a.g].d};tr=28;pe=!perna(a.g)}else if(a.s==='aberto'){A=a.du>.6?{cai3:.35,[G]:.65}:{[G]:1};tr=9}else if(a.s==='reage'){const v=a.k.length();A=v>.9?{anda:.55,box:.45}:{box:1};rit=-v/1.41;tr=14}else if(a.s==='bloqueia'){if(a.esq){const c=a.eq+(a.esq<0?'e':'');A={[c]:1};tempo={[c]:cl(a.t/.52,0,.999)};tr=24}else{const c=DU.h.om_=maoDe(DU.h.g)===10?'varree':'varre';A={[c]:1};tempo={[c]:cl((a.t+.03)/.42,0,.999)};tr=26}}else if(a.s==='some'){A={agacha:1};tr=20}else if(a.s==='recuo'){const t=a.t/.6;A=t<.16?{agacha:.6,salta:.4}:t<.78?{mortal:1}:{pousa:1};tr=16;pe=0}else if(a.s==='salto'){const t=a.t/.62;A=t<.25?{agacha:.6,salta:.4}:t<.72?{salta:.5,abre:.5}:{pousa:1};tr=14;pe=0;o.punho=1}
  o.A=A;o.tempo=tempo;o.ritmo=rit;o.tr=tr;o.preso=0;o.semPe=pe?0:1;o.la.visible=corta;const r=Math.atan2(H.p.x-e.p.x,H.p.z-e.p.z);o.rumo=o.rv=o.rv+vo(r-o.rv)*ex(a.s==='golpe'?16:10,dt);o.grita=a.s==='golpe'||a.s==='reage'?.8:0;
  o.raiz.position.set(e.p.x,e.p.y-1.02+sy,e.p.z);o.mov=()=>{o.raiz.position.set(e.p.x,e.p.y-1.02+sy,e.p.z);if(a.s==='recuo'){const t=suav(.10,.86,a.t/.6);o.giro.rotation.set(-6.2832*t,0,0)}else o.giro.rotation.x=0;if(a.anda&&a.s!=='reage')o.sobre(G,SUP,.95,U.uT.value%1.5);o.raiz.updateMatrixWorld(true);molas(o,dt,pe);if(corta&&a.s==='golpe')rasto(e,o.la,a.v>.12&&a.v<GOLPES[a.g].c+.16);
+  if(a.s==='salto'){const t=cl(a.t/.62,0,1);bote(o,.12+.44*t,suav(0,.15,t)*suav(1,.72,t)*.9,{arma:0,lado:e.esq>0?1:-1})}
   if(a.s==='golpe'){const m=maoDe(a.g),k=perto1(a.v,GOLPES[a.g].c)*.95;if(m&&DU.h&&DU.h.s!=='esquiva'&&DU.h.s!=='cai'&&DU.h.s!=='levanta')punho(o,m,he,tipoDe(a.g),k)}
   if(a.s==='bloqueia'&&!a.esq&&DU.h){const ob=maoDe(DU.h.g),om=ob===10?6:10,k=suav(0,.08,a.t)*suav(.40,.22,a.t);if(ob)apara(o,om,he,ob,k,(om===6?1:-1)*.16*suav(.05,.24,a.t));else cobre(o,k)}}}
 // cai de costas, fica um instante no chão, rola e levanta
