@@ -3,10 +3,10 @@
 import {U} from './base.js';
 export const CIN={fixo:0,k:1,t:null};
 //        cor  fumaça  cor da fumaça
-const L_={cidade:[.72,.26,.030,.042,.055],universidade:[.46,.05,.10,.095,.085],uninoite:[.70,.24,.028,.038,.050],
- manha:[.42,.06,.13,.125,.115],chuva:[.80,.30,.050,.060,.066],sol:[.46,.05,.12,.11,.09],lua:[.72,.16,.024,.034,.046],
- dia:[.45,0,.1,.1,.1],neve:[.62,.12,.15,.16,.18],poente:[.56,.04,.12,.085,.06],brasa:[.92,.60,.030,.032,.034],aurora:[.66,.12,.09,.08,.075],guerra:[1,.80,.020,.030,.038],
- deserto:[.48,.05,.16,.12,.08],espaco:[.30,0,0,0,0],fundo:[.35,0,0,0,0]};
+const L_={cidade:[.86,.30,.044,.058,.074],universidade:[.62,.10,.10,.095,.085],uninoite:[.80,.20,.060,.078,.100],
+ manha:[.60,.12,.13,.125,.115],chuva:[.95,.38,.072,.086,.095],sol:[.62,.08,.12,.11,.09],lua:[.84,.22,.040,.054,.072],
+ dia:[.55,.04,.1,.1,.1],neve:[.78,.22,.15,.16,.18],poente:[.74,.12,.12,.085,.06],brasa:[.92,.60,.030,.032,.034],aurora:[.78,.18,.09,.08,.075],guerra:[1,.80,.020,.030,.038],
+ deserto:[.62,.12,.16,.12,.08],espaco:[.30,0,0,0,0],fundo:[.35,0,0,0,0]};
 const qual=(n,h,dia)=>n===2?'espaco':n===7?'fundo':n===5?'deserto':n===1?(h==='noite'?'uninoite':'universidade'):n===3?(L_[h]?h:'manha'):dia?(L_[h]?h:'dia'):'cidade';
 const at={ci:0,fm:0,r:.03,g:.04,b:.05,f:0};
 // s: {n,h,dia,dentro,menu,inimigos,fogos,cam,leve,cel,chefe}
@@ -23,5 +23,5 @@ export function passoCine(dt,s){
  if(s.leve)fm=0;// aparelho fraco: fica a cor, sai a fumaça
  const k=q!==CIN.t?1:1-Math.exp(-1.1*dt);CIN.t=q;
  at.ci+=(ci*CIN.k-at.ci)*k;at.fm+=(fm*CIN.k-at.fm)*(s.leve?1:k);at.r+=(r-at.r)*k;at.g+=(g-at.g)*k;at.b+=(b-at.b)*k;at.f+=((p?1:0)-at.f)*(1-Math.exp(-1.5*dt));
- U.uCi.value=at.ci;U.uFm.value=at.fm<.003?0:at.fm;U.uFn.value=s.cel?7:14;U.uFa.value.setRGB(at.r,at.g,at.b);U.uFq.value.setRGB(at.r+.45*at.f,at.g+.115*at.f,at.b+.02*at.f);if(at.f<.01)U.uFp.value.set(0,-900,0,9);
+ U.uCi.value=at.ci;U.uFm.value=at.fm<.003?0:at.fm;U.uFn.value=s.cel?7:14;U.uFa.value.setRGB(at.r,at.g,at.b);U.uFq.value.setRGB(at.r+.45*at.f,at.g+.115*at.f,at.b+.02*at.f);if(at.f<.02&&!p)U.uFp.value.set(s.cam.x,Math.min(s.chao??s.cam.y-1.6,s.cam.y),s.cam.z,.01);
 }
