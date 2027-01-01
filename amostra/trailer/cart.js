@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),fs=require('fs');(async()=>{const o=process.argv[2],f=n=>fs.readFileSync(process.argv[3]+n).toString('base64');
-const b=await chromium.launch(),g=await b.newPage({viewport:{width:1920,height:1080}});
+const b=await chromium.launch(),g=await b.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:4/3});
 const T=JSON.parse(fs.readFileSync(process.argv[4]));const css=`@font-face{font-family:S;font-weight:500;src:url(data:font/woff2;base64,${f('F5')})}@font-face{font-family:S;font-weight:700;src:url(data:font/woff2;base64,${f('F7')})}*{margin:0}body{width:1920px;height:1080px;font-family:S;background:transparent;overflow:hidden}
 .f{position:absolute;left:0;right:0;bottom:200px;text-align:center;font-weight:500;font-size:58px;letter-spacing:.16em;padding-left:.16em;text-transform:uppercase;color:#f4f8fc;text-shadow:0 0 26px #000,0 0 60px #000,0 3px 8px #000c}
 .g{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:700;font-size:104px;letter-spacing:.2em;padding-left:.2em;text-transform:uppercase;color:#fff;text-shadow:0 0 40px #000,0 0 80px #000}

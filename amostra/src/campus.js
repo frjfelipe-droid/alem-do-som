@@ -90,7 +90,7 @@ function salao(){const S=new Malha(),W=SAL.x,Z=SAL.z0,H=SAL.h,pe=cor(1.10,1.06,.
  for(let z=Z+3.8;z<0;z+=7.6){for(const y of[H-.7,H-2.1])for(let x=-W+.4;x<W-1;x+=4.9)S.viga(V(x,y,z),V(x+4.9,y,z),.085,14,esc);for(let i=0;i<16;i++){const x=-W+.4+i*2.45;S.viga(V(x,i%2?H-.7:H-2.1,z),V(x+2.45,i%2?H-2.1:H-.7,z),.05,14,esc)}for(const s of[-1,1]){S.caixa(s*(W-.4)-.32,s*(W-.4)+.32,0,H-.4,z-.34,z+.34,14,esc);RALO.push([s*(W-.55),z,.42])}
   for(const x of[-16,-8,0,8,16]){S.caixa(x-1.2,x+1.2,H-2.55,H-2.42,z-.16+3.8,z+.16+3.8,14,esc,1);S.quad([x-1.1,H-2.56,z+3.68],[x+1.1,H-2.56,z+3.68],[x+1.1,H-2.56,z+3.92],[x-1.1,H-2.56,z+3.92],[0,-1,0],[0,0,1,0,1,1,0,1],[-2,-2,-2,0],cor(2.6,2.7,2.9))}}
  // piso em placas e faixa de segurança
- for(let x=-W;x<W;x+=4)for(let z=Z;z<0;z+=4.6)S.topo(x,z,Math.min(W,x+4),z+4.6,.06,f(23),cor(.95,.98,1.04),2.4);for(let i=0;i<24;i++)S.topo(-W+.6+i*1.65,-16.7,-W+.6+i*1.65+.95,-16.35,.066,f(18),cor(7,4.2,.4));
+ for(let x=-W;x<W;x+=4)for(let z=Z;z<0;z+=4.6)S.topo(x,z,Math.min(W,x+4),z+4.6,.06,f(23),cor(.56,.59,.64),2.4);for(let i=0;i<24;i++)S.topo(-W+.6+i*1.65,-16.7,-W+.6+i*1.65+.95,-16.35,.066,f(18),cor(7,4.2,.4));
  // grade de proteção
  for(let x=-W+.5;x<W;x+=1.3)S.viga(V(x,0,-17.6),V(x,1.08,-17.6),.026,14,cor(1.5,1.5,1.5));for(const y of[.55,1.08])for(let x=-W+.5;x<W-1;x+=3.9)S.viga(V(x,y,-17.6),V(Math.min(W-.4,x+3.9),y,-17.6),.03,14,cor(1.5,1.5,1.5));bate(-W,W,-17.7,-17.5,1.1);
  // galerias laterais e painéis de comando
@@ -149,7 +149,8 @@ export function montaCampus(cena){const G=new Malha(),D=new Malha(),br=[cor(1.08
  // borda do espelho d'água
  const pd=cor(1.05,1,.92);for(const s of[-1,1]){D.caixa(s>0?4:-4.6,s>0?4.6:-4,0,.34,17.4,46.6,17,pd);D.parede(...(s>0?[4,46,4,18]:[-4,18,-4,46]).map((v,i,a)=>v),-.4,.34,0,9,0,.2,[17,17,17,0],pd)}D.caixa(-4,4,0,.34,17.4,18,17,pd);D.caixa(-4,4,0,.34,46,46.6,17,pd);D.topo(-4,18,4,46,-.34,[17,17,17,0],cor(.4,.5,.5));
  for(const M of[G,D]){const o=new T.Mesh(M.geo(),matCid);o.castShadow=o.receiveShadow=true;C.g.add(o)}
- const ch=new T.Mesh(new T.PlaneGeometry(5200,5200).rotateX(-Math.PI/2),matGram);ch.receiveShadow=true;C.g.add(ch);const ag=new T.Mesh(new T.PlaneGeometry(8,28).rotateX(-Math.PI/2).translate(0,.16,32),matAgua);ag.receiveShadow=true;C.g.add(ag);C.agua=ag;
+ // malha fina perto do meio: com dois triângulos enormes a conta da distância falhava e o chão de fora cobria o piso do laboratório a cada quadro
+ const gC=new T.PlaneGeometry(2,2,24,24).rotateX(-Math.PI/2);{const q=gC.attributes.position;for(let i=0;i<q.count;i++){const f=v=>Math.sign(v)*(Math.abs(v)*80+2520*Math.abs(v)**5);q.setXYZ(i,f(q.getX(i)),0,f(q.getZ(i)))}gC.computeBoundingSphere()}const ch=new T.Mesh(gC,matGram);ch.receiveShadow=true;C.g.add(ch);const ag=new T.Mesh(new T.PlaneGeometry(8,28).rotateX(-Math.PI/2).translate(0,.16,32),matAgua);ag.receiveShadow=true;C.g.add(ag);C.agua=ag;
  for(const c of CRA)fazCratera(c,64,c.bo?26:22);grama();plantas();const n0=CAIXAS.length;salao();C.cxSal=CAIXAS.slice(n0).map(c=>c[0]);C.g.add(C.sal);C.g.visible=false;atualizaCaixas();cena.add(C.g);return[ag]}
 // luz do lugar: tarde dourada ou noite
 export const hora=(n,L)=>{const N=n==='noite';U.uSol.value.set(...(N?[-.45,.62,.55]:[-.62,.36,.42])).normalize();U.uSoC.value.setRGB(...(N?[.20,.27,.38]:[1.72,1.10,.66]));U.uHz.value.setRGB(...(N?[.040,.050,.066]:[.60,.48,.40]));U.uZe.value.setRGB(...(N?[.007,.013,.030]:[.06,.18,.44]));matCeuDia.uniforms.uNoi.value=N?1:0;L.lua.color.setRGB(...(N?[.70,.80,1]:[1,.80,.58]));L.lua.intensity=N?.75:3.9;L.hemi.color.setRGB(...(N?[.36,.46,.62]:[.60,.72,.95]));L.hemi.groundColor.setRGB(...(N?[.16,.15,.13]:[.34,.31,.22]));L.hemi.intensity=N?.75:1.02};

@@ -1,6 +1,6 @@
 # monta o trailer: cenas filmadas por testes/trailer.js + textos (cart.js) + trilha (musica.py)
 import cv2,numpy as np,subprocess,os,sys
-S=os.environ['S']+'/tr/';W,H=1920,1080;h=816;y0=(H-h)//2;F=25
+S=os.environ['S']+'/tr/';W,H=2560,1440;h=1088;y0=(H-h)//2;F=25
 # início, quadros, cena, primeiro quadro, velocidade
 C=[(75,'campus',0),(60,'lindo',0),(75,'nasce',0),(45,'buraco',0),(45,'queda',0),(60,'planta',0),(45,'noitefre',0),(15,'noitevoo',15),(60,'vale',0),(60,'zcara',0),(45,'ceifa2',0),(45,'rainha',0),(45,'sentcu',0),(45,'regente',0),
  (60,'rem4',0),(60,'diafre',0),(60,'luta2',0),(60,'raj',0),(55,'rem2',0),(15,'rem1',10),(30,'noitevoo',0),(90,'furo',0),(50,'vai',0),(90,'prom',0),(90,'aug',0),(60,'amo',0),(360,'menu',0)]
@@ -12,13 +12,29 @@ def cena(n):
     for l,c,o in C:
         if n<t+l:return c,o+n-t,n-t,l
         t+=l
+# filtro de cinema: cor de filme (sombra azulada, luz quente), brilho suave em volta das luzes, cantos mais escuros e grão fino
+RG=np.random.default_rng(7);GR=[cv2.GaussianBlur(RG.normal(0,1,(h+64,W+64)).astype(np.float32),(0,0),.9) for _ in range(6)];GR=[g/g.std() for g in GR]
+_y,_x=np.mgrid[0:h,0:W].astype(np.float32);VI=1-.11*np.clip((((_x/W-.5)*1.55)**2+((_y/h-.5)*1.15)**2)*1.9-.12,0,1)[...,None]
+LB=np.float32([.0722,.7152,.2126])
+def filme(i,n):
+    q=cv2.resize(i,(W//4,h//4),interpolation=cv2.INTER_AREA);l=q@LB;b=q*np.clip((l-.62)/.38,0,1)[...,None]
+    a=cv2.GaussianBlur(b,(0,0),5);c=cv2.GaussianBlur(b,(0,0),26)
+    i=i+cv2.resize(a,(W,h),interpolation=cv2.INTER_LINEAR)*np.float32([.05,.08,.17])+cv2.resize(c,(W,h),interpolation=cv2.INTER_LINEAR)*np.float32([.10,.11,.14])
+    i=i*1.07/(1+np.maximum(i*1.07-.86,0)*.45)
+    l=(i@LB)[...,None];i=l+(i-l)*(1.10-.10*np.clip(l,0,1))
+    s=np.clip(1-l*2.4,0,1)**2;k=np.clip(l*1.5-.45,0,1)
+    i=i+s*np.float32([.016,.006,-.008])+k*np.float32([-.030,.004,.020])
+    i=np.clip(i,0,1);i=i*(1-.20)+.20*(i*i*(3-2*i))
+    i*=VI
+    g=GR[n%6];r=np.random.default_rng(n);y,x=r.integers(0,64,2);g=g[y:y+h,x:x+W]
+    return i+(g*(.015-.009*np.clip(l[...,0],0,1)))[...,None]
 def quadro(n):
     c,k,p,l=cena(n);d=f'{S}{os.environ.get("P","fi")}/{c}/';q=k
     while q>0 and not os.path.exists(d+f'{q:04d}.jpg'):q-=1
     i=cv2.imread(d+f'{q:04d}.jpg')
-    if i is None:i=np.zeros((680,1600,3),np.uint8);cv2.putText(i,c,(600,340),0,3,(90,90,90),5)
+    if i is None:i=np.zeros((1088,2560,3),np.uint8);cv2.putText(i,c,(600,340),0,3,(90,90,90),5)
     i=cv2.resize(i,(W,h),interpolation=cv2.INTER_LANCZOS4).astype(np.float32)/255
-    g=cv2.GaussianBlur(i,(0,0),1.2);i=i+(i-g)*.18
+    g=cv2.GaussianBlur(i,(0,0),1.2);i=filme(i+(i-g)*.18,n)
     # entrada do preto nas partes calmas
     e=1.
     if n<25:e=n/25
@@ -34,7 +50,7 @@ def quadro(n):
             if t=='nome':z=min(1,(n-a)/14);s=1.10-.10*(1-np.exp(-(n-a)/16))-.0
             else:s=1+.012*(n-a)/(b-a)
             if n>1774:z*=(N-1-n)/25
-            m=cv2.warpAffine(m,np.float32([[s,0,W/2*(1-s)],[0,s,(690 if t=='nome' else H/2)*(1-s)]]),(W,H),flags=cv2.INTER_LINEAR)
+            m=cv2.warpAffine(m,np.float32([[s,0,W/2*(1-s)],[0,s,(920 if t=='nome' else H/2)*(1-s)]]),(W,H),flags=cv2.INTER_LINEAR)
             A=m[...,3:]*max(z,0);o=o*(1-A)+m[...,:3]*A
     return (np.clip(o,0,1)*255+.5).astype(np.uint8)
 if __name__=='__main__':
@@ -43,7 +59,7 @@ if __name__=='__main__':
         cv2.imwrite(sys.argv[2],np.vstack([np.hstack(L[i:i+4]) for i in range(0,len(L),4)]))
     else:
         from concurrent.futures import ProcessPoolExecutor
-        p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(F),'-i','-','-i',S+(os.environ.get('SOM') or 'musica.wav'),'-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',sys.argv[1]],stdin=subprocess.PIPE)
+        p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(F),'-i','-','-i',S+(os.environ.get('SOM') or 'musica.wav'),'-c:v','libx264','-preset','medium','-crf','17','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',sys.argv[1]],stdin=subprocess.PIPE)
         with ProcessPoolExecutor(4) as ex:
             for f in ex.map(quadro,range(N),chunksize=12):p.stdin.write(f.tobytes())
         p.stdin.close();p.wait()

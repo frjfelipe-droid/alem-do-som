@@ -7,14 +7,14 @@ import {HIST,he,solta,ondaEm} from './historia.js';
 import {tapado,entrega,poeCam} from './cinema.js';
 import {pancada} from './reage.js';
 import {dobra} from './gente.js';
-import {vibra,lascas} from './batida.js';
+import {vibra,lascas,encosta} from './batida.js';
 import {cospe} from './saliva.js';
 import {som} from './som.js';
 import {PERTO_} from './vida.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),a=V(),b=V(),c=V(),R=(a,b)=>a+Math.random()*(b-a),ex=(k,dt)=>1-Math.exp(-k*dt);
 export const RM={on:0,t:0,v:0,n:0,lento:0,novo:0};
 // golpe: osso que bate, distância entre os dois, quanto a mão ou o pé é levado até o rosto, para onde o rosto vai
-const GF={b3:{o:12,d:.86,k:.95,tp:'cabeca',s:1},b4:{o:8,d:.86,k:.95,tp:'reto',s:-1},b5:{o:12,d:.84,k:.95,tp:'queixo',s:1},b8:{o:12,d:.86,k:.95,tp:'cabeca',s:1},sk1:{o:15,d:1.02,k:.85,tp:'cabeca',s:-1,pe:1},sk2:{o:15,d:1.02,k:.85,tp:'cabeca',s:-1,pe:1}};
+const GF={b3:{o:12,d:.86,k:.95,tp:'cabeca',s:1},b4:{o:8,d:.86,k:.95,tp:'reto',s:-1},b5:{o:12,d:.84,k:.95,tp:'queixo',s:1},b8:{cam:-1,o:12,d:.86,k:.95,tp:'cabeca',s:1},sk1:{o:15,d:1.02,k:.85,tp:'cabeca',s:-1,pe:1},sk2:{o:15,d:1.02,k:.85,tp:'cabeca',s:-1,pe:1}};
 let saco=[];const sorte=()=>{if(!saco.length)saco=['b3','sk1','b4','b5','sk2','b8'].sort(()=>Math.random()-.5);return saco.pop()};
 const COR={ronin:[.4,.4,.42],ronin2:[.4,.4,.42],masc:[.33,.342,.365],justo:[.60,.615,.64],rubra:[.46,.012,.016],vazio:[.03,.03,.036],sombra:[.02,.02,.024],veu2:[.62,.58,.52],maquina:[.30,.32,.35],senti:[.36,.37,.40]};
 const metal=k=>/masc|justo|rubra|vazio|veu2|maquina|senti/.test(k);
@@ -26,7 +26,7 @@ export function comeca(e,u,fim){const g=RM.forca||sorte(),G=GF[g],curto=VESPAS.s
  Object.assign(RM,{on:1,perto:0,par:0,t:0,v:Math.max(0,C-(G.pe?.40:.24)),g,G,C,e,fim,u:u.clone().setY(0).normalize(),bateu:0,solto:0,T1:G.pe?.42:.26,T2:G.pe?.95:curto?.66:.92,T3:G.pe?1.55:curto?1.16:1.72,T4:G.pe?2.55:curto?1.78:2.55,q:{},n:RM.n+1});
  RM.l=V(RM.u.z,0,-RM.u.x);{const f=s=>{let n=0;for(const[k,w]of[[.8,0],[1.2,.4],[2.8,-.4]]){const x=e.p.x+RM.l.x*s*k-RM.u.x*w,z=e.p.z+RM.l.z*s*k-RM.u.z*w;n+=tapado(x,z,1.5);for(const c of PERTO_.car||[])if(Math.abs(c[0]-x)<(c[2]?1.7:3.4)&&Math.abs(c[1]-z)<(c[2]?3.4:1.7))n+=1.2;for(const o of VESPAS)if(o!==e&&!o.morto&&Math.hypot(o.p.x-x,o.p.z-z)<.9)n+=.7}const w=Math.atan2(RM.l.x*s,RM.l.z*s);return n+.35*(1-Math.cos(CAM.yaw-w))};
   // o lado em que o braço não tapa o rosto conta mais
-  const pr=G.o===12||G.o===19?1:-1;RM.s=f(pr)<=f(-pr)+1.1?pr:-pr}
+  const pr=(G.o===12||G.o===19?1:-1)*(G.cam||1);RM.s=f(pr)<=f(-pr)+1.1?pr:-pr}
  PERTO_.luta=H.p;H.inv=9;H.cam=camera;document.body.classList.add('cine_');som.vento(.5);TEMPO.para=TEMPO.le=0}
 const rosto=v=>RM.e.at.B[4].getWorldPosition(v).setY(v.y+.075);
 // ritmo do tempo do mundo
@@ -45,11 +45,23 @@ export function passo(){const dt=RM.novo?TEMPO.d0||.016:0;RM.novo=RM.par=0;const
  if(!RM.solto&&t>=RM.T3){RM.solto=1;RM.fim(c.copy(u).setY(.12).normalize(),G);som.vento(1);CAM.treme+=.05}
  return RM}
 // leva o punho ou o pé até a pele do rosto (entre os olhos e a bochecha), contando o tamanho da mão, do pé e do capacete
-const CASCO={ronin:.010,ronin2:.010,rubra:.035,masc:.035,vazio:.035,sombra:0,veu2:.012};
-export function mira(o){if(!RM.on||!RM.e.at||RM.solto&&RM.t>RM.T3+.05)return;const G=RM.G,k=suav(RM.C-.16,RM.C-.012,RM.v)*(RM.solto?0:G.k);if(k<=.01)return;const v=RM.e.at;o.raiz.updateMatrixWorld(true);v.raiz.updateMatrixWorld(true);v.B[21].getWorldPosition(a).add(v.B[22].getWorldPosition(b)).multiplyScalar(.5);
- // lado do rosto que recebe
- const la=G.tp==='cabeca'?.055:.0;a.addScaledVector(RM.l,-G.s*la).addScaledVector(RM.u,G.tp==='cabeca'?.03:-.02);a.y-=G.tp==='queixo'?.105:G.pe?-.04:.035;o.B[G.o].getWorldPosition(b);c.copy(b).sub(a);if(G.tp==='cabeca')c.addScaledVector(RM.l,-G.s*.12);c.normalize();a.addScaledVector(c,(G.pe?.125:.098)+(CASCO[v.kind]??.02));{const O=o.B[G.o-2].getWorldPosition(c),L=(o.o1??={})[G.o]??=O.distanceTo(o.B[G.o-1].getWorldPosition(P))+P.distanceTo(o.B[G.o].getWorldPosition(Q)),fa=O.distanceTo(a)-L*.97;RM.fa=fa;if(fa>0&&RM.t>RM.T1+.05)RM.perto=Math.min(.22,(RM.perto||0)+fa*.25)}// braço curto para esse rosto: o corpo chega mais perto
- b.lerp(a,k);dobra(o.B[G.o-2],o.B[G.o-1],o.B[G.o],b.x,b.y,b.z)}
+const CASCO={ronin:0,ronin2:0,rubra:.035,masc:.035,vazio:.035,sombra:0,veu2:.012};
+// ponto da pele que recebe, no rosto de cada um: altura e lado a partir dos olhos, e a frente medida na própria malha
+const pele_=(v,x,y)=>{const K=v.kb_??={},k=x+'_'+y;if(K[k])return K[k];const e=v.J[21],r=V(x,e.y+y,e.z+.012),m=v.corpo.children.find(m=>m.name==='cabeca'),p=m?.geometry.attributes.position;let z=-1;if(p)for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i)-x)<.008&&Math.abs(p.getY(i)-r.y)<.008)z=Math.max(z,p.getZ(i));if(z>e.z-.05)r.z=z;r.z+=CASCO[v.kind]??0;return K[k]=r.sub(v.J[4])};
+const MAO_=V(.447,-.537,.715),hx=V(),cT=V(),dr=V(),qw=new T.Quaternion(),qh=new T.Quaternion(),qa=new T.Quaternion();
+export function mira(o){const v=RM.e?.at;if(!v)return;if(!RM.on||RM.solto&&RM.t>RM.T3+.05){if(v.BT)v.BT.uFd.value.w*=.7;return}const G=RM.G,t=RM.t,k=suav(RM.C-.16,RM.C-.03,RM.v)*(RM.solto?0:G.pe?G.k:1);if(k<=.01)return;o.raiz.updateMatrixWorld(true);v.raiz.updateMatrixWorld(true);const pelado=!metal(v.kind);
+ // lado do rosto que recebe: o de onde o golpe vem
+ hx.set(1,0,0).transformDirection(v.B[4].matrixWorld);const sx=Math.sign(-G.s*hx.dot(RM.l))||1,L=G.tp==='cabeca'?[.043*sx,G.pe?-.052:-.040]:G.tp==='queixo'?[.012*sx,-.100]:[.026*sx,-.046];
+ cT.copy(pele_(v,...L)).applyMatrix4(v.B[4].matrixWorld);o.B[G.o].getWorldPosition(b);dr.copy(cT).sub(b);if(G.tp==='cabeca')dr.addScaledVector(RM.l,G.s*.10);dr.normalize();
+ // entra macio na bochecha e fica encostado enquanto o rosto vira
+ const fundo=pelado?.020*suav(RM.T2-.05,RM.T2+.10,t)*(1-.25*suav(RM.T2+.2,RM.T3,t)):0,mao=G.pe?.118:.117*(o.raiz.scale.y||1);a.copy(cT).addScaledVector(dr,fundo-mao);
+ {const O=o.B[G.o-2].getWorldPosition(c),L=(o.o1??={})[G.o]??=O.distanceTo(o.B[G.o-1].getWorldPosition(P))+P.distanceTo(o.B[G.o].getWorldPosition(Q)),fa=O.distanceTo(a)-L*.97;RM.fa=fa;if(fa>0&&t>RM.T1+.05)RM.perto=Math.min(.22,(RM.perto||0)+fa*.25)}// braço curto para esse rosto: o corpo chega mais perto
+ if(!G.pe){// o soco entra na linha do antebraço: pulso reto
+  c.copy(b).lerp(a,k);dobra(o.B[G.o-2],o.B[G.o-1],o.B[G.o],c.x,c.y,c.z);o.raiz.updateMatrixWorld(true);dr.copy(cT).sub(o.B[G.o-1].getWorldPosition(P)).normalize();a.copy(cT).addScaledVector(dr,fundo-mao)}
+ b.lerp(a,k);dobra(o.B[G.o-2],o.B[G.o-1],o.B[G.o],b.x,b.y,b.z);
+ if(!G.pe){// o pulso fica reto: os nós dos dedos apontam para o rosto
+  const B=o.B[G.o];B.updateWorldMatrix(true,true);B.getWorldQuaternion(qw);hx.copy(MAO_);if(G.o===12)hx.x*=-1;hx.normalize().applyQuaternion(qw);qa.setFromUnitVectors(hx,dr);const g=2*Math.acos(cl(Math.abs(qa.w),0,1));qh.identity().slerp(qa,k*Math.min(1,1.1/Math.max(g,.01)));qw.premultiply(qh);B.parent.getWorldQuaternion(qa).invert();B.quaternion.copy(qa.multiply(qw));B.updateMatrixWorld(true)}
+ if(pelado)encosta(v,cT,dr,fundo,G.pe?.056:.045,suav(.02,.5,k)*(fundo>.0005?1:0))}
 const P=V(),Q=V(),F=V(),pF=V();
 function camera(cm,_,){if(!RM.on){entrega(cm);return}const{t,T1,T2,T3,T4,u,l,s,G,e}=RM,dt=TEMPO.d0||.016;rosto(F);{const o=e.at,q=o.boca_;if(q){// centro do rosto de verdade (entre os olhos e a boca), mesmo com a cabeça baixa
   o.B[21].getWorldPosition(P).add(o.B[22].getWorldPosition(b)).multiplyScalar(.5);b.set(q[0]-o.J[4].x,q[1]-o.J[4].y,q[2]-o.J[4].z);b.applyMatrix4(o.B[4].matrixWorld);F.copy(P).lerp(b,.55)}}he.B[G.o].getWorldPosition(Q);

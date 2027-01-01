@@ -8,7 +8,7 @@ import {VESPAS,TEMPO,faisca,brilha} from './vespa.js';
 import {HIST,he,solta,ondaEm} from './historia.js';
 import {som} from './som.js';
 import {pancada,molas,punho,apara,quieta} from './reage.js';
-import {RM,comeca as remata,passo as passoRemate,mira as miraRemate,acaba as acabaRemate,sente,pesado} from './remate.js';
+import {RM,comeca as remata,passo as passoRemate,acaba as acabaRemate,sente,pesado} from './remate.js';
 import {corte as rasto} from './batida.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),u=V(),l=V(),p=V(),PI=Math.PI,R=(a,b)=>a+Math.random()*(b-a),ex=(k,dt)=>1-Math.exp(-k*dt),um=L=>L[Math.floor(Math.random()*L.length)],vo=v=>v-6.28318*Math.round(v/6.28318);
 export const DU={on:0,e:null,h:null,a:null,lado:1,def:.15,pos:0,out:4,n:{dei:0,levei:0,bloq:0,desvio:0}};
@@ -150,7 +150,7 @@ function corpoR(e,dt){const o=e.at,X=o.X_;if(e.q){quedaE(e,dt);return}const r=e.
  o.mov=()=>{o.raiz.position.set(e.p.x,e.p.y-1.02,e.p.z);o.giro.position.set(0,.95,0);o.giro.rotation.set(0,0,0);if(rit&&r.s!=='reage')o.sobre(G,SUP,.95,U.uT.value%1.5);o.raiz.updateMatrixWorld(true);molas(o,dt,pe);if(lam(r.g||'')&&r.s==='golpe')rasto(e,o.la,r.v>.12&&r.v<GOLPES[r.g].c+.16)
   ;if(r.s==='golpe'&&!lam(r.g)&&!caiuH(DU.h||{})){const m=maoDe(r.g);if(m)punho(o,m,he,tipoDe(r.g),perto1(r.v,GOLPES[r.g].c)*.9)}}}
 const caiuH=h=>h.s==='cai'||h.s==='levanta';
-function corpoH(o,dt=1/60){const h=DU.h;if(!h)return;if(RM.on){miraRemate(o);molas(o,dt,0);return}const A=DU.a,X=DU.e,q=h.s==='cai'||h.s==='levanta';if(h.s==='golpe'){const y=salto_(h.g,h.v||0);if(y){o.raiz.position.y+=y;o.raiz.updateMatrixWorld(true)}}if(h.anda)o.sobre('box',SUP,.95,U.uT.value%1.5);molas(o,dt,!q&&!(h.s==='esquiva'&&h.dr));
+function corpoH(o,dt=1/60){const h=DU.h;if(!h)return;if(RM.on){molas(o,dt,0);return}const A=DU.a,X=DU.e,q=h.s==='cai'||h.s==='levanta';if(h.s==='golpe'){const y=salto_(h.g,h.v||0);if(y){o.raiz.position.y+=y;o.raiz.updateMatrixWorld(true)}}if(h.anda)o.sobre('box',SUP,.95,U.uT.value%1.5);molas(o,dt,!q&&!(h.s==='esquiva'&&h.dr));
  if(h.s==='golpe'&&X&&X.at&&!X.q&&A.s!=='some'){const m=maoDe(h.g),g=GOLPES[h.g];if(m&&!(A.s==='bloqueia'&&A.esq))punho(o,m,X.at,tipoDe(h.g),perto1(h.v,g.c)*.95)}
  if(h.s==='defende'&&X?.at){const k=suav(0,.06,h.t)*suav(.30,.17,h.t);if(h.oa)apara(o,h.om,X.at,h.oa,k,(h.om===6?1:-1)*.16*suav(.04,.2,h.t));else cobre(o,k)}
  // caído de frente: a mão no chão e o rosto que procura o outro

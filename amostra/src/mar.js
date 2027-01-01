@@ -35,7 +35,7 @@ const matCosta=()=>new T.ShaderMaterial({side:T.BackSide,transparent:true,depthW
   vec3 hz=hzM();float dia=step(.5,uDia);vec3 lon=mix(vec3(.052,.060,.074),hz*.80+uZe*.06,dia),per=mix(vec3(.030,.037,.048),hz*.60+uZe*.07,dia);
   float A=smoothstep(s1+.012,s1-.012,y)*step(.001,s1);vec3 k=lon;float b=smoothstep(s2+.01,s2-.01,y)*step(.001,s2);k=mix(k,per,b);A=max(A,b);float p=step(y,pr);k=mix(k,per*.8,p);A=max(A,p);
   vec2 g=floor(vec2(a*11.,y*70.));float lu=step(.62,hh(g.x*1.7+g.y*31.3))*step(.3,fract(a*11.))*step(.35,fract(y*70.));k+=(1.-dia)*vec3(1.,.70,.38)*lu*(p*.55+step(y,.045)*step(.80,hh(g.x+3.))*vo*.5);
-  k=mix(k,hz,exp(-y*9.)*.55);if(A<.01)discard;gl_FragColor=vec4(k,A);}`});
+  k=mix(k,hz,exp(-y*9.)*.55);A*=mix(.18,1.,max(dia,smoothstep(12.,55.,cameraPosition.y)));if(A<.01)discard;gl_FragColor=vec4(k,A);}`});
 // ---- cais
 const cor=(r,g,b)=>[r,g,b];
 function faixa(m,f){// uma calçada por quarteirão, dos quatro lados, com as ruas passando entre elas
