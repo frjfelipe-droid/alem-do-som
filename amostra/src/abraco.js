@@ -2,9 +2,12 @@
 import {T} from './base.js';
 import {H} from './heroi.js';
 import {maosEm} from './molejo.js';
+import {sente} from './toque.js';
 const tempoS=()=>performance.now()*.001;
+// distância do osso até a pele das costas, medida no corpo de cada pessoa: a mão encosta, não flutua nem entra
+export const costas=(q,ref,dy,dx=.06)=>{const k='c'+ref+'_'+Math.round(dy*50);q.cos_||(q.cos_={});if(q.cos_[k])return q.cos_[k];const J=q.J[ref];let z=1e9;q.raiz.traverse(m=>{if(!m.isSkinnedMesh||m.material.alphaToCoverage||!m.geometry.attributes.skinIndex)return;const P=m.geometry.attributes.position,S=m.geometry.attributes.skinIndex;for(let i=0;i<P.count;i++)if(S.getX(i)<4&&Math.abs(P.getY(i)-J.y-dy)<.05&&Math.abs(P.getX(i))<dx+.04)z=Math.min(z,P.getZ(i))});return q.cos_[k]=z>1e8?.11:Math.max(.05,Math.min(.22,J.z-z))};
 // abraço: quem é alto passa os braços pelos ombros, quem é baixo pela cintura
-export const envolve=(o,q,alto)=>{q.raiz.updateMatrixWorld(true);const s=Math.sin(tempoS()*1.3+(o.ft||0))*.008;o.mais(alto?{1:[.05,0,0],3:[.06,0,.05],4:[.10,.18,.14]}:{1:[.04,0,0],3:[.08,0,-.05],4:[.14,-.18,-.14]});maosEm(o,alto?[[6,2,[.035,.215+s,.120],[1,.25,-.1],[-.90,-.42,.12],[0,0,-1]],[10,2,[.075,.140+s,.125],[1,-.05,-.1],[-.98,.16,.08],[0,0,-1]]]:[[6,1,[.060,.115+s,.125],[1,-.45,-.1],[-1,.18,.08],[0,0,-1]],[10,1,[.050,.200+s,.125],[1,-.35,-.1],[-.97,.26,.08],[0,0,-1]]],1,q)};
+export const envolve=(o,q,alto)=>{q.raiz.updateMatrixWorld(true);const s=Math.sin(tempoS()*1.3+(o.ft||0))*.008,z=(r,y)=>costas(q,r,y)+.004;o.mais(alto?{1:[.05,0,0],3:[.06,0,.05],4:[.10,.18,.14]}:{1:[.04,0,0],3:[.08,0,-.05],4:[.14,-.18,-.14]});maosEm(o,alto?[[6,2,[.085,.205+s,z(2,.205)],[1,.25,-.1],[-.90,-.42,-.10],[0,0,-1]],[10,2,[.110,.120+s,z(2,.12)],[1,-.05,-.1],[-.98,.16,-.12],[0,0,-1]]]:[[6,1,[.095,.115+s,z(1,.115)],[1,-.45,-.1],[-1,.18,-.12],[0,0,-1]],[10,1,[.085,.190+s,z(1,.19)],[1,-.35,-.1],[-.97,.26,-.12],[0,0,-1]]],1,q);sente(o,{q,plano:1})};
 export const abraca=(o,q,alto=1)=>{o.mov=o=>envolve(o,q,alto)};
 export const abracaH=q=>{H.pose={A:{parado:1},tr:7};H.livre=()=>{H.v.set(0,0,0)};H.mov=o=>envolve(o,q,0)};
 // encosta a cabeça no ombro de quem está ao lado (lado 1: a pessoa está à direita de quem encosta)

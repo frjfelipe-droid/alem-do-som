@@ -1,0 +1,4 @@
+// ninjas debaixo d'água: fotografa o nado e o aparelho de respirar. N= fotos, PASSO= segundos entre elas
+await J(async()=>{const A=__A;document.getElementById('pnoi')?.click();passa(20);A.HIST.on=1;A.OC.vai('fundo');const H=A.H;H.p.set(0,16,40);H.v.set(0,0,0);H.semDano=1;const f=A.OC.L.fundo;passa(20);const V=(...a)=>new A.T.Vector3(...a);window.NI=[];for(const[x,z,k]of[[-5,30,0],[5,28,1],[0,24,2]])NI.push(await A.ninja(x,15,z,{k}));
+ H.cam=cam=>{const e=NI[+(window.QN||0)],o=e.at,w=o.rv+(window.QW??.9),p=e.p;cam.position.set(p.x+Math.sin(w)*3.1,p.y+.5,p.z+Math.cos(w)*3.1);cam.up.set(0,1,0);cam.lookAt(p.x,p.y,p.z);cam.fov=40;cam.updateProjectionMatrix()}});
+for(let i=0;i<(+process.env.N||8);i++){await J(([s,i])=>{window.QN=i%3;window.QW=[.9,1.6,2.5][i%3];__A.H.vida=100;passa(Math.round(s*60))},[+process.env.PASSO||.4,i]);await foto('ag'+i)}
