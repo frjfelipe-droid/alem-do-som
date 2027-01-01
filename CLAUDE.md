@@ -227,6 +227,7 @@ Página separada, feita do zero, com o novo visual e movimento que o dono pediu 
 - **Noite para manhã**: quando a hora muda no mesmo lugar durante uma cena, a imagem de antes se desfaz na nova (`funde`, `main.js`). Nos testes só com `&funde`.
 - **Luz do jogo** (pedido do dono: estava escuro): de dia manda o sol, de noite a lua. A cor pesada de `cine.js` é fraca no jogo; no trailer, `cerco` e as outras cenas têm a própria.
 - **Chute no golpe final**: o tornozelo só estica, junto com a canela (`mira`, `remate.js`), senão o pé torce.
+- **Limite das juntas** (`junta`, `gente.js`): punho até 60 graus (70 quando a mão é levada a um ponto) e tornozelo até 70; mais que isso parece mão ou pé torto. Só nos movimentos com a mão no chão (`NOCHAO`) passa.
 
 ## Situação
 
